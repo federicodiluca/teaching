@@ -1349,3 +1349,7 @@ svg.ci { width: 100%; max-width: 440px; display: block; margin: 8px auto; }
 svg.cp { width: 100%; height: auto; background: #fff; border: 1px solid #ccc; border-radius: 8px; color-scheme: light; }
 .cp-liv { stroke: #e5e7eb; stroke-width: 1; } .cp-onda { fill: none; stroke: #94a3b8; stroke-width: 2; } .cp-grad { fill: none; stroke: #2563eb; stroke-width: 2.5; }
 .cp-st { stroke: #f59e0b; stroke-width: 1.5; stroke-dasharray: 3 3; } .cp-pt { fill: #f59e0b; } .cp-cmd { display: grid; gap: 6px; margin: 8px 0; } .cp-dati { font-size: 14px; }
+.od-ruote { display: flex; gap: 6px; align-items: flex-end; margin: 12px 0; flex-wrap: wrap; }
+.od-r { display: grid; justify-items: center; font: 700 32px var(--tg-mono); background: #111; color: #f5f5f5; border-radius: 8px; padding: 4px 12px 8px; min-width: 40px; }
+.od-r small { font: 11px system-ui, sans-serif; color: #aaa; } .od-r.gira { background: #b45309; animation: od-g .4s ease; } .od-b { font-size: 13px; color: var(--tg-mute); margin-left: 6px; }
+@keyframes od-g { from { transform: translateY(-8px); } to { transform: none; } } @media (prefers-reduced-motion: reduce) { .od-r.gira { animation: none; } }

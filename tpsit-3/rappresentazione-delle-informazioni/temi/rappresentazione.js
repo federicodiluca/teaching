@@ -1,6 +1,7 @@
 /* La rappresentazione delle informazioni (TPSIT 3): giochi ad hoc. Solo definizioni: va caricato dopo assets/giochi.js.
    - decoLab(el, etichetta): decodifica a lunghezza variabile, lettera per lettera, e confronto con la lunghezza fissa.
    - campLab(el, etichetta): campionare e quantizzare dal vivo, con errore e peso dei dati e missioni.
+   - odoLab(el, etichetta): il contachilometri in base 2, 8, 10 e 16, il numero successivo e i riporti.
    Gli stili sono in assets/giochi.css (sezione "rappresentazione delle informazioni"). */
 
 /* ---------- decodifica a lunghezza variabile ----------
