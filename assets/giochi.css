@@ -1118,3 +1118,15 @@ table.su-tab td { cursor: default; }
 body.tg-act .so-r select, body.tg-act .su-mod select { width: auto; min-width: 0; }
 body.tg-act .so-r select { flex: none; width: 104px; font-size: 14px; padding: 4px; }
 table.su-tab td { max-width: none; }
+/* programmazione a oggetti (informatica-4/programmazione-a-oggetti/temi/oggetti.js) */
+.hl-cl { margin: 6px 0; } .hl-cl summary { cursor: pointer; color: var(--tg-acc); }
+.hl-righe li.hl-pre code { opacity: .75; }
+.hl-righe li.hl-err { flex-wrap: wrap; }
+.hl-righe li.hl-err code { text-decoration: line-through var(--tg-ko); }
+.hl-e { display: block; width: 100%; color: var(--tg-ko); font: 13px var(--tg-mono); padding: 2px 0 4px 2.6em; overflow-wrap: anywhere; }
+.hl-vuoto code { color: var(--tg-mute); }
+.hl-in { display: flex; gap: 8px; margin: 8px 0; }
+body.tg-act .hl-in input { flex: 1; min-width: 0; }
+.hl-es { font-size: 13px; color: var(--tg-mute); margin-bottom: 8px; overflow-wrap: anywhere; }
+.hl-es code { font-size: 12px; }
+.hl-fatta { font-size: 13px; color: var(--tg-ok); font-weight: 600; }

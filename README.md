@@ -20,6 +20,7 @@ senza installare nulla, senza account e senza raccogliere dati degli studenti.
 | | Office automation | Fogli di calcolo · Documenti e presentazioni |
 | Informatica, 3° anno | Java: le basi | Da C++ a Java · Tipi, variabili e input · Selezione e cicli in Java |
 | | Metodi, array e stringhe | I metodi · Gli array · Le stringhe |
+| Informatica, 4° anno | Programmazione a oggetti | Classi e oggetti |
 | TPSIT, 3° anno | La rappresentazione delle informazioni | Informazione e comunicazione · Digitale e binario · Sistemi di numerazione posizionali · Conversioni di numeri reali e tra basi binarie · Immagini, suoni e video |
 | | HTML | La struttura di una pagina HTML · Titoli, paragrafi e formattazione · Liste, link e ancore · Immagini e tabelle · I form · Tag semantici e buone pratiche |
 | | I codici digitali | Codici digitali pesati · Codici digitali non pesati · Rilevazione e correzione degli errori · Le codifiche nella vita quotidiana · Codici a barre e QR Code |
@@ -123,6 +124,7 @@ informatica-1/problem-solving/temi/robot.js  robot da programmare a blocchi (Ava
 informatica-1/reti/temi/reti.js  viaggio del pacchetto, risoluzione DNS, parti di un URL, caccia al phishing, la password giusta (tempo per indovinarla e sfida), la rete di casa da collegare
 informatica-1/office-automation/temi/fogli.js  un piccolo foglio di calcolo vero (formule all'italiana, funzioni ed errori di Excel): la formula giusta, i $ al posto giusto, che cosa mostra la cella
 informatica-1/office-automation/temi/documenti.js  formatta come il modello, sommario con gli stili dei titoli, stampa unione con la regola SE, schema diapositiva
+informatica-4/programmazione-a-oggetti/temi/oggetti.js  lo heap dal vivo: istruzioni Java sulla classe Studente con stack, heap, frecce, missioni ed errori veri di Java
 gpoi/organizzazione-d-impresa/temi/organizzazione.js  organigramma da costruire, catena del valore di Porter, piramide di Anthony,
                                       processo a corsie, viaggio di un ordine con i programmi a isole e con l'ERP
 gpoi/aziende-e-mercati/temi/mercato.js  domanda e offerta sul grafico: prezzo da trascinare fino all'equilibrio, curve che si spostano
