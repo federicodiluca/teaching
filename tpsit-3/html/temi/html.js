@@ -5,6 +5,7 @@
    - linkLab(el, etichetta): dove porta il link, sull'albero delle cartelle del sito.
    - tabLab(el, etichetta): la tabella con le celle unite, colspan e rowspan da regolare.
    - formLab(el, etichetta): il form dal vivo, che cosa parte verso il server (calcolato con FormData).
+   - semLab(el, etichetta): etichetta la pagina, i tag semantici sullo schema di una pagina.
    Gli stili sono in assets/giochi.css (sezione "HTML"). */
 
 const BR_SITI = [
@@ -287,6 +288,66 @@ function formLab(el, label = 'Il form dal vivo') {
     const regole = [...new Set(campi.map(x => nomi[x.t]).filter(Boolean))];
     const m = $q('.msg'); m.textContent = (ok ? 'Esatto! ' : 'Non proprio. ') + 'Si inviano le coppie name=valore' + (regole.length ? '; ' + regole.join('; ') : '') + '. Gli spazi diventano + e i caratteri speciali si codificano. Premete «Invia» nel form per vedere la richiesta.';
     m.style.color = ok ? 'var(--ok)' : 'var(--ko)';
+  });
+  up(); nuovo();
+}
+
+/* ---------- etichetta la pagina ----------
+   semLab(el, etichetta): lo schema di una pagina con le sue zone; si fa clic su una zona e poi sul tag semantico giusto.
+   Alla fine si vede lo scheletro HTML. */
+const SEM_TAG = ['header', 'nav', 'main', 'article', 'section', 'aside', 'footer'];
+const SEM_PAGINE = [
+  { tit: 'Il giornale della scuola', zone: [
+    ['header', 'Logo e nome del giornale', 'a / 1 / 2 / 3'], ['nav', 'Menu: Home · Sport · Cultura · Contatti', '2 / 1 / 3 / 3'],
+    ['main', '', '3 / 1 / 6 / 2', [['article', 'Articolo: «Vinto il torneo di basket»'], ['article', 'Articolo: «La gita a Torino»']]],
+    ['aside', 'Box laterale: articoli più letti', '3 / 2 / 6 / 3'], ['footer', 'Copyright, indirizzo della scuola', '6 / 1 / 7 / 3']] },
+  { tit: 'Il sito di un ristorante', zone: [
+    ['header', 'Nome del ristorante e foto', 'a'], ['nav', 'Menu: Chi siamo · Il menù · Prenota', 'b'],
+    ['main', '', 'c', [['section', 'Sezione «Antipasti»'], ['section', 'Sezione «Primi piatti»']]],
+    ['aside', 'Box: orari di apertura', 'd'], ['footer', 'Telefono, partita IVA, social', 'e']] },
+  { tit: 'Un blog di viaggi', zone: [
+    ['header', 'Titolo del blog', 'a'], ['nav', 'Menu: Europa · Asia · Chi sono', 'b'],
+    ['main', '', 'c', [['article', 'Post: «Una settimana a Lisbona»']]], ['aside', 'Box: chi sono, con la foto', 'd'], ['footer', 'Contatti e privacy', 'e']] }
+];
+function semLab(el, label = 'Etichetta la pagina') {
+  const st = stat(label);
+  let P, Z, scelte, sel, primo, fatto;
+  el.innerHTML = `<div class="card semlab">${turn()}<div class="row"><button class="btn sec" data-a="n">Altra pagina</button></div>
+   <p class="q">Fate clic su una zona della pagina, poi sul tag semantico giusto. Quando avete etichettato tutto, verificate.</p>
+   <div class="sem-tag">${SEM_TAG.map(t => `<button class="btn sec" data-tag="${t}">&lt;${t}&gt;</button>`).join('')}</div>
+   <div class="sem-pag"></div><div class="row"><button class="btn" data-a="v">Verifica</button></div><div class="sem-cod"></div><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.semlab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Pagine giuste al primo colpo: ${st.ok} su ${st.tot}`;
+  function disegna(esito) {
+    const z = (i, cls) => `<div class="sem-z ${cls}${sel === i ? ' sel' : ''}${esito ? (scelte[i] === Z[i].tag ? ' giusto' : ' sbagliato') : ''}" data-z="${i}"><span class="sem-et">${scelte[i] ? '&lt;' + scelte[i] + '&gt;' : '?'}</span>${escH(Z[i].txt)}`;
+    let h = '';
+    P.zone.forEach(([tag, txt, , figli]) => {
+      const i = Z.findIndex(x => x.txt === txt && x.tag === tag);
+      if (figli) { h += `${z(i, 'sem-main')}<div class="sem-figli">${figli.map(([, t]) => { const j = Z.findIndex(x => x.txt === t); return z(j, 'sem-fig') + '</div>'; }).join('')}</div></div>`; }
+      else h += z(i, 'sem-' + tag) + '</div>';
+    });
+    $q('.sem-pag').innerHTML = `<div class="sem-grid">${h}</div>`;
+  }
+  function nuovo() {
+    P = pick(SEM_PAGINE); Z = [];
+    P.zone.forEach(([tag, txt, , figli]) => { Z.push({ tag, txt }); (figli || []).forEach(([t, x]) => Z.push({ tag: t, txt: x })); });
+    scelte = Z.map(() => null); sel = 0; primo = true; fatto = false; $q('.msg').textContent = ''; $q('.sem-cod').innerHTML = ''; disegna();
+  }
+  function scheletro() {
+    const r = ['<body>']; P.zone.forEach(([tag, txt, , figli]) => { if (figli) { r.push(`  <${tag}>`); figli.forEach(([t, x]) => r.push(`    <${t}>${x.replace(/^[^:]*: /, '')}</${t}>`)); r.push(`  </${tag}>`); } else r.push(`  <${tag}>${txt}</${tag}>`); }); r.push('</body>');
+    return `<ol class="cod">${r.map(l => `<li><code>${escH(l)}</code></li>`).join('')}</ol>`;
+  }
+  c.addEventListener('click', e => {
+    if (e.target.closest('[data-a=n]')) return nuovo(); if (fatto) return;
+    const z = e.target.closest('[data-z]'); if (z) { e.stopPropagation(); sel = +z.dataset.z; disegna(); return; }
+    const t = e.target.closest('[data-tag]'); if (t && sel !== null) { scelte[sel] = t.dataset.tag; const prossima = scelte.findIndex(x => !x); sel = prossima >= 0 ? prossima : sel; disegna(); return; }
+    if (e.target.closest('[data-a=v]')) {
+      const m = $q('.msg'); if (scelte.some(x => !x)) { m.textContent = 'Etichettate prima tutte le zone.'; m.style.color = 'var(--mute)'; return; }
+      const giuste = scelte.filter((x, i) => x === Z[i].tag).length, ok = giuste === Z.length;
+      if (primo) { st.tot++; if (ok) st.ok++; primo = false; up(); }
+      disegna(true);
+      if (ok) { fatto = true; m.textContent = 'Esatto! header e footer per testata e piè di pagina, nav per il menu, main per il contenuto principale (uno solo per pagina), article per contenuti che stanno in piedi da soli, section per le parti di un tutto, aside per i contenuti a lato.'; m.style.color = 'var(--ok)'; $q('.sem-cod').innerHTML = '<b>Lo scheletro HTML</b>' + scheletro(); }
+      else { m.textContent = `${Z.length - giuste} zon${Z.length - giuste === 1 ? 'a è sbagliata' : 'e sono sbagliate'} (in rosso): correggetele e verificate di nuovo.`; m.style.color = 'var(--ko)'; }
+    }
   });
   up(); nuovo();
 }

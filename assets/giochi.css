@@ -1292,3 +1292,12 @@ body.tg-act .fmo-win input:not([type=checkbox]):not([type=radio]), body.tg-act .
 .fmo-opz { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
 .fmo-net { border: 1px solid var(--tg-line); border-radius: 10px; padding: 8px 12px; background: var(--tg-paper-2); margin-top: 8px; }
 .fmo-net pre { font: 14px var(--tg-mono); white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0; } .fmo-cod .cod { font-size: 13px; }
+.sem-tag { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.sem-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; background: var(--tg-paper-2); padding: 8px; border-radius: 10px; }
+.sem-z { border: 2px dashed var(--tg-line); border-radius: 8px; padding: 8px 10px; background: var(--tg-paper); cursor: pointer; font-size: 14px; min-height: 40px; }
+.sem-header, .sem-nav, .sem-footer { grid-column: 1 / -1; } .sem-main { grid-column: 1; } .sem-aside { grid-column: 2; }
+.sem-figli { display: grid; gap: 6px; margin-top: 6px; }
+.sem-et { display: inline-block; font: 700 12px var(--tg-mono); color: var(--tg-acc); margin-right: 6px; }
+.sem-z.sel { border-color: var(--tg-acc); border-style: solid; box-shadow: 0 0 0 2px var(--tg-acc); }
+.sem-z.giusto { border-color: var(--tg-ok); border-style: solid; background: var(--tg-ok-soft); } .sem-z.sbagliato { border-color: var(--tg-ko); border-style: solid; background: var(--tg-ko-soft); }
+@media (max-width: 480px) { .sem-grid { grid-template-columns: 1fr; } .sem-aside { grid-column: 1; } }
