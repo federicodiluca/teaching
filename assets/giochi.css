@@ -1346,3 +1346,6 @@ svg.ci { width: 100%; max-width: 440px; display: block; margin: 8px auto; }
 .dc-bit { font: 700 24px var(--tg-mono); display: flex; flex-wrap: wrap; gap: 0 4px; margin: 10px 0; } .dc-bit .letto { color: var(--tg-ok); text-decoration: underline; }
 .dc-lett { display: flex; flex-wrap: wrap; gap: 8px; } .dc-lett .btn { min-width: 54px; font-size: 18px; } .dc-par { margin-top: 8px; font-size: 16px; }
 @media (max-width: 480px) { .dc-t th, .dc-t td { padding: 3px 5px; font-size: 13px; } .dc-t code { font-size: 12px; } }
+svg.cp { width: 100%; height: auto; background: #fff; border: 1px solid #ccc; border-radius: 8px; color-scheme: light; }
+.cp-liv { stroke: #e5e7eb; stroke-width: 1; } .cp-onda { fill: none; stroke: #94a3b8; stroke-width: 2; } .cp-grad { fill: none; stroke: #2563eb; stroke-width: 2.5; }
+.cp-st { stroke: #f59e0b; stroke-width: 1.5; stroke-dasharray: 3 3; } .cp-pt { fill: #f59e0b; } .cp-cmd { display: grid; gap: 6px; margin: 8px 0; } .cp-dati { font-size: 14px; }
