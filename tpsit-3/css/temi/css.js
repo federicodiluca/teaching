@@ -5,6 +5,7 @@
    - flexLab(el, etichetta): scatole da portare nelle posizioni tratteggiate scegliendo le proprietà flex del contenitore.
    - selettoreLab(el, etichetta): colpisci i nodi, un selettore da scrivere che prenda esattamente gli elementi indicati.
    - boxLab(el, etichetta): il box model da regolare con i cursori finché la scatola non è uguale al modello.
+   - coloreLab(el, etichetta): il colore giusto, con i cursori R, G, B e il codice esadecimale dal vivo.
    Gli stili sono in assets/giochi.css (sezione "simulatori"). */
 
 const DUELLO_HTML = [
@@ -215,4 +216,39 @@ function boxLab(el, label = 'Il box model da regolare') {
   c.addEventListener('input', e => { const r = e.target.closest('[data-k]'); if (!r || fatto) return; mio[r.dataset.k] = +r.value; r.nextElementSibling.textContent = r.value + 'px'; mosse++; aggiorna(); });
   c.addEventListener('click', e => { if (e.target.closest('[data-a=n]')) return nuovo(); const b = e.target.closest('[data-bs]'); if (b && !fatto) { mio.bs = b.dataset.bs; mosse++; comandi(); aggiorna(); } });
   up(); nuovo();
+}
+
+/* ---------- il colore giusto ----------
+   coloreLab(el, etichetta): un colore da ottenere con i tre cursori R, G, B; si vedono dal vivo il codice esadecimale
+   e rgb(). Livello 1: sei valori per canale (00, 33, 66, 99, CC, FF); livello 2: sedici (00, 11, ... FF). */
+const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
+function coloreLab(el, label = 'Il colore giusto') {
+  const st = stat(label);
+  let ob, mio, passo, primo, fatto, mosse;
+  el.innerHTML = `<div class="card cllab">${turn()}<div class="row"><select class="cl-liv"><option value="51">Livello 1: 00, 33, 66, 99, CC, FF</option><option value="17">Livello 2: 00, 11, 22 ... FF</option></select><button class="btn sec" data-a="n">Altro colore</button></div>
+   <p class="q cl-q"></p><div class="cl-due"><div><b>Il modello</b><div class="cl-sw cl-ob"></div></div><div><b>Il vostro colore</b><div class="cl-sw cl-mio"></div><code class="cl-hex"></code></div></div>
+   <div class="cl-cmd"></div><p class="cl-dist"></p><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.cllab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Colori ottenuti: ${st.ok} su ${st.tot}`;
+  const hex = v => '#' + v.map(hex2).join('');
+  function aggiorna() {
+    $q('.cl-mio').style.background = hex(mio); $q('.cl-hex').textContent = `${hex(mio)}  =  rgb(${mio.join(', ')})`;
+    c.querySelectorAll('.cl-r').forEach((r, i) => { r.querySelector('span').textContent = `${mio[i]} = ${hex2(mio[i])}`; });
+    const d = mio.reduce((s, x, i) => s + Math.abs(x - ob[i]), 0) / passo;
+    $q('.cl-dist').textContent = fatto ? '' : d === 0 ? '' : d <= 2 ? 'Ci siete quasi!' : d <= 6 ? 'Vi state avvicinando.' : '';
+    if (d === 0 && !fatto && mosse) { fatto = true; if (primo) { st.tot++; st.ok++; primo = false; up(); }
+      const m = $q('.msg'); m.innerHTML = `Esatto: <code>${hex(ob)}</code>. Ogni coppia di cifre esadecimali è un canale, da 00 (spento) a FF (255, al massimo): rosso, verde, blu.`; m.style.color = 'var(--ok)';
+      c.querySelectorAll('.cl-r input').forEach(x => x.disabled = true); }
+  }
+  function nuovo() {
+    passo = +$q('.cl-liv').value; const v = () => passo * rnd(0, 255 / passo);
+    do { ob = [v(), v(), v()]; } while (new Set(ob).size === 1 && Math.random() < 0.7);
+    mio = [0, 0, 0]; primo = true; fatto = false; mosse = 0;
+    const mostra = Math.random() < 0.5;
+    $q('.cl-q').innerHTML = mostra ? `Ottenete il colore <code>${hex(ob)}</code> con i tre cursori.` : 'Ottenete con i tre cursori lo stesso colore del modello: guardatelo bene e ragionate su quanto rosso, verde e blu contiene.';
+    $q('.cl-ob').style.background = hex(ob); $q('.cl-ob').textContent = mostra ? hex(ob) : '';
+    $q('.cl-cmd').innerHTML = ['R (rosso)', 'G (verde)', 'B (blu)'].map((n, i) => `<label class="cl-r"><b>${n}</b><input type="range" min="0" max="255" step="${passo}" value="0" data-i="${i}"><span></span></label>`).join('');
+    $q('.msg').textContent = ''; aggiorna();
+  }
+  c.addEventListener('input', e => { const r = e.target.closest('[data-i]'); if (!r || fatto) return; mio[+r.dataset.i] = +r.value; mosse++; aggiorna(); });
+  $q('.cl-liv').onchange = nuovo; $q('[data-a=n]').onclick = nuovo; up(); nuovo();
 }

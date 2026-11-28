@@ -1317,3 +1317,6 @@ body.tg-act .fmo-win input:not([type=checkbox]):not([type=radio]), body.tg-act .
 .bx-css { font: 13px var(--tg-mono); background: var(--tg-paper-2); padding: 8px 10px; border-radius: 8px; }
 .bx-due.ok .bx-area { box-shadow: 0 0 0 3px var(--tg-ok); }
 @media (max-width: 560px) { .bx-area { zoom: .62; } }
+.cl-sw { height: 110px; border-radius: 12px; border: 1px solid var(--tg-line); margin: 4px 0; display: flex; align-items: center; justify-content: center; font: 700 16px var(--tg-mono); color: #000; text-shadow: 0 0 3px #fff; }
+.cl-hex { font-size: 15px; } .cl-r b { min-width: 5.5em; } .cl-r span { font: 13px var(--tg-mono); min-width: 6.5em; }
+.cl-dist { color: var(--tg-acc); font-weight: 600; min-height: 1.2em; }
