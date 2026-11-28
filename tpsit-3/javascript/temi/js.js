@@ -5,6 +5,7 @@
      il passo passo con stack, coda dei microtask e coda dei task.
    - espressioniLab(el, etichetta): la macchina delle espressioni, l'operatore da calcolare per primo.
    - catenaLab(el, etichetta): la catena degli array, il risultato di filter, map e reduce anello per anello.
+   - erroriLab(el, etichetta): il percorso dell'errore, l'output di try, catch e finally eseguito davvero.
    Gli stili sono in assets/giochi.css (sezione "simulatori"). */
 
 const ALBERI_DOM = [
@@ -314,6 +315,59 @@ function catenaLab(el, label = 'La catena degli array') {
     if (o.dataset.o !== c.dataset.giusta) { errori++; o.classList.add('sbagliato'); o.disabled = true; m.textContent = 'No: ' + spiega(t); m.style.color = 'var(--ko)'; return; }
     k++; m.textContent = 'Giusto! ' + spiega(t); m.style.color = 'var(--ok)'; passo();
     if (k >= catena.length) { if (primo) { st.tot++; if (!errori) st.ok++; primo = false; up(); } m.innerHTML = `Catena completata: <code>risultato = ${escH(ctMostra(valori[k]))}</code>${errori ? ` (con ${errori} errori)` : ', senza errori'}. Ogni metodo restituisce un nuovo valore e l'array di partenza non cambia.`; }
+  });
+  up(); nuovo();
+}
+
+/* ---------- il percorso dell'errore ----------
+   erroriLab(el, etichetta): un programma con try, catch e finally (JSON.parse, throw, TypeError); si prevede che
+   cosa scrive la console. Il programma viene eseguito davvero (Function con una console finta), quindi la risposta
+   giusta la decide JavaScript. */
+function erScenario() {
+  const fin = Math.random() < 0.6;
+  if (Math.random() < 0.55) {
+    const testo = pick(["'{\"nome\": \"Anna\"}'", "'{\"nome\": \"luca\", \"eta\": 16}'", "'{nome: \"Anna\"}'", "'{\"eta\": 16}'", "'[1, 2, 3]'", "'ciao'"]);
+    return ['const testo = ' + testo + ';', 'try {', '  const dati = JSON.parse(testo);', '  console.log(dati.nome.toUpperCase());', '  console.log("Fatto");', '} catch (e) {', '  console.log("Errore: " + e.name);',
+      ...(fin ? ['} finally {', '  console.log("Fine");'] : []), '}', 'console.log("Ciao");'];
+  }
+  const a = rnd(6, 20), b = pick([0, 2, 3, 0, 4]);
+  return ['function dividi(a, b) {', '  if (b === 0) {', '    throw new Error("divisione per zero");', '  }', '  return a / b;', '}', 'try {', `  console.log(dividi(${a}, ${b}));`, `  console.log(dividi(${b}, ${a}).toFixed(1));`, '} catch (e) {', '  console.log("Attenzione: " + e.message);',
+    ...(fin ? ['} finally {', '  console.log("Calcolo finito");'] : []), '}', 'console.log("Ciao");'];
+}
+function erEsegui(code) { const out = []; try { new Function('console', code.join('\n'))({ log: (...x) => out.push(x.map(String).join(' ')) }); } catch (e) { out.push('Uncaught ' + e.name + ': ' + e.message); } return out; }
+function erroriLab(el, label = 'Il percorso dell\'errore') {
+  const st = stat(label);
+  let code, out, primo, fatto;
+  el.innerHTML = `<div class="card erlab">${turn()}<div class="row"><button class="btn sec" data-a="n">Altro programma</button></div>
+   <div class="er-cod"></div><p class="q">Che cosa scrive la console?</p><div class="er-opz"></div><pre class="er-out" hidden></pre><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.erlab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Output previsti al primo colpo: ${st.ok} su ${st.tot}`;
+  function nuovo() {
+    code = erScenario(); out = erEsegui(code); primo = true; fatto = false;
+    const g = out.join('\n'), alt = new Set([g]), extra = code.join('\n').includes('JSON') ? 'Fatto' : 'Attenzione: divisione per zero';
+    const varianti = [out.filter(x => !/^(Fine|Calcolo finito)$/.test(x)), out.filter(x => x !== 'Ciao'), [...out.filter(x => !/^(Errore|Attenzione)/.test(x)), extra].filter((x, i, a) => a.indexOf(x) === i),
+      out.map(x => x.replace(/SyntaxError/, 'TypeError').replace(/^Errore: TypeError$/, 'Errore: SyntaxError')), out.map(x => /^[A-Z]+$/.test(x) ? x.toLowerCase() : x), out.map(x => x === 'Infinity' ? 'Attenzione: divisione per zero' : x), [out[0], 'Ciao']];
+    varianti.forEach(v => { if (alt.size < 4 && v.length && v.every(Boolean)) alt.add(v.join('\n')); });
+    if (alt.size < 3) alt.add([...out, extra].join('\n'));
+    $q('.er-cod').innerHTML = `<ol class="cod">${code.map(l => `<li><code>${escH(l)}</code></li>`).join('')}</ol>`;
+    $q('.er-opz').innerHTML = shuffle([...alt]).map(o => `<button class="ex-o" data-o="${escH(o)}"><pre>${escH(o)}</pre></button>`).join('');
+    $q('.er-out').hidden = true; $q('.msg').textContent = '';
+  }
+  function spiega() {
+    const t = code.join('\n'), r = [];
+    if (/JSON\.parse/.test(t)) { if (out.some(x => /SyntaxError/.test(x))) r.push('Il testo non è JSON valido (in JSON le chiavi e le stringhe vogliono le virgolette doppie): JSON.parse lancia SyntaxError.');
+      else if (out.some(x => /TypeError/.test(x))) r.push('Il JSON è valido ma non ha la proprietà nome: dati.nome è undefined e chiamare toUpperCase su undefined lancia TypeError.');
+      else r.push('Il JSON è valido e ha la proprietà nome: nessun errore.'); }
+    else { if (out.some(x => /Attenzione/.test(x))) r.push('throw lancia l\'errore: le righe dopo nel try vengono saltate e si passa al catch, dove e.message è il testo dell\'errore.'); else r.push('Nessun divisore è zero, quindi nessun throw.'); }
+    r.push('Quando c\'è un errore il resto del try viene saltato; il catch prende tutti gli errori; il finally si esegue sempre; dopo il blocco il programma continua.');
+    return r.join(' ');
+  }
+  c.addEventListener('click', e => {
+    if (e.target.closest('[data-a=n]')) return nuovo();
+    const o = e.target.closest('.ex-o'); if (!o || fatto) return;
+    fatto = true; const g = out.join('\n'), ok = o.dataset.o === g; if (primo) { st.tot++; if (ok) st.ok++; primo = false; up(); }
+    c.querySelectorAll('.ex-o').forEach(b => { b.disabled = true; if (b.dataset.o === g) b.classList.add('giusto'); else if (b === o) b.classList.add('sbagliato'); });
+    $q('.er-out').hidden = false; $q('.er-out').textContent = '> console\n' + g;
+    const m = $q('.msg'); m.textContent = (ok ? 'Esatto! ' : 'Non proprio. ') + spiega(); m.style.color = ok ? 'var(--ok)' : 'var(--ko)';
   });
   up(); nuovo();
 }

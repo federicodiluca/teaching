@@ -1333,3 +1333,4 @@ body.tg-act .fmo-win input:not([type=checkbox]):not([type=radio]), body.tg-act .
 .ct-arr { display: flex; flex-wrap: wrap; gap: 4px; } .ct-arr span { min-width: 34px; text-align: center; padding: 6px 8px; border: 2px solid var(--tg-acc); border-radius: 8px; font: 15px var(--tg-mono); background: var(--tg-paper); }
 .ct-arr .ct-num { border-color: var(--tg-ok); background: var(--tg-ok-soft); font-weight: 700; } .ct-fr { font-size: 13px; color: var(--tg-mute); }
 .ct-opz, .er-opz { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+.er-out { font: 14px var(--tg-mono); background: #111; color: #eee; padding: 8px 12px; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
