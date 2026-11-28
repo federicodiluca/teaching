@@ -1,6 +1,7 @@
 /* Sistemi operativi (TPSIT 3): simulatori dell'unità. Solo definizioni: va caricato dopo assets/giochi.js.
    - scheduling(el, etichetta): si colora il diagramma di Gantt (FCFS, SJF, Round Robin), si verifica,
      si guarda la simulazione istante per istante (CPU e coda dei pronti) e si calcola l'attesa media.
+   - cipollaLab(el, etichetta): la cipolla del sistema operativo, lo strato che si occupa di ogni compito.
    Gli stili sono in assets/giochi.css (sezione "simulatori"). */
 
 const COLORI_SO = ['#3b82f6', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6'];
@@ -242,3 +243,43 @@ function pagine(el, label = 'Sostituzione delle pagine') {
   $q('[data-a=n]').onclick = nuovo; $q('.pg-alg').onchange = nuovo;
   nuovo();
 }
+
+/* ---------- la cipolla ----------
+   cipollaLab(el, etichetta): il modello a cipolla del sistema operativo disegnato a strati; per ogni compito si fa clic
+   sullo strato che se ne occupa. */
+const CI_STRATI = [['hw', 'Hardware'], ['nucleo', 'Nucleo (kernel)'], ['mem', 'Gestore della memoria'], ['io', 'Gestore delle periferiche'], ['fs', 'File system'], ['shell', 'Interprete dei comandi'], ['app', 'Programmi applicativi']];
+const CI_COMPITI = [
+  ['Decide a quale processo dare la CPU e per quanto tempo', 'nucleo'], ['Gestisce gli interrupt e il passaggio tra un processo e l\'altro', 'nucleo'],
+  ['Assegna la RAM ai processi e la libera quando finiscono', 'mem'], ['Gestisce la memoria virtuale e la paginazione', 'mem'],
+  ['Manda alla stampante i dati da stampare', 'io'], ['Usa i driver per parlare con tastiera, mouse e disco', 'io'],
+  ['Organizza file e cartelle e ne tiene i permessi', 'fs'], ['Trova sul disco i blocchi di un file quando lo si apre', 'fs'],
+  ['Legge il comando dir scritto dall\'utente e lo fa eseguire', 'shell'], ['Mostra le finestre, le icone e il desktop con cui l\'utente dà ordini', 'shell'],
+  ['Scrivere una lettera con un programma di videoscrittura', 'app'], ['Navigare sul web con il browser', 'app'],
+  ['CPU, RAM, disco e schede: i circuiti veri e propri', 'hw']
+];
+function cipollaLab(el, label = 'La cipolla') {
+  const st = stat(label);
+  let mazzo = [], C, primo, fatto;
+  el.innerHTML = `<div class="card cilab">${turn()}<div class="row"><button class="btn sec" data-a="n">Altro compito</button></div>
+   <p class="q ci-q"></p><div class="ci-svg"></div><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.cilab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Compiti assegnati al primo colpo: ${st.ok} su ${st.tot}`;
+  function disegna(seg) {
+    const n = CI_STRATI.length, R = 190;
+    let s = '';
+    for (let i = n - 1; i >= 0; i--) { const r = 34 + i * (R - 34) / (n - 1), [id] = CI_STRATI[i];
+      s += `<circle cx="200" cy="200" r="${r}" class="ci-s ci-${i}${seg && seg.id === id ? ' ' + seg.cl : ''}" data-s="${id}"/>`; }
+    CI_STRATI.forEach(([id, nome], i) => { const r = i ? 34 + (i - 0.5) * (R - 34) / (n - 1) : 0; s += `<text x="200" y="${200 - r + 4}" class="ci-t" data-s="${id}">${nome}</text>`; });
+    $q('.ci-svg').innerHTML = `<svg viewBox="0 0 400 400" class="ci">${s}</svg>`;
+  }
+  function nuovo() { if (!mazzo.length) mazzo = shuffle(CI_COMPITI.slice()); C = mazzo.pop(); primo = true; fatto = false; $q('.ci-q').innerHTML = `Chi se ne occupa? <b>${escH(C[0])}</b>`; $q('.msg').textContent = ''; disegna(); }
+  c.addEventListener('click', e => {
+    if (e.target.closest('[data-a=n]')) return nuovo();
+    const s = e.target.closest('[data-s]'); if (!s || fatto) return;
+    const ok = s.dataset.s === C[1], m = $q('.msg'); if (primo) { st.tot++; if (ok) st.ok++; primo = false; up(); }
+    const nome = CI_STRATI.find(x => x[0] === C[1])[1];
+    if (ok) { fatto = true; m.textContent = `Esatto: ${nome}. Ogni strato usa i servizi di quello più interno e li offre a quello più esterno; l'utente vede solo gli strati esterni.`; m.style.color = 'var(--ok)'; disegna({ id: C[1], cl: 'giusto' }); }
+    else { m.textContent = 'No, riprovate.'; m.style.color = 'var(--ko)'; disegna({ id: s.dataset.s, cl: 'sbagliato' }); }
+  });
+  up(); nuovo();
+}
+
