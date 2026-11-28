@@ -21,7 +21,7 @@ senza installare nulla, senza account e senza raccogliere dati degli studenti.
 | Informatica, 3° anno | Java: le basi | Da C++ a Java · Tipi, variabili e input · Selezione e cicli in Java |
 | | Metodi, array e stringhe | I metodi · Gli array · Le stringhe |
 | Informatica, 4° anno | Programmazione a oggetti | Classi e oggetti · Ereditarietà e polimorfismo · ArrayList ed eccezioni |
-| | Interfacce grafiche con JavaFX | Stage, scene e layout |
+| | Interfacce grafiche con JavaFX | Stage, scene e layout · FXML e controller |
 | TPSIT, 3° anno | La rappresentazione delle informazioni | Informazione e comunicazione · Digitale e binario · Sistemi di numerazione posizionali · Conversioni di numeri reali e tra basi binarie · Immagini, suoni e video |
 | | HTML | La struttura di una pagina HTML · Titoli, paragrafi e formattazione · Liste, link e ancore · Immagini e tabelle · I form · Tag semantici e buone pratiche |
 | | I codici digitali | Codici digitali pesati · Codici digitali non pesati · Rilevazione e correzione degli errori · Le codifiche nella vita quotidiana · Codici a barre e QR Code |
@@ -129,6 +129,7 @@ informatica-4/programmazione-a-oggetti/temi/oggetti.js  lo heap dal vivo: istruz
 informatica-4/programmazione-a-oggetti/temi/eredita.js  quale metodo parte? sul diagramma UML di Persona, Studente e Docente (tipo statico e dinamico), output del polimorfismo
 informatica-4/programmazione-a-oggetti/temi/liste.js  l'ArrayList dal vivo con missioni ed eccezioni vere, il percorso di un'eccezione tra try, catch e finally (output verificato con Java)
 informatica-4/interfacce-grafiche-con-javafx/temi/javafx.js  la finestra come il modello (VBox, HBox, alignment, spacing, padding con il FXML dal vivo), che cosa mostra la Label
+informatica-4/interfacce-grafiche-con-javafx/temi/fxml.js  l'app degli studenti dal vivo (TableView, form, Alert, dettaglio) con le righe del controller eseguite a ogni clic
 gpoi/organizzazione-d-impresa/temi/organizzazione.js  organigramma da costruire, catena del valore di Porter, piramide di Anthony,
                                       processo a corsie, viaggio di un ordine con i programmi a isole e con l'ERP
 gpoi/aziende-e-mercati/temi/mercato.js  domanda e offerta sul grafico: prezzo da trascinare fino all'equilibrio, curve che si spostano
