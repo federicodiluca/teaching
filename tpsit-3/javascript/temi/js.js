@@ -3,6 +3,7 @@
      si fa clic sui nodi che restituisce. La risposta la calcola il browser sullo stesso HTML.
    - eventLoop(el, etichetta): console.log, setTimeout e Promise.then: si prevede l'ordine di stampa, poi si segue
      il passo passo con stack, coda dei microtask e coda dei task.
+   - espressioniLab(el, etichetta): la macchina delle espressioni, l'operatore da calcolare per primo.
    Gli stili sono in assets/giochi.css (sezione "simulatori"). */
 
 const ALBERI_DOM = [
@@ -175,4 +176,92 @@ function eventLoop(el, label = 'Chi stampa prima?') {
     if (a.dataset.a === 'f') { k = S.foto.length - 1; passo(); }
   });
   $q('.el-liv').onchange = nuovo; up(); nuovo();
+}
+
+/* ---------- la macchina delle espressioni ----------
+   espressioniLab(el, etichetta): un'espressione JavaScript; si fa clic sull'operatore che viene calcolato per primo,
+   l'espressione si riduce un passo alla volta. I valori li calcola JavaScript vero (Function), l'ordine segue
+   precedenza, parentesi, sinistra-destra e il cortocircuito di && e ||. */
+const ESPR = ['"5" + 3 * 2', '("5" + 3) * 2', '10 / 4 + "1"', '2 + 3 + "4"', '"2" + 3 + 4', '7 % 3 * 2 > 1', '"10" - 2 + "5"', '5 > 3 && "ciao"', '0 || "vuoto"',
+  '!true || 4 > 2 * 3', '3 == "3" && 3 === "3"', 'true + 1 + "1"', '"3" * "4" - 2', '8 / 2 / 2', '(1 + 2) * (3 + 4)', '"a" + 1 + 2 * 3', 'null || 0 || "fine"', '!(2 > 1) || "no"',
+  '10 - 2 - 3', '"8" / 2 + 1', '4 + 4 === "8"', '1 < 2 && 2 < 3', '"" || 5 * 2', '6 % 4 + 10 % 3'];
+const ESP_PREC = { '||': 1, '&&': 2, '==': 3, '!=': 3, '===': 3, '!==': 3, '<': 4, '>': 4, '<=': 4, '>=': 4, '+': 5, '-': 5, '*': 6, '/': 6, '%': 6 };
+function espParse(s) {
+  const T = s.match(/"[^"]*"|\d+(?:\.\d+)?|true|false|null|===|!==|==|!=|<=|>=|&&|\|\||[-+*/%<>!()]/g); let i = 0, id = 0;
+  function prim() { const t = T[i++];
+    if (t === '(') { const e = expr(0); i++; return { k: 'par', a: e, id: id++ }; }
+    if (t === '!') return { k: 'un', op: '!', a: prim(), id: id++ };
+    return { k: 'lit', v: t[0] === '"' ? t.slice(1, -1) : t === 'true' ? true : t === 'false' ? false : t === 'null' ? null : +t };
+  }
+  function expr(min) { let a = prim(); while (i < T.length && ESP_PREC[T[i]] > min) { const op = T[i++]; const b = expr(ESP_PREC[op]); a = { k: 'bin', op, a, b, id: id++ }; } return a; }
+  return expr(0);
+}
+const espSrc = v => typeof v === 'string' ? JSON.stringify(v) : String(v);
+function espProssimo(n) {
+  if (n.k === 'lit') return null;
+  if (n.k === 'par') return espProssimo(n.a);
+  if (n.k === 'un') return n.a.k === 'lit' ? n : espProssimo(n.a);
+  if (n.a.k !== 'lit') return espProssimo(n.a);
+  if (n.op === '&&' || n.op === '||') return n;
+  return n.b.k === 'lit' ? n : espProssimo(n.b);
+}
+function espRiduci(n, bers) {
+  if (n === bers) {
+    if (n.k === 'un') return { k: 'lit', v: !n.a.v };
+    if (n.op === '&&') return n.a.v ? n.b : n.a;
+    if (n.op === '||') return n.a.v ? n.a : n.b;
+    return { k: 'lit', v: new Function('return ' + espSrc(n.a.v) + ' ' + n.op + ' ' + espSrc(n.b.v))() };
+  }
+  if (n.k === 'lit') return n;
+  if (n.k === 'par') { const a = espRiduci(n.a, bers); return a.k === 'lit' ? a : { ...n, a }; }
+  if (n.k === 'un') return { ...n, a: espRiduci(n.a, bers) };
+  return { ...n, a: espRiduci(n.a, bers), b: espRiduci(n.b, bers) };
+}
+function espTrova(n, id) { if (!n || n.k === 'lit') return null; if (n.id === id) return n; return espTrova(n.a, id) || espTrova(n.b, id); }
+function espNota(n) {
+  const a = n.a && n.a.v, b = n.b && n.b.v;
+  if (n.op === '&&') return a ? `${espSrc(a)} è «vero» (truthy), quindi && restituisce il secondo operando.` : `${espSrc(a)} è «falso» (falsy): && si ferma e restituisce il primo operando, senza calcolare il resto.`;
+  if (n.op === '||') return a ? `${espSrc(a)} è «vero» (truthy): || si ferma e lo restituisce, senza calcolare il resto.` : `${espSrc(a)} è «falso» (falsy), quindi || restituisce il secondo operando.`;
+  if (n.k === 'un') return '! rovescia il valore di verità.';
+  if (n.op === '+' && (typeof a === 'string' || typeof b === 'string')) return 'Con una stringa, + unisce i testi: l\'altro operando diventa una stringa.';
+  if ('-*/%'.includes(n.op) && (typeof a === 'string' || typeof b === 'string')) return `${n.op} funziona solo con i numeri: le stringhe vengono convertite in numeri.`;
+  if (n.op === '==' || n.op === '!=') return '== confronta dopo aver convertito i tipi: "3" == 3 è true.';
+  if (n.op === '===' || n.op === '!==') return '=== confronta anche il tipo, senza conversioni: "3" === 3 è false.';
+  if (typeof a === 'boolean' || typeof b === 'boolean') return 'Nei calcoli true vale 1 e false vale 0.';
+  return '';
+}
+function espressioniLab(el, label = 'La macchina delle espressioni') {
+  const st = stat(label);
+  let E, primo, errori, passi;
+  el.innerHTML = `<div class="card esplab">${turn()}<div class="row"><button class="btn sec" data-a="n">Altra espressione</button></div>
+   <p class="q">Fate clic sull'operatore che JavaScript calcola per primo. L'espressione si riduce un passo alla volta.</p>
+   <div class="esp-riga"></div><ol class="esp-passi"></ol><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.esplab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Espressioni risolte senza errori: ${st.ok} su ${st.tot}`;
+  function mostra(n) {
+    if (n.k === 'lit') return `<span class="esp-v ${typeof n.v}">${escH(espSrc(n.v))}</span>`;
+    if (n.k === 'par') return `<span class="esp-p">(</span>${mostra(n.a)}<span class="esp-p">)</span>`;
+    if (n.k === 'un') return `<button class="esp-op" data-id="${n.id}">!</button>${mostra(n.a)}`;
+    return `${mostra(n.a)} <button class="esp-op" data-id="${n.id}">${escH(n.op)}</button> ${mostra(n.b)}`;
+  }
+  const testo = n => n.k === 'lit' ? espSrc(n.v) : n.k === 'par' ? '(' + testo(n.a) + ')' : n.k === 'un' ? '!' + testo(n.a) : testo(n.a) + ' ' + n.op + ' ' + testo(n.b);
+  function disegna() { $q('.esp-riga').innerHTML = mostra(E); }
+  function nuovo() { const s = pick(ESPR); E = espParse(s); primo = true; errori = 0; passi = [s]; $q('.esp-passi').innerHTML = ''; $q('.msg').textContent = ''; disegna(); }
+  function perche(cl, giusto) {
+    if (espProssimo(cl) !== cl) return 'Questo operatore non si può ancora calcolare: prima vanno calcolati i suoi operandi.';
+    const pc = ESP_PREC[cl.op] || 9, pg = ESP_PREC[giusto.op] || 9;
+    if (pc < pg) return `${giusto.op} ha la precedenza su ${cl.op}.`;
+    return 'A parità di precedenza si va da sinistra a destra (e prima le parentesi).';
+  }
+  c.addEventListener('click', e => {
+    if (e.target.closest('[data-a=n]')) return nuovo();
+    const b = e.target.closest('.esp-op'); if (!b || E.k === 'lit') return;
+    const giusto = espProssimo(E), cl = espTrova(E, +b.dataset.id), m = $q('.msg');
+    if (cl !== giusto) { errori++; m.textContent = 'Non ancora: ' + perche(cl, giusto); m.style.color = 'var(--ko)'; b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 500); return; }
+    const nota = espNota(giusto); E = espRiduci(E, giusto); passi.push(testo(E));
+    $q('.esp-passi').innerHTML = passi.map((p, i) => `<li><code>${escH(p)}</code>${i === passi.length - 1 && nota ? `<small>${escH(nota)}</small>` : ''}</li>`).join('');
+    disegna();
+    if (E.k === 'lit') { if (primo) { st.tot++; if (!errori) st.ok++; primo = false; up(); } m.innerHTML = `Risultato: <code>${escH(espSrc(E.v))}</code>${errori ? ` (con ${errori} clic sbagliat${errori === 1 ? 'o' : 'i'})` : ', senza errori'}!`; m.style.color = 'var(--ok)'; }
+    else { m.textContent = nota || 'Giusto.'; m.style.color = 'var(--ink)'; }
+  });
+  up(); nuovo();
 }
