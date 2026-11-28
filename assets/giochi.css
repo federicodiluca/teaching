@@ -1305,3 +1305,15 @@ body.tg-act .fmo-win input:not([type=checkbox]):not([type=radio]), body.tg-act .
 .sl-cod .cod li.preso { box-shadow: inset 4px 0 var(--tg-acc); background: color-mix(in srgb, var(--tg-acc) 16%, transparent); }
 .sl-cod .cod li.bers.preso { background: var(--tg-ok-soft); box-shadow: inset 4px 0 var(--tg-ok); }
 .sl-b { margin-left: auto; padding-left: 8px; } .sl-info { font-size: 14px; color: var(--tg-mute); }
+.bx-cmd, .cl-cmd { display: grid; gap: 6px; margin: 8px 0; }
+.bx-r, .cl-r { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; }
+.bx-r code { min-width: 7em; } .bx-r input[type=range], .cl-r input[type=range] { flex: 1; min-width: 140px; }
+.bx-due, .cl-due, .mq-due { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 10px 0; align-items: start; }
+.bx-area { background: repeating-linear-gradient(45deg, #f6f6f6, #f6f6f6 6px, #ececec 6px, #ececec 12px); border: 1px solid #ccc; border-radius: 8px; min-height: 150px; overflow: hidden; color-scheme: light; margin-top: 4px; }
+.bx-m { display: inline-block; background: rgba(242, 182, 50, .4); }
+.bx-b { background: rgba(110, 190, 110, .55); }
+.bx-c { background: #9cc3ff; height: 44px; display: flex; align-items: center; justify-content: center; font: 12px system-ui, sans-serif; color: #123; overflow: hidden; }
+.bx-mis { font-size: 13px; color: var(--tg-mute); margin-top: 4px; }
+.bx-css { font: 13px var(--tg-mono); background: var(--tg-paper-2); padding: 8px 10px; border-radius: 8px; }
+.bx-due.ok .bx-area { box-shadow: 0 0 0 3px var(--tg-ok); }
+@media (max-width: 560px) { .bx-area { zoom: .62; } }

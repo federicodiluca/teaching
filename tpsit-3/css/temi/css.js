@@ -4,6 +4,7 @@
      e si vede per ogni regola se colpisce l'elemento, la sua specificità e chi vince.
    - flexLab(el, etichetta): scatole da portare nelle posizioni tratteggiate scegliendo le proprietà flex del contenitore.
    - selettoreLab(el, etichetta): colpisci i nodi, un selettore da scrivere che prenda esattamente gli elementi indicati.
+   - boxLab(el, etichetta): il box model da regolare con i cursori finché la scatola non è uguale al modello.
    Gli stili sono in assets/giochi.css (sezione "simulatori"). */
 
 const DUELLO_HTML = [
@@ -172,5 +173,46 @@ function selettoreLab(el, label = 'Colpisci i nodi') {
   }
   inp.addEventListener('input', live); inp.addEventListener('keydown', e => { if (e.key === 'Enter') verifica(); });
   c.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'n') nuovo(); if (b.dataset.a === 'v') verifica(); });
+  up(); nuovo();
+}
+
+/* ---------- il box model da regolare ----------
+   boxLab(el, etichetta): il modello è una scatola disegnata (margine, bordo, padding, contenuto); con i cursori si
+   regolano width, padding, border, margin e box-sizing della vostra. Il controllo confronta le misure disegnate dal
+   browser, quindi vale anche una combinazione diversa che dà la stessa scatola. */
+const BX_P = [['width', 100, 260, 10], ['padding', 0, 40, 5], ['border', 0, 12, 2], ['margin', 0, 40, 5]];
+function bxStile(v) { return `width:${v.width}px;padding:${v.padding}px;border:${v.border}px solid #2b6cb0;margin:${v.margin}px;box-sizing:${v.bs}`; }
+function boxLab(el, label = 'Il box model da regolare') {
+  const st = stat(label);
+  let ob, mio, primo, fatto, mosse;
+  el.innerHTML = `<div class="card bxlab">${turn()}<div class="row"><button class="btn sec" data-a="n">Altra scatola</button></div>
+   <p class="q bx-q"></p><div class="bx-cmd"></div>
+   <div class="bx-due"><div><b>Il modello</b><div class="bx-area bx-ob"></div><div class="bx-mis bx-mob"></div></div><div><b>La vostra scatola</b><div class="bx-area bx-mio"></div><div class="bx-mis bx-mmio"></div></div></div>
+   <pre class="bx-css"></pre><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.bxlab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Scatole regolate: ${st.ok} su ${st.tot}`;
+  const scatola = v => `<div class="bx-m"><div class="bx-b" style="${bxStile(v)}"><div class="bx-c">contenuto</div></div></div>`;
+  const misure = v => { const tot = v.bs === 'border-box' ? v.width : v.width + 2 * v.padding + 2 * v.border, cont = v.bs === 'border-box' ? v.width - 2 * v.padding - 2 * v.border : v.width;
+    return `contenuto <b>${cont}</b> · totale con bordo <b>${tot}</b> · con il margine <b>${tot + 2 * v.margin}</b> px`; };
+  function comandi() {
+    $q('.bx-cmd').innerHTML = BX_P.map(([k, a, b, s]) => `<label class="bx-r"><code>${k}</code><input type="range" min="${a}" max="${b}" step="${s}" value="${mio[k]}" data-k="${k}" ${fatto ? 'disabled' : ''}><span>${mio[k]}px</span></label>`).join('') +
+      `<div class="bx-r"><code>box-sizing</code>${['content-box', 'border-box'].map(x => `<button class="btn sec jf-b${mio.bs === x ? ' on' : ''}" data-bs="${x}" ${fatto ? 'disabled' : ''}>${x}</button>`).join('')}</div>`;
+  }
+  function rett(sel) { const b = $q(sel + ' .bx-b'), cc = $q(sel + ' .bx-c'), a = $q(sel).getBoundingClientRect(), rb = b.getBoundingClientRect(), rc = cc.getBoundingClientRect(); return [rb.left - a.left, rb.width, rc.left - a.left, rc.width, b.clientLeft]; }
+  function aggiorna() {
+    $q('.bx-mio').innerHTML = scatola(mio); $q('.bx-mmio').innerHTML = misure(mio);
+    $q('.bx-css').textContent = `.scatola {\n  width: ${mio.width}px;\n  padding: ${mio.padding}px;\n  border: ${mio.border}px solid;\n  margin: ${mio.margin}px;\n  box-sizing: ${mio.bs};\n}`;
+    const a = rett('.bx-ob'), b = rett('.bx-mio'), ok = a.every((x, i) => Math.abs(x - b[i]) < 1.5);
+    if (ok && !fatto && mosse) { fatto = true; if (primo) { st.tot++; st.ok++; primo = false; up(); } comandi();
+      const m = $q('.msg'); m.textContent = `Uguale al modello! ${mio.bs === 'border-box' ? 'Con border-box la width comprende padding e bordo.' : 'Con content-box (il valore normale) la width è solo il contenuto: padding e bordo si aggiungono.'}`; m.style.color = 'var(--ok)'; $q('.bx-due').classList.add('ok'); }
+  }
+  function nuovo() {
+    const r = ([, a, b, s]) => a + s * rnd(0, (b - a) / s);
+    do { ob = { width: r(BX_P[0]), padding: r(BX_P[1]), border: r(BX_P[2]), margin: r(BX_P[3]), bs: pick(['content-box', 'border-box']) }; } while (ob.bs === 'border-box' && ob.width - 2 * ob.padding - 2 * ob.border < 40);
+    mio = { width: 160, padding: 0, border: 2, margin: 0, bs: 'content-box' }; primo = true; fatto = false; mosse = 0;
+    $q('.bx-q').innerHTML = `Il modello ha <code>box-sizing: ${ob.bs}</code>. Regolate la vostra scatola finché bordo e contenuto non coincidono con quelli del modello.`;
+    $q('.bx-ob').innerHTML = scatola(ob); $q('.bx-mob').innerHTML = misure(ob); $q('.msg').textContent = ''; $q('.bx-due').classList.remove('ok'); comandi(); aggiorna();
+  }
+  c.addEventListener('input', e => { const r = e.target.closest('[data-k]'); if (!r || fatto) return; mio[r.dataset.k] = +r.value; r.nextElementSibling.textContent = r.value + 'px'; mosse++; aggiorna(); });
+  c.addEventListener('click', e => { if (e.target.closest('[data-a=n]')) return nuovo(); const b = e.target.closest('[data-bs]'); if (b && !fatto) { mio.bs = b.dataset.bs; mosse++; comandi(); aggiorna(); } });
   up(); nuovo();
 }
