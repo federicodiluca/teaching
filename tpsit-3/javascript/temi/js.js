@@ -4,6 +4,7 @@
    - eventLoop(el, etichetta): console.log, setTimeout e Promise.then: si prevede l'ordine di stampa, poi si segue
      il passo passo con stack, coda dei microtask e coda dei task.
    - espressioniLab(el, etichetta): la macchina delle espressioni, l'operatore da calcolare per primo.
+   - catenaLab(el, etichetta): la catena degli array, il risultato di filter, map e reduce anello per anello.
    Gli stili sono in assets/giochi.css (sezione "simulatori"). */
 
 const ALBERI_DOM = [
@@ -262,6 +263,57 @@ function espressioniLab(el, label = 'La macchina delle espressioni') {
     disegna();
     if (E.k === 'lit') { if (primo) { st.tot++; if (!errori) st.ok++; primo = false; up(); } m.innerHTML = `Risultato: <code>${escH(espSrc(E.v))}</code>${errori ? ` (con ${errori} clic sbagliat${errori === 1 ? 'o' : 'i'})` : ', senza errori'}!`; m.style.color = 'var(--ok)'; }
     else { m.textContent = nota || 'Giusto.'; m.style.color = 'var(--ink)'; }
+  });
+  up(); nuovo();
+}
+
+/* ---------- la catena degli array ----------
+   catenaLab(el, etichetta): un array e una catena di filter, map e reduce. A ogni anello si sceglie il risultato,
+   poi si vede l'array che passa all'anello dopo. I risultati li calcola JavaScript vero sullo stesso codice. */
+const CT_ANELLI = {
+  filter: [['n => n % 2 === 0', 'tiene i pari', 'n => n % 2 !== 0'], ['n => n > 5', 'tiene i maggiori di 5', 'n => n <= 5'], ['n => n >= 3', 'tiene quelli da 3 in su', 'n => n < 3'], ['n => n % 3 === 0', 'tiene i multipli di 3', 'n => n % 3 !== 0']],
+  map: [['n => n * 10', 'moltiplica per 10', 'n => n + 10'], ['n => n + 1', 'aggiunge 1', 'n => n - 1'], ['n => n * n', 'fa il quadrato', 'n => n * 2'], ['n => n / 2', 'divide per 2', 'n => n * 2']],
+  reduce: [['(a, n) => a + n, 0', 'somma tutto', '(a, n) => a * n, 1'], ['(a, n) => Math.max(a, n), 0', 'trova il massimo', '(a, n) => Math.min(a, n), 100'], ['(a, n) => a + 1, 0', 'conta gli elementi', '(a, n) => a + n, 0']]
+};
+const ctMostra = v => Array.isArray(v) ? '[' + v.join(', ') + ']' : String(v);
+function catenaLab(el, label = 'La catena degli array') {
+  const st = stat(label);
+  let arr, catena, valori, k, primo, errori;
+  el.innerHTML = `<div class="card ctlab">${turn()}<div class="row"><button class="btn sec" data-a="n">Altra catena</button></div>
+   <div class="ct-cod"></div><div class="ct-flusso"></div><p class="q ct-q"></p><div class="ct-opz"></div><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.ctlab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Catene previste senza errori: ${st.ok} su ${st.tot}`;
+  function nuovo() {
+    arr = Array.from({ length: rnd(4, 6) }, () => rnd(1, 9));
+    const tipi = pick([['filter', 'map'], ['map', 'filter'], ['filter', 'map', 'reduce'], ['map', 'reduce'], ['filter', 'reduce'], ['map', 'filter', 'reduce']]);
+    catena = tipi.map(t => [t, ...pick(CT_ANELLI[t])]);
+    valori = [arr]; catena.forEach(([t, f]) => { const v = valori[valori.length - 1]; valori.push(new Function('v', `return v.${t}(${f});`)(v)); });
+    if (catena.some(([t], i) => t !== 'reduce' && valori[i + 1].length === 0) && Math.random() < 0.8) return nuovo();
+    k = 0; primo = true; errori = 0; $q('.msg').textContent = '';
+    $q('.ct-cod').innerHTML = `<ol class="cod">${[`const numeri = [${arr.join(', ')}];`, 'const risultato = numeri', ...catena.map(([t, f], i) => `  .${t}(${f})${i === catena.length - 1 ? ';' : ''}`)].map(l => `<li><code>${escH(l)}</code></li>`).join('')}</ol>`;
+    passo();
+  }
+  function passo() {
+    $q('.ct-flusso').innerHTML = valori.slice(0, k + 1).map((v, i) => `${i ? `<div class="ct-fr">↓ <code>.${catena[i - 1][0]}</code> ${catena[i - 1][2]}</div>` : ''}<div class="ct-arr">${Array.isArray(v) ? (v.length ? v.map(x => `<span>${x}</span>`).join('') : '<i>[ ] vuoto</i>') : `<span class="ct-num">${v}</span>`}</div>`).join('');
+    if (k >= catena.length) { $q('.ct-q').innerHTML = ''; $q('.ct-opz').innerHTML = ''; return; }
+    const [t, f, , sbagliata] = catena[k], prima = valori[k], giusta = ctMostra(valori[k + 1]);
+    const alt = new Set([giusta]);
+    const prova = g => { try { alt.add(ctMostra(new Function('v', `return v.${t}(${g});`)(prima))); } catch (e) { } };
+    prova(sbagliata);
+    if (t === 'map') alt.add(ctMostra(prima)); if (t === 'filter') { alt.add(ctMostra(prima)); alt.add(ctMostra(prima.filter((x, i) => i % 2 === 0))); }
+    if (t === 'reduce') { alt.add(ctMostra(prima.length)); alt.add(ctMostra(prima)); }
+    const opz = shuffle([...alt].slice(0, 4)); if (!opz.includes(giusta)) opz[0] = giusta;
+    $q('.ct-q').innerHTML = `Che cosa restituisce <code>.${t}(${escH(f)})</code>?`;
+    $q('.ct-opz').innerHTML = shuffle(opz).map(o => `<button class="ex-o" data-o="${escH(o)}"><pre>${escH(o)}</pre></button>`).join('');
+    c.dataset.giusta = giusta;
+  }
+  const spiega = t => t === 'filter' ? 'filter tiene solo gli elementi per cui la funzione restituisce true.' : t === 'map' ? 'map applica la funzione a ogni elemento: l\'array resta lungo uguale.' : 'reduce combina tutti gli elementi in un solo valore, partendo dal valore iniziale.';
+  c.addEventListener('click', e => {
+    if (e.target.closest('[data-a=n]')) return nuovo();
+    const o = e.target.closest('.ex-o'); if (!o || k >= catena.length) return;
+    const m = $q('.msg'), t = catena[k][0];
+    if (o.dataset.o !== c.dataset.giusta) { errori++; o.classList.add('sbagliato'); o.disabled = true; m.textContent = 'No: ' + spiega(t); m.style.color = 'var(--ko)'; return; }
+    k++; m.textContent = 'Giusto! ' + spiega(t); m.style.color = 'var(--ok)'; passo();
+    if (k >= catena.length) { if (primo) { st.tot++; if (!errori) st.ok++; primo = false; up(); } m.innerHTML = `Catena completata: <code>risultato = ${escH(ctMostra(valori[k]))}</code>${errori ? ` (con ${errori} errori)` : ', senza errori'}. Ogni metodo restituisce un nuovo valore e l'array di partenza non cambia.`; }
   });
   up(); nuovo();
 }

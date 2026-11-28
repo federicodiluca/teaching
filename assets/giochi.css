@@ -1329,3 +1329,7 @@ body.tg-act .fmo-win input:not([type=checkbox]):not([type=radio]), body.tg-act .
 .esp-op:hover { background: var(--tg-hl-soft); } .esp-op.no { border-color: var(--tg-ko); background: var(--tg-ko-soft); }
 .esp-v.string { color: #e8590c; } .esp-v.number { color: var(--tg-acc); } .esp-v.boolean, .esp-v.object { color: #9c36b5; } .esp-p { color: var(--tg-mute); }
 .esp-passi { font-size: 14px; display: grid; gap: 4px; } .esp-passi small { display: block; color: var(--tg-mute); }
+.ct-flusso { display: grid; gap: 4px; justify-items: start; margin: 10px 0; }
+.ct-arr { display: flex; flex-wrap: wrap; gap: 4px; } .ct-arr span { min-width: 34px; text-align: center; padding: 6px 8px; border: 2px solid var(--tg-acc); border-radius: 8px; font: 15px var(--tg-mono); background: var(--tg-paper); }
+.ct-arr .ct-num { border-color: var(--tg-ok); background: var(--tg-ok-soft); font-weight: 700; } .ct-fr { font-size: 13px; color: var(--tg-mute); }
+.ct-opz, .er-opz { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
