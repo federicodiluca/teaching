@@ -3,6 +3,7 @@
      si vede (scheda, icona, pagina, oppure da nessuna parte); data una parte del browser si fa clic sulla riga che la crea.
    - tagLab(el, etichetta): il testo come il modello, con i tag di blocco e in linea da scegliere.
    - linkLab(el, etichetta): dove porta il link, sull'albero delle cartelle del sito.
+   - tabLab(el, etichetta): la tabella con le celle unite, colspan e rowspan da regolare.
    Gli stili sono in assets/giochi.css (sezione "HTML"). */
 
 const BR_SITI = [
@@ -164,6 +165,63 @@ function linkLab(el, label = 'Dove porta il link?') {
     const m = $q('.msg');
     if (ok) { fatto = true; m.textContent = 'Esatto! ' + spiega(); m.style.color = 'var(--ok)'; if (b.classList.contains('lk-f')) albero({ f: giusta, cl: 'giusto' }); }
     else { m.textContent = 'No, riprovate.'; m.style.color = 'var(--ko)'; if (b.classList.contains('lk-f')) albero({ f: b.dataset.d, cl: 'sbagliato' }); }
+  });
+  up(); nuovo();
+}
+
+/* ---------- la tabella con le celle unite ----------
+   tabLab(el, etichetta): il modello è una tabella con colspan e rowspan; nella vostra si seleziona una cella e si
+   cambiano colspan e rowspan, le celle coperte spariscono. Accanto il codice HTML dal vivo. */
+const TB_MODELLI = [
+  { r: 3, c: 4, sp: { '0,0': [1, 4] }, t: { '0,0': 'Orario di lunedì', '1,0': '8:00', '1,1': 'Italiano', '1,2': 'Storia', '1,3': 'Inglese', '2,0': '9:00', '2,1': 'Matematica', '2,2': 'Fisica', '2,3': 'Arte' } },
+  { r: 3, c: 3, sp: { '1,0': [2, 1] }, t: { '0,0': 'Reparto', '0,1': 'Nome', '0,2': 'Ruolo', '1,0': 'Vendite', '1,1': 'Anna', '1,2': 'Responsabile', '2,1': 'Luca', '2,2': 'Venditore' } },
+  { r: 4, c: 3, sp: { '0,0': [1, 3], '2,0': [2, 1] }, t: { '0,0': 'Risultati del torneo', '1,0': 'Girone', '1,1': 'Squadra', '1,2': 'Punti', '2,0': 'A', '2,1': 'Leoni', '2,2': '9', '3,1': 'Tigri', '3,2': '6' } },
+  { r: 3, c: 4, sp: { '0,1': [1, 3], '0,0': [2, 1] }, t: { '0,0': 'Studente', '0,1': 'Voti del trimestre', '1,1': 'Ita', '1,2': 'Mat', '1,3': 'Inf', '2,0': 'Anna', '2,1': '7', '2,2': '8', '2,3': '9' } },
+  { r: 4, c: 4, sp: { '0,0': [1, 4], '1,3': [3, 1] }, t: { '0,0': 'Listino', '1,0': 'Pizza', '1,1': 'Media', '1,2': '6 €', '1,3': 'Bibita inclusa', '2,0': 'Pizza', '2,1': 'Grande', '2,2': '9 €', '3,0': 'Calzone', '3,1': 'Unica', '3,2': '8 €' } }
+];
+function tbCoperte(M, sp) { const cop = new Set(); Object.entries(sp).forEach(([k, [rs, cs]]) => { const [r, c] = k.split(',').map(Number); for (let i = 0; i < rs; i++) for (let j = 0; j < cs; j++) if (i || j) cop.add(`${r + i},${c + j}`); }); return cop; }
+function tbRighe(M, sp, sel, testi) {
+  const cop = tbCoperte(M, sp), out = [];
+  for (let r = 0; r < M.r; r++) { const celle = []; for (let c = 0; c < M.c; c++) { const k = `${r},${c}`; if (cop.has(k)) continue; const [rs, cs] = sp[k] || [1, 1]; celle.push({ k, rs, cs, t: testi[k] || '' }); } out.push(celle); }
+  return out;
+}
+function tabLab(el, label = 'La tabella con le celle unite') {
+  const st = stat(label);
+  let M, sp, sel, clic, diff, primo, fatto;
+  el.innerHTML = `<div class="card tblab">${turn()}<div class="row"><button class="btn sec" data-a="n">Altra tabella</button></div>
+   <p class="q">Selezionate una cella della vostra tabella, poi allargatela con colspan (verso destra) o rowspan (verso il basso) finché non è uguale al modello.</p>
+   <div class="tb-due"><div><b>Il modello</b><div class="tb-ob"></div></div><div><b>La vostra tabella</b><div class="tb-mio"></div>
+   <div class="row tb-cmd"><span>colspan</span><button class="btn sec" data-d="c-">−</button><button class="btn sec" data-d="c+">+</button><span>rowspan</span><button class="btn sec" data-d="r-">−</button><button class="btn sec" data-d="r+">+</button></div></div></div>
+   <details class="tb-cod" open><summary>Il codice HTML</summary><div class="tb-html"></div></details><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.tblab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Tabelle giuste senza clic a vuoto: ${st.ok} su ${st.tot}`;
+  const tab = (righe, sel) => `<table class="tb-t">${righe.map(r => `<tr>${r.map(x => `<td data-k="${x.k}"${x.rs > 1 ? ` rowspan="${x.rs}"` : ''}${x.cs > 1 ? ` colspan="${x.cs}"` : ''} class="${sel === x.k ? 'sel' : ''}">${escH(x.t)}</td>`).join('')}</tr>`).join('')}</table>`;
+  const chiave = s => Object.entries(s).filter(([, v]) => v[0] > 1 || v[1] > 1).map(([k, v]) => k + ':' + v).sort().join(';');
+  function aggiorna() {
+    const righe = tbRighe(M, sp, sel, M.t);
+    $q('.tb-mio').innerHTML = tab(righe, sel);
+    $q('.tb-html').innerHTML = `<ol class="cod">${['<table>', ...righe.flatMap(r => ['  <tr>', ...r.map(x => `    <td${x.rs > 1 ? ` rowspan="${x.rs}"` : ''}${x.cs > 1 ? ` colspan="${x.cs}"` : ''}>${x.t}</td>`), '  </tr>']), '</table>'].map(l => `<li><code>${escH(l)}</code></li>`).join('')}</ol>`;
+    if (chiave(sp) === chiave(M.sp) && !fatto) { fatto = true; const pulito = clic <= diff; if (primo) { st.tot++; if (pulito) st.ok++; primo = false; up(); }
+      const m = $q('.msg'); m.textContent = `Uguale al modello${pulito ? ', senza clic a vuoto' : ` (con ${clic} clic, ne bastavano ${diff})`}! Nel codice: ogni riga ha meno td, perché le celle coperte non si scrivono.`; m.style.color = 'var(--ok)'; }
+  }
+  function nuovo() {
+    M = pick(TB_MODELLI); sp = {}; sel = null; clic = 0; primo = true; fatto = false;
+    diff = Object.values(M.sp).reduce((n, [rs, cs]) => n + rs - 1 + cs - 1, 0);
+    $q('.tb-ob').innerHTML = tab(tbRighe(M, M.sp, null, M.t), null); $q('.msg').textContent = ''; aggiorna();
+  }
+  function cambia(d) {
+    const m = $q('.msg');
+    if (!sel) { m.textContent = 'Prima selezionate una cella della vostra tabella.'; m.style.color = 'var(--mute)'; return; }
+    const [r, cc] = sel.split(',').map(Number), [rs, cs] = sp[sel] || [1, 1], nrs = rs + (d === 'r+') - (d === 'r-'), ncs = cs + (d === 'c+') - (d === 'c-');
+    if (nrs < 1 || ncs < 1) return;
+    if (r + nrs > M.r || cc + ncs > M.c) { m.textContent = 'La cella uscirebbe dalla tabella.'; m.style.color = 'var(--ko)'; return; }
+    const prova = { ...sp, [sel]: [nrs, ncs] }; const cop = tbCoperte(M, Object.fromEntries(Object.entries(prova).filter(([k]) => k !== sel)));
+    for (let i = 0; i < nrs; i++) for (let j = 0; j < ncs; j++) { const k = `${r + i},${cc + j}`; if (cop.has(k) || (k !== sel && prova[k] && (prova[k][0] > 1 || prova[k][1] > 1))) { m.textContent = 'Così si sovrappone a un\'altra cella unita.'; m.style.color = 'var(--ko)'; return; } }
+    sp = prova; clic++; m.textContent = ''; aggiorna();
+  }
+  c.addEventListener('click', e => {
+    if (e.target.closest('[data-a=n]')) return nuovo(); if (fatto) return;
+    const td = e.target.closest('.tb-mio td'); if (td) { sel = td.dataset.k; aggiorna(); return; }
+    const b = e.target.closest('[data-d]'); if (b) cambia(b.dataset.d);
   });
   up(); nuovo();
 }

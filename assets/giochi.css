@@ -1282,3 +1282,7 @@ body.tg-act .tl-r select { min-width: 0; width: auto; padding: 4px 6px; font-siz
 .lk-f.giusto { background: var(--tg-ok-soft); outline: 2px solid var(--tg-ok); } .lk-f.sbagliato { background: var(--tg-ko-soft); }
 .lk-dir { padding: 4px 8px; color: var(--tg-mute); } .lk-spec { display: grid; gap: 8px; align-content: start; }
 .lk-q code { overflow-wrap: anywhere; word-break: break-all; } .lk-f { overflow-wrap: anywhere; }
+.tb-t { border-collapse: collapse; background: #fff; color: #222; font: 13px system-ui, sans-serif; color-scheme: light; margin-top: 4px; }
+.tb-t td { border: 1px solid #888; padding: 6px 8px; min-width: 36px; height: 22px; text-align: center; }
+.tb-mio .tb-t td { cursor: pointer; } .tb-t td.sel { outline: 3px solid #f2b632; outline-offset: -3px; background: #fff3c4; }
+.tb-cmd span { font: 13px var(--tg-mono); color: var(--tg-mute); }
