@@ -4,6 +4,7 @@
    - tagLab(el, etichetta): il testo come il modello, con i tag di blocco e in linea da scegliere.
    - linkLab(el, etichetta): dove porta il link, sull'albero delle cartelle del sito.
    - tabLab(el, etichetta): la tabella con le celle unite, colspan e rowspan da regolare.
+   - formLab(el, etichetta): il form dal vivo, che cosa parte verso il server (calcolato con FormData).
    Gli stili sono in assets/giochi.css (sezione "HTML"). */
 
 const BR_SITI = [
@@ -222,6 +223,70 @@ function tabLab(el, label = 'La tabella con le celle unite') {
     if (e.target.closest('[data-a=n]')) return nuovo(); if (fatto) return;
     const td = e.target.closest('.tb-mio td'); if (td) { sel = td.dataset.k; aggiorna(); return; }
     const b = e.target.closest('[data-d]'); if (b) cambia(b.dataset.d);
+  });
+  up(); nuovo();
+}
+
+/* ---------- il form dal vivo ----------
+   formLab(el, etichetta): un form vero, già compilato, con method get o post. Si prevede che cosa parte verso il server,
+   poi «Invia» mostra la richiesta: la calcola il browser con FormData, quindi valgono le regole vere
+   (senza name non si invia, checkbox non spuntata e campi disabled non si inviano, spazi codificati con +). */
+const FM_CAMPI = [
+  () => ({ h: `<label>Nome <input name="nome" value="${pick(['Anna', 'Luca', 'Sara'])}"></label>`, t: 'nome' }),
+  () => ({ h: `<label>Cognome <input name="cognome" value="${pick(['De Luca', 'Rossi', 'Di Marco'])}"></label>`, t: 'cognome' }),
+  () => ({ h: `<label>Email <input type="email" id="email" value="anna@scuola.it"></label>`, t: 'senza name', trap: 'email=anna%40scuola.it' }),
+  () => ({ h: `<label>Classe <select name="classe">${['3A', '3B', '3C'].map((x, i) => `<option${i === 1 ? ' selected' : ''}>${x}</option>`).join('')}</select></label>`, t: 'select' }),
+  () => { const on = Math.random() < 0.5; return { h: `<label><input type="checkbox" name="newsletter" value="si"${on ? ' checked' : ''}> Voglio la newsletter</label>`, t: 'checkbox', trap: on ? null : 'newsletter=si' }; },
+  () => ({ h: `<span>Turno: <label><input type="radio" name="turno" value="mattina"> mattina</label> <label><input type="radio" name="turno" value="pomeriggio" checked> pomeriggio</label></span>`, t: 'radio', trap: 'turno=mattina' }),
+  () => ({ h: `<label>Scuola <input name="scuola" value="ITIS Gobetti" disabled></label>`, t: 'disabled', trap: 'scuola=ITIS+Gobetti' }),
+  () => ({ h: `<input type="hidden" name="corso" value="tpsit">`, t: 'hidden' }),
+  () => ({ h: `<label>Età <input type="number" name="eta" value="${rnd(15, 19)}"></label>`, t: 'number' })
+];
+function formLab(el, label = 'Il form dal vivo') {
+  const st = stat(label);
+  let metodo, campi, giusta, primo, fatto;
+  el.innerHTML = `<div class="card fmolab">${turn()}<div class="row"><button class="btn sec" data-a="n">Altro form</button></div>
+   <div class="fmo-due"><div><div class="fmo-cod"></div></div><div><b>Nel browser</b><div class="fmo-win"></div></div></div>
+   <p class="q fmo-q"></p><div class="fmo-opz"></div><div class="fmo-net" hidden></div><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.fmolab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Richieste previste al primo colpo: ${st.ok} su ${st.tot}`;
+  const richiesta = () => new URLSearchParams(new FormData($q('.fmo-win form'))).toString();
+  const testo = q => metodo === 'get' ? `GET /iscrizione.php${q ? '?' + q : ''}` : `POST /iscrizione.php\n\n${q || '(corpo vuoto)'}`;
+  function nuovo() {
+    metodo = pick(['get', 'post']); const scelti = shuffle(FM_CAMPI).slice(0, rnd(3, 4)).map(f => f());
+    if (!scelti.some(x => x.trap)) scelti[0] = FM_CAMPI[pick([2, 4, 6])]();
+    campi = scelti; primo = true; fatto = false;
+    const corpo = campi.map(x => '  ' + x.h).join('\n');
+    const codice = `<form action="iscrizione.php" method="${metodo}">\n${corpo}\n  <button>Invia</button>\n</form>`;
+    $q('.fmo-cod').innerHTML = `<ol class="cod">${codice.split('\n').map(l => `<li><code>${escH(l)}</code></li>`).join('')}</ol>`;
+    $q('.fmo-win').innerHTML = `<form action="iscrizione.php" method="${metodo}" novalidate>${campi.map(x => `<div>${x.h}</div>`).join('')}<div><button class="fmo-invia">Invia</button></div></form>`;
+    giusta = richiesta();
+    const alt = new Set([giusta]);
+    campi.filter(x => x.trap).forEach(x => { const p = new URLSearchParams(giusta); const [k, v] = x.trap.split('='); if (x.t === 'radio') p.set(k, decodeURIComponent(v)); else p.append(k, decodeURIComponent(v.replace(/\+/g, ' '))); alt.add(p.toString()); });
+    alt.add(giusta.replace(/\+/g, '%20')); alt.add(giusta.replace(/\+/g, ' '));
+    const tutte = new URLSearchParams(giusta); campi.filter(x => x.trap).forEach(x => { const [k, v] = x.trap.split('='); if (!tutte.has(k)) tutte.append(k, decodeURIComponent(v.replace(/\+/g, ' '))); }); alt.add(tutte.toString());
+    const pp = [...new URLSearchParams(giusta)];
+    if (pp.length > 1) alt.add(new URLSearchParams(pp.slice(1)).toString());
+    alt.add(new URLSearchParams(pp.map(([k, v]) => [k[0].toUpperCase() + k.slice(1), v])).toString());
+    const opz = shuffle([...alt].filter((x, i, a) => a.indexOf(x) === i)).slice(0, 4); if (!opz.includes(giusta)) opz[0] = giusta;
+    $q('.fmo-q').innerHTML = `Premendo «Invia» con questi valori, che cosa parte verso il server? (method="${metodo}")`;
+    $q('.fmo-opz').innerHTML = shuffle(opz).map(o => `<button class="ex-o" data-o="${escH(o)}"><pre>${escH(testo(o))}</pre></button>`).join('');
+    $q('.fmo-net').hidden = true; $q('.msg').textContent = '';
+  }
+  function invia() {
+    const q = richiesta();
+    $q('.fmo-net').hidden = false;
+    $q('.fmo-net').innerHTML = `<b>Richiesta inviata</b><pre>${escH(testo(q))}</pre><small>${metodo === 'get' ? 'Con GET i dati sono nell\'URL, visibili nella barra degli indirizzi e nella cronologia.' : 'Con POST i dati viaggiano nel corpo della richiesta, non nell\'URL.'} Cambiate i valori del form e premete di nuovo «Invia» per vedere che cosa cambia.</small>`;
+  }
+  c.addEventListener('submit', e => { e.preventDefault(); invia(); });
+  c.addEventListener('click', e => {
+    if (e.target.closest('[data-a=n]')) return nuovo();
+    const o = e.target.closest('.ex-o'); if (!o || fatto) return;
+    fatto = true; const ok = o.dataset.o === giusta; if (primo) { st.tot++; if (ok) st.ok++; primo = false; up(); }
+    c.querySelectorAll('.ex-o').forEach(b => { b.disabled = true; if (b.dataset.o === giusta) b.classList.add('giusto'); else if (b === o) b.classList.add('sbagliato'); });
+    const nomi = { 'senza name': 'un campo senza name non viene inviato (id non basta)', checkbox: 'una checkbox si invia solo se è spuntata', radio: 'dei radio con lo stesso name si invia solo quello scelto', disabled: 'un campo disabled non viene inviato', hidden: 'un campo hidden si invia anche se non si vede' };
+    const regole = [...new Set(campi.map(x => nomi[x.t]).filter(Boolean))];
+    const m = $q('.msg'); m.textContent = (ok ? 'Esatto! ' : 'Non proprio. ') + 'Si inviano le coppie name=valore' + (regole.length ? '; ' + regole.join('; ') : '') + '. Gli spazi diventano + e i caratteri speciali si codificano. Premete «Invia» nel form per vedere la richiesta.';
+    m.style.color = ok ? 'var(--ok)' : 'var(--ko)';
   });
   up(); nuovo();
 }
