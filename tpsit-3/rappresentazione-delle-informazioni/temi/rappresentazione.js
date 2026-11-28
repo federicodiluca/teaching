@@ -3,6 +3,7 @@
    - campLab(el, etichetta): campionare e quantizzare dal vivo, con errore e peso dei dati e missioni.
    - odoLab(el, etichetta): il contachilometri in base 2, 8, 10 e 16, il numero successivo e i riporti.
    - divLab(el, etichetta): le divisioni successive riga per riga, poi i resti dal basso.
+   - paletteLab(el, etichetta): la profondità di colore minima che non perde colori, con il peso dell'immagine.
    Gli stili sono in assets/giochi.css (sezione "rappresentazione delle informazioni"). */
 
 /* ---------- decodifica a lunghezza variabile ----------

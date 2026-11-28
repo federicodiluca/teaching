@@ -1355,3 +1355,6 @@ svg.cp { width: 100%; height: auto; background: #fff; border: 1px solid #ccc; bo
 @keyframes od-g { from { transform: translateY(-8px); } to { transform: none; } } @media (prefers-reduced-motion: reduce) { .od-r.gira { animation: none; } }
 .dv-t { border-collapse: collapse; margin: 8px 0; font: 16px var(--tg-mono); } .dv-t th, .dv-t td { padding: 4px 10px; border-bottom: 1px solid var(--tg-line); text-align: center; }
 .dv-resto { color: var(--tg-acc); font-weight: 700; } body.tg-act .dv-t input { min-width: 0; width: 70px; padding: 4px 6px; font-size: 16px; }
+.pl-due { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 10px 0; }
+.pl-g { display: grid; grid-template-columns: repeat(16, 1fr); width: min(240px, 100%); aspect-ratio: 1; border: 1px solid var(--tg-line); margin-top: 4px; } .pl-g i { display: block; }
+.pl-cmd { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .pl-dati { font-size: 14px; }
