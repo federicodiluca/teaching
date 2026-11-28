@@ -2,6 +2,7 @@
    - decoLab(el, etichetta): decodifica a lunghezza variabile, lettera per lettera, e confronto con la lunghezza fissa.
    - campLab(el, etichetta): campionare e quantizzare dal vivo, con errore e peso dei dati e missioni.
    - odoLab(el, etichetta): il contachilometri in base 2, 8, 10 e 16, il numero successivo e i riporti.
+   - divLab(el, etichetta): le divisioni successive riga per riga, poi i resti dal basso.
    Gli stili sono in assets/giochi.css (sezione "rappresentazione delle informazioni"). */
 
 /* ---------- decodifica a lunghezza variabile ----------
@@ -117,8 +118,8 @@ function divLab(el, label = 'Le divisioni successive') {
   function disegna() {
     $q('.dv-t').innerHTML = '<tr><th>Numero</th><th></th><th>Quoziente</th><th>Resto</th></tr>' + righe.slice(0, k + 1).map((r, i) => i < k
       ? `<tr><td>${r.n}</td><td>: ${b} =</td><td>${r.q}</td><td class="dv-resto">${OD_CIFRE[r.r]}</td></tr>`
-      : `<tr><td>${r.n}</td><td>: ${b} =</td><td><input class="dv-q" inputmode="numeric" aria-label="Quoziente"></td><td><input class="dv-r" aria-label="Resto" autocapitalize="characters"></td></tr>`).join('');
-    const q = c.querySelector('.dv-q'); if (q && fase === 'div') q.focus();
+      : `<tr><td>${r.n}</td><td>: ${b} =</td><td><input class="dv-qi" inputmode="numeric" aria-label="Quoziente"></td><td><input class="dv-r" aria-label="Resto" autocapitalize="characters"></td></tr>`).join('');
+    const q = c.querySelector(".dv-qi"); if (q && fase === 'div') q.focus();
   }
   function nuovo() {
     b = +$q('.dv-base').value; N = b === 2 ? rnd(13, 100) : rnd(40, 900); righe = []; let x = N; while (x > 0) { righe.push({ n: x, q: Math.floor(x / b), r: x % b }); x = Math.floor(x / b); }
@@ -127,7 +128,7 @@ function divLab(el, label = 'Le divisioni successive') {
   }
   function controlla() {
     const m = $q('.msg');
-    if (fase === 'div') { const q = c.querySelector('.dv-q'), r = c.querySelector('.dv-r'), R = righe[k];
+    if (fase === 'div') { const q = c.querySelector(".dv-qi"), r = c.querySelector('.dv-r'), R = righe[k];
       const okq = +q.value === R.q, okr = r.value.trim().toUpperCase() === OD_CIFRE[R.r];
       if (!okq || !okr) { errori++; m.textContent = `${R.n} : ${b} fa ${R.q} con resto ${R.r}${R.r > 9 ? ' (cioè ' + OD_CIFRE[R.r] + ')' : ''}: il resto è quello che avanza, sempre minore di ${b}.`; m.style.color = 'var(--ko)'; return; }
       k++; m.textContent = '';
@@ -137,7 +138,7 @@ function divLab(el, label = 'Le divisioni successive') {
     if (v === g) { fase = 'fine'; if (primo) { st.tot++; if (!errori) st.ok++; primo = false; up(); } m.textContent = `Esatto: ${N} = ${g} in base ${b}. I resti si leggono dal basso verso l'alto: l'ultimo resto è la cifra più a sinistra.`; m.style.color = 'var(--ok)'; }
     else { errori++; m.textContent = v === [...g].reverse().join('') ? 'Avete letto i resti dall\'alto: vanno letti dal basso verso l\'alto.' : 'Non è giusto: leggete i resti della colonna in ordine, dal basso verso l\'alto.'; m.style.color = 'var(--ko)'; }
   }
-  c.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { if (e.target.matches('.dv-q')) c.querySelector('.dv-r').focus(); else controlla(); } });
+  c.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) { if (e.target.matches(".dv-qi")) c.querySelector('.dv-r').focus(); else controlla(); } });
   c.addEventListener('click', e => { const b2 = e.target.closest('[data-a]'); if (!b2) return; if (b2.dataset.a === 'n') nuovo(); if (b2.dataset.a === 'v') controlla(); });
   $q('.dv-base').onchange = nuovo; up(); nuovo();
 }
