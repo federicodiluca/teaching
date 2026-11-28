@@ -6,6 +6,7 @@
    - selettoreLab(el, etichetta): colpisci i nodi, un selettore da scrivere che prenda esattamente gli elementi indicati.
    - boxLab(el, etichetta): il box model da regolare con i cursori finché la scatola non è uguale al modello.
    - coloreLab(el, etichetta): il colore giusto, con i cursori R, G, B e il codice esadecimale dal vivo.
+   - mediaLab(el, etichetta): le media query, prevedere la pagina a una larghezza e poi trascinare la larghezza.
    Gli stili sono in assets/giochi.css (sezione "simulatori"). */
 
 const DUELLO_HTML = [
@@ -251,4 +252,60 @@ function coloreLab(el, label = 'Il colore giusto') {
   }
   c.addEventListener('input', e => { const r = e.target.closest('[data-i]'); if (!r || fatto) return; mio[+r.dataset.i] = +r.value; mosse++; aggiorna(); });
   $q('.cl-liv').onchange = nuovo; $q('[data-a=n]').onclick = nuovo; up(); nuovo();
+}
+
+/* ---------- le media query ----------
+   mediaLab(el, etichetta): un foglio di stile con una regola base e due media query; si prevede l'aspetto della pagina
+   a una certa larghezza dello schermo, poi con il cursore si cambia la larghezza e si vede quali regole valgono. */
+const MQ_COL = [['tomato', '#ff6347'], ['gold', '#ffd700'], ['lightgreen', '#90ee90'], ['skyblue', '#87ceeb'], ['plum', '#dda0dd'], ['orange', '#ffa500']];
+function mqGenera() {
+  const mobile = Math.random() < 0.6, b1 = pick([480, 576, 600]), b2 = pick([768, 900, 1024]), col = shuffle(MQ_COL).slice(0, 3);
+  const regole = mobile
+    ? [{ cond: null, bg: col[0], dir: 'column' }, { cond: ['min', b1], bg: col[1], dir: 'column' }, { cond: ['min', b2], bg: col[2], dir: 'row' }]
+    : [{ cond: null, bg: col[0], dir: 'row' }, { cond: ['max', b2], bg: col[1], dir: 'row' }, { cond: ['max', b1], bg: col[2], dir: 'column' }];
+  if (Math.random() < 0.4) regole[1].dir = regole[1].dir === 'row' ? 'column' : 'row';
+  return { regole, mobile };
+}
+function mqValuta(R, w) { let s = {}; R.forEach(r => { if (!r.cond || (r.cond[0] === 'min' ? w >= r.cond[1] : w <= r.cond[1])) s = { bg: r.bg, dir: r.dir, r }; }); return s; }
+function mediaLab(el, label = 'Le media query') {
+  const st = stat(label);
+  let G, w0, primo, fatto;
+  el.innerHTML = `<div class="card mqlab">${turn()}<div class="row"><button class="btn sec" data-a="n">Altro foglio di stile</button></div>
+   <div class="mq-due"><div class="mq-css"></div><div><p class="q mq-q"></p><div class="mq-opz"></div></div></div>
+   <div class="mq-vivo" hidden><label class="bx-r"><b>Larghezza dello schermo</b><input type="range" min="320" max="1280" step="10" class="mq-w"><span class="mq-wv"></span></label><div class="mq-schermo"><div class="mq-pag"><i>A</i><i>B</i><i>C</i></div></div></div>
+   <p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.mqlab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Previsioni giuste al primo colpo: ${st.ok} su ${st.tot}`;
+  const desc = s => `sfondo ${s.bg[0]}, box ${s.dir === 'row' ? 'in riga' : 'in colonna'}`;
+  function codice(attiva) {
+    const r = G.regole, blocco = (x, ind) => [`${ind}.pagina {`, `${ind}  background: ${x.bg[0]};`, `${ind}  flex-direction: ${x.dir};`, `${ind}}`];
+    const l = [...blocco(r[0], '').map(t => [t, r[0]])];
+    r.slice(1).forEach(x => { l.push(['', null], [`@media (${x.cond[0]}-width: ${x.cond[1]}px) {`, x], ...blocco(x, '  ').map(t => [t, x]), ['}', x]); });
+    $q('.mq-css').innerHTML = `<ol class="cod">${l.map(([t, x]) => `<li class="${attiva && x && attiva.has(x) ? 'on' : ''}"><code>${escH(t) || ' '}</code></li>`).join('')}</ol>`;
+  }
+  function schermo(w) {
+    const s = mqValuta(G.regole, w), att = new Set(G.regole.filter(r => !r.cond || (r.cond[0] === 'min' ? w >= r.cond[1] : w <= r.cond[1])));
+    $q('.mq-wv').textContent = w + 'px'; codice(att);
+    const p = $q('.mq-pag'); p.style.background = s.bg[1]; p.style.flexDirection = s.dir; $q('.mq-schermo').style.width = Math.round(w / 1280 * 100) + '%';
+  }
+  function nuovo() {
+    G = mqGenera(); primo = true; fatto = false;
+    const punti = [...new Set(G.regole.filter(r => r.cond).flatMap(r => [r.cond[1], r.cond[1] + (r.cond[0] === 'min' ? -1 : 1)]).concat([360, 1200]))];
+    w0 = Math.random() < 0.4 ? pick(punti) : pick([360, 414, 500, 640, 700, 800, 1000, 1200]);
+    codice(); $q('.mq-q').innerHTML = `Su uno schermo largo <b>${w0}px</b>, come appare la pagina?`;
+    const giusta = desc(mqValuta(G.regole, w0)), opz = new Set([giusta]);
+    G.regole.forEach(r => opz.add(desc(r))); MQ_COL.forEach(cc => { if (opz.size < 4) opz.add(desc({ bg: cc, dir: pick(['row', 'column']) })); });
+    $q('.mq-opz').innerHTML = shuffle([...opz].slice(0, 4)).map(o => `<button class="ex-o" data-o="${o}"><pre>${o}</pre></button>`).join('');
+    $q('.mq-vivo').hidden = true; $q('.msg').textContent = ''; G.giusta = giusta;
+  }
+  c.addEventListener('click', e => {
+    if (e.target.closest('[data-a=n]')) return nuovo();
+    const o = e.target.closest('.ex-o'); if (!o || fatto) return;
+    fatto = true; const ok = o.dataset.o === G.giusta; if (primo) { st.tot++; if (ok) st.ok++; primo = false; up(); }
+    c.querySelectorAll('.ex-o').forEach(b => { b.disabled = true; if (b.dataset.o === G.giusta) b.classList.add('giusto'); else if (b === o) b.classList.add('sbagliato'); });
+    const m = $q('.msg'); m.textContent = (ok ? 'Esatto! ' : 'Non proprio. ') + `A ${w0}px valgono le regole evidenziate nel codice; se più regole valgono, vince l'ultima scritta. ${G.mobile ? 'Qui si parte dal telefono (mobile first) e min-width aggiunge regole per gli schermi più larghi.' : 'Qui si parte dal computer e max-width cambia le regole per gli schermi più stretti.'} Trascinate il cursore per vedere la pagina cambiare.`;
+    m.style.color = ok ? 'var(--ok)' : 'var(--ko)';
+    $q('.mq-vivo').hidden = false; const r = $q('.mq-w'); r.value = w0; schermo(w0);
+  });
+  c.addEventListener('input', e => { if (e.target.matches('.mq-w')) schermo(+e.target.value); });
+  up(); nuovo();
 }
