@@ -1176,3 +1176,36 @@ body.tg-act .hl-in input { flex: 1; min-width: 0; }
 .ex-pos { font-size: 13px; color: var(--tg-mute); }
 .ex-out { font: 14px var(--tg-mono); background: var(--tg-paper-2); border-radius: 8px; padding: 8px 10px; min-height: 2em; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .ll-c.nuovo code { animation: none; } }
+/* JavaFX (informatica-4/interfacce-grafiche-con-javafx/temi/javafx.js): la finestra simulata ha sempre i colori di JavaFX (Modena) */
+.jf-cmd { display: grid; gap: 8px; margin: 10px 0; }
+.jf-g { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14px; }
+.jf-g > span { color: var(--tg-mute); font: 600 13px var(--tg-mono); min-width: 7em; }
+.jf-b { padding: 6px 10px; }
+.jf-b.on, .jf-p.on { background: var(--tg-acc); color: #fff; border-color: var(--tg-acc); }
+.jf-pos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; width: min(330px, 100%); }
+.jf-p { font: 10px var(--tg-mono); padding: 5px 2px; border: 1px solid var(--tg-line); border-radius: 6px; background: var(--tg-paper); color: var(--tg-ink); cursor: pointer; overflow-wrap: anywhere; }
+.jf-p:hover { border-color: var(--tg-acc); }
+.jf-on { display: inline-flex; align-items: center; gap: 4px; font: 13px var(--tg-mono); border: 1px solid var(--tg-line); border-radius: 6px; padding: 3px 6px; background: var(--tg-paper); }
+.jf-su { border: 0; background: var(--tg-paper-2); border-radius: 4px; cursor: pointer; color: var(--tg-acc); padding: 1px 5px; }
+.jf-due { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 10px 0; }
+.jf-due.ok .fxw { box-shadow: 0 0 0 3px var(--tg-ok); }
+.jf-code summary { cursor: pointer; color: var(--tg-acc); }
+.fxw { margin-top: 4px; border: 1px solid #9a9a9a; border-radius: 6px; overflow: hidden; background: #f4f4f4; color: #333; font: 13px "Segoe UI", system-ui, sans-serif; max-width: 360px; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); }
+.fxw-bar { display: flex; align-items: center; gap: 10px; background: #fff; border-bottom: 1px solid #d0d0d0; padding: 4px 8px; font-size: 12px; }
+.fxw-bar span { flex: 1; } .fxw-bar i { font-style: normal; color: #666; }
+.fxw-body { display: flex; height: 230px; box-sizing: border-box; transition: all .25s; outline: 1px dashed rgba(43, 108, 176, .35); outline-offset: -1px; }
+.fxw-body.v .fxw-TextField, .fxw-body.v .fxw-PasswordField { align-self: stretch; }
+.fxw-body.v .fxw-TextField .fxw-t, .fxw-body.v .fxw-PasswordField .fxw-t { display: block; flex: 1; }
+.jf-on small { color: var(--tg-mute); }
+.fxw-n { display: inline-flex; outline: 1px dotted rgba(0, 0, 0, .18); }
+.fxw-b { background: linear-gradient(#fdfdfd, #e2e2e2); border: 1px solid #b5b5b5; border-radius: 4px; padding: 4px 10px; white-space: nowrap; }
+.fxw-l { padding: 2px 0; white-space: nowrap; }
+.fxw-t { background: #fff; border: 1px solid #b5b5b5; border-radius: 3px; padding: 4px 6px; color: #999; min-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fxw-t.pieno { color: #222; }
+.fxw-sp { display: inline-flex; border: 1px solid #b5b5b5; border-radius: 3px; background: #fff; }
+.fxw-sp span { padding: 4px 8px; min-width: 40px; } .fxw-sp i { font: 8px/1.1 system-ui; font-style: normal; background: #e8e8e8; padding: 2px 4px; border-left: 1px solid #b5b5b5; }
+.fxw-cb { background: linear-gradient(#fdfdfd, #e2e2e2); border: 1px solid #b5b5b5; border-radius: 4px; padding: 4px 8px; white-space: nowrap; } .fxw-cb i { font-style: normal; }
+.fxw-ck { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; } .fxw-ck i { width: 13px; height: 13px; border: 1px solid #999; border-radius: 2px; background: #fff; }
+.fxw-mini { max-width: 280px; margin: 10px 0; } .fxw-mini .fxw-body { height: auto; }
+.fxw-vuota { color: #2b6cb0; font-weight: 700; }
+@media (max-width: 480px) { .fxw { font-size: 12px; } .fxw-body { height: 200px; } .fxw-t { min-width: 80px; } }
