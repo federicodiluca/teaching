@@ -2,6 +2,7 @@
    - browserLab(el, etichetta): una pagina HTML e il browser che la mostra. Data una riga del codice si fa clic su dove
      si vede (scheda, icona, pagina, oppure da nessuna parte); data una parte del browser si fa clic sulla riga che la crea.
    - tagLab(el, etichetta): il testo come il modello, con i tag di blocco e in linea da scegliere.
+   - linkLab(el, etichetta): dove porta il link, sull'albero delle cartelle del sito.
    Gli stili sono in assets/giochi.css (sezione "HTML"). */
 
 const BR_SITI = [
@@ -111,4 +112,58 @@ function tagLab(el, label = 'Il testo come il modello') {
   }
   c.addEventListener('change', e => { const s = e.target.closest('.tl-righe select'); if (!s || fatto) return; mio[+s.dataset.i][s.dataset.k] = s.value; clic++; aggiorna(); });
   $q('[data-a=n]').onclick = nuovo; up(); nuovo();
+}
+
+/* ---------- dove porta il link? ----------
+   linkLab(el, etichetta): l'albero delle cartelle di un sito e la pagina in cui ci si trova; dato l'href di un link si
+   fa clic sul file di arrivo (o su «stessa pagina», «sito esterno», «posta»). Il percorso lo risolve il browser con new URL. */
+const LK_FILE = ['index.html', 'contatti.html', 'img/logo.png', 'notizie/index.html', 'notizie/gita.html', 'notizie/foto/panorama.jpg', 'corsi/informatica.html', 'corsi/inglese.html'];
+function lkRel(da, a) {
+  const d = da.split('/').slice(0, -1), t = a.split('/'); let i = 0;
+  while (i < d.length && i < t.length - 1 && d[i] === t[i]) i++;
+  return '../'.repeat(d.length - i) + t.slice(i).join('/');
+}
+function linkLab(el, label = 'Dove porta il link?') {
+  const st = stat(label);
+  let da, href, giusta, primo, fatto;
+  el.innerHTML = `<div class="card lklab">${turn()}<div class="row"><button class="btn sec" data-a="n">Altro link</button></div>
+   <p class="q lk-q"></p><div class="lk-due"><div class="lk-albero"></div><div class="lk-spec"><button class="btn sec" data-d="#">Un punto della stessa pagina</button><button class="btn sec" data-d="ext">Un altro sito</button><button class="btn sec" data-d="mail">Il programma di posta</button></div></div><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.lklab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Link giusti al primo colpo: ${st.ok} su ${st.tot}`;
+  function albero(seg) {
+    const righe = [['sito/', 0, null]], vis = new Set();
+    LK_FILE.forEach(f => { const p = f.split('/'); p.slice(0, -1).forEach((dir, i) => { const k = p.slice(0, i + 1).join('/'); if (!vis.has(k)) { vis.add(k); righe.push([dir + '/', i + 1, null]); } }); righe.push([p[p.length - 1], p.length, f]); });
+    righe.sort((a, b) => 0);
+    $q('.lk-albero').innerHTML = righe.map(([n, l, f]) => f ? `<button class="lk-f${f === da ? ' qui' : ''}${seg && seg.f === f ? ' ' + seg.cl : ''}" data-d="${f}" style="padding-left:${8 + l * 18}px">${/\.html$/.test(f) ? '📄' : '🖼'} ${escH(n)}${f === da ? ' <i>← siete qui</i>' : ''}</button>` : `<div class="lk-dir" style="padding-left:${8 + l * 18}px">📁 ${escH(n)}</div>`).join('');
+  }
+  function nuovo() {
+    da = pick(LK_FILE.filter(f => f.endsWith('.html'))); const r = Math.random(); let a;
+    if (r < 0.1) { href = pick(['#orari', '#programma', '#contatti']); giusta = '#'; }
+    else if (r < 0.18) { href = pick(['https://www.google.it', 'https://it.wikipedia.org/wiki/HTML']); giusta = 'ext'; }
+    else if (r < 0.24) { href = 'mailto:segreteria@scuola.it'; giusta = 'mail'; }
+    else { a = pick(LK_FILE.filter(f => f !== da)); const forma = Math.random();
+      href = forma < 0.15 ? '/' + a : forma < 0.25 && !lkRel(da, a).startsWith('.') ? './' + lkRel(da, a) : lkRel(da, a);
+      if (Math.random() < 0.15 && a.endsWith('.html')) href += '#orari';
+      giusta = new URL(href, 'https://sito.it/' + da).pathname.slice(1); }
+    primo = true; fatto = false;
+    $q('.lk-q').innerHTML = `Siete nella pagina <code>${da}</code> e fate clic sul link <code>&lt;a href="${escH(href)}"&gt;</code>. Dove arrivate?`;
+    $q('.msg').textContent = ''; albero();
+  }
+  function spiega() {
+    if (giusta === '#') return 'Un href che comincia con # porta a un elemento della stessa pagina con quell\'id.';
+    if (giusta === 'ext') return 'Un URL assoluto, con il protocollo https://, porta a un altro sito.';
+    if (giusta === 'mail') return 'mailto: apre il programma di posta con l\'indirizzo già scritto.';
+    const pezzi = href.replace(/#.*/, '');
+    if (pezzi.startsWith('/')) return `Lo / iniziale fa partire il percorso dalla radice del sito: si arriva a ${giusta}.`;
+    const su = (pezzi.match(/\.\.\//g) || []).length;
+    return `Si parte dalla cartella della pagina attuale${su ? `, ogni ../ sale di una cartella (qui ${su})` : ''}, poi si scende nel percorso: si arriva a ${giusta}${href.includes('#') ? ', al punto con id="orari"' : ''}.`;
+  }
+  c.addEventListener('click', e => {
+    if (e.target.closest('[data-a=n]')) return nuovo();
+    const b = e.target.closest('[data-d]'); if (!b || fatto) return;
+    const ok = b.dataset.d === giusta; if (primo) { st.tot++; if (ok) st.ok++; primo = false; up(); }
+    const m = $q('.msg');
+    if (ok) { fatto = true; m.textContent = 'Esatto! ' + spiega(); m.style.color = 'var(--ok)'; if (b.classList.contains('lk-f')) albero({ f: giusta, cl: 'giusto' }); }
+    else { m.textContent = 'No, riprovate.'; m.style.color = 'var(--ko)'; if (b.classList.contains('lk-f')) albero({ f: b.dataset.d, cl: 'sbagliato' }); }
+  });
+  up(); nuovo();
 }
