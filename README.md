@@ -107,7 +107,7 @@ informatica-1/computer-e-codici/temi/   codice di argomento (numeri, aritmetica,
 tpsit-4/temi/passo-passo.js  simulatore delle pagine «passo passo» di TPSIT (semafori e problemi classici)
 tpsit-4/problemi-e-soluzioni-della-concorrenza/temi/deadlock.js  grafo di Holt da analizzare e ridurre, banchiere da giocare con la cassa e i clienti
 tpsit-3/sistemi-operativi/temi/so.js  simulatori di sistemi operativi: diagramma di Gantt, allocazione della memoria,
-                                      sostituzione delle pagine, la cipolla da interrogare
+                                      sostituzione delle pagine, la cipolla da interrogare, i permessi rwx dal vivo
 tpsit-3/codici-digitali/temi/codici.js  Hamming con i tre cerchi, parità incrociata, CRC passo passo, display a 7 segmenti, encoder binario/Gray
 tpsit-3/codici-digitali/temi/ottici.js  codice a barre EAN-13 disegnato dalle cifre e QR Code vero con le zone da trovare
 tpsit-3/codici-digitali/temi/pesati.js  dentro UTF-8 (byte di qualsiasi carattere, anche da costruire) e somma BCD passo passo

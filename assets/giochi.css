@@ -1338,3 +1338,7 @@ svg.ci { width: 100%; max-width: 440px; display: block; margin: 8px auto; }
 .ci-s { stroke: #fff; stroke-width: 2; cursor: pointer; } .ci-0 { fill: #7c3aed; } .ci-1 { fill: #6366f1; } .ci-2 { fill: #3b82f6; } .ci-3 { fill: #0ea5e9; } .ci-4 { fill: #14b8a6; } .ci-5 { fill: #22c55e; } .ci-6 { fill: #84cc16; }
 .ci-s:hover { opacity: .85; } .ci-s.giusto { fill: #15803d; stroke: #fde047; stroke-width: 4; } .ci-s.sbagliato { fill: #dc2626; }
 .ci-t { font: 600 12px system-ui, sans-serif; fill: #fff; text-anchor: middle; cursor: pointer; paint-order: stroke; stroke: rgba(0, 0, 0, .4); stroke-width: 2px; }
+.pe-t { border-collapse: collapse; margin: 8px 0; } .pe-t th, .pe-t td { padding: 4px 8px; text-align: center; font-size: 14px; }
+.pe-c { font: 700 18px var(--tg-mono); width: 44px; height: 40px; border: 2px solid var(--tg-line); border-radius: 8px; background: var(--tg-paper); color: var(--tg-mute); cursor: pointer; }
+.pe-c.on { border-color: var(--tg-acc); background: color-mix(in srgb, var(--tg-acc) 18%, transparent); color: var(--tg-ink); }
+.pe-ls { font: 14px var(--tg-mono); background: #111; color: #e5e5e5; padding: 8px 12px; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; } .pe-opz { display: flex; gap: 8px; }

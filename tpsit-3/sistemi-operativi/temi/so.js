@@ -2,6 +2,7 @@
    - scheduling(el, etichetta): si colora il diagramma di Gantt (FCFS, SJF, Round Robin), si verifica,
      si guarda la simulazione istante per istante (CPU e coda dei pronti) e si calcola l'attesa media.
    - cipollaLab(el, etichetta): la cipolla del sistema operativo, lo strato che si occupa di ogni compito.
+   - permessiLab(el, etichetta): i permessi rwx dal vivo, con ottale, ls -l e chi può fare che cosa.
    Gli stili sono in assets/giochi.css (sezione "simulatori"). */
 
 const COLORI_SO = ['#3b82f6', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6'];
@@ -283,3 +284,46 @@ function cipollaLab(el, label = 'La cipolla') {
   up(); nuovo();
 }
 
+
+/* ---------- i permessi rwx ----------
+   permessiLab(el, etichetta): le nove caselle dei permessi UNIX con ottale e ls -l dal vivo; consegne da realizzare
+   (chmod 754, «il gruppo legge ma non scrive») e domande di accesso (un utente può leggere o scrivere il file?). */
+const PE_CHI = ['proprietario', 'gruppo', 'altri'], PE_COSA = ['r', 'w', 'x'];
+const peOtt = p => p.map(t => t[0] * 4 + t[1] * 2 + t[2]).join(''), peSim = p => p.map(t => (t[0] ? 'r' : '-') + (t[1] ? 'w' : '-') + (t[2] ? 'x' : '-')).join('');
+function permessiLab(el, label = 'I permessi rwx') {
+  const st = stat(label);
+  let P, ob, modo, dom, primo, fatto;
+  el.innerHTML = `<div class="card pelab">${turn()}<div class="row"><button class="btn sec" data-a="n">Altra consegna</button></div>
+   <p class="q pe-q"></p><div class="pe-tab"></div><pre class="pe-ls"></pre><div class="pe-opz"></div><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.pelab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Consegne giuste al primo colpo: ${st.ok} su ${st.tot}`;
+  function tabella(blocca) {
+    $q('.pe-tab').innerHTML = `<table class="pe-t"><tr><th></th>${PE_COSA.map(x => `<th>${x}</th>`).join('')}<th>ottale</th></tr>${P.map((t, i) => `<tr><th>${PE_CHI[i]}</th>${t.map((v, j) => `<td><button class="pe-c${v ? ' on' : ''}" data-i="${i}" data-j="${j}" ${blocca ? 'disabled' : ''}>${v ? PE_COSA[j] : '-'}</button></td>`).join('')}<td><b>${t[0] * 4 + t[1] * 2 + t[2]}</b></td></tr>`).join('')}</table>`;
+    $q('.pe-ls').textContent = `$ ls -l relazione.txt\n-${peSim(P)} 1 anna studenti 2048 nov 28 relazione.txt\n$ chmod ${peOtt(P)} relazione.txt`;
+  }
+  function nuovo() {
+    primo = true; fatto = false; $q('.msg').textContent = ''; $q('.pe-opz').innerHTML = '';
+    const casuale = () => [0, 1, 2].map(i => [Math.random() < (i ? 0.6 : 0.95) ? 1 : 0, Math.random() < (i ? 0.3 : 0.8) ? 1 : 0, Math.random() < 0.35 ? 1 : 0]);
+    modo = pick(['ottale', 'ottale', 'frase', 'accesso', 'accesso']);
+    if (modo === 'accesso') {
+      P = casuale(); const u = pick([['anna', 'proprietario', 0], ['marco', 'del gruppo studenti', 1], ['luca', 'di un altro gruppo', 2]]), az = pick([[0, 'leggere'], [1, 'modificare'], [2, 'eseguire']]);
+      dom = { ok: !!P[u[2]][az[0]], u, az }; tabella(true);
+      $q('.pe-q').innerHTML = `Il file appartiene ad <b>anna</b>, gruppo <b>studenti</b>. L'utente <b>${u[0]}</b> (${u[1]}) può <b>${az[1]}</b> il file?`;
+      $q('.pe-opz').innerHTML = '<button class="btn sec" data-r="1">Sì</button> <button class="btn sec" data-r="0">No</button>';
+      return;
+    }
+    do { ob = casuale(); } while (peOtt(ob) === '600'); P = [[1, 1, 0], [0, 0, 0], [0, 0, 0]];
+    if (modo === 'ottale') $q('.pe-q').innerHTML = `Impostate le caselle in modo da ottenere <code>chmod ${peOtt(ob)}</code>.`;
+    else { const fr = ob.map((t, i) => `${PE_CHI[i] === 'altri' ? 'gli altri' : 'il ' + PE_CHI[i]} ${t[0] || t[1] || t[2] ? (i === 2 ? 'possono ' : 'può ') + [t[0] && 'leggere', t[1] && 'scrivere', t[2] && 'eseguire'].filter(Boolean).join(', ') : (i === 2 ? 'non possono' : 'non può') + ' fare niente'}`); $q('.pe-q').innerHTML = `Impostate i permessi: ${fr.join('; ')}.`; }
+    tabella(false);
+  }
+  c.addEventListener('click', e => {
+    if (e.target.closest('[data-a=n]')) return nuovo(); if (fatto) return;
+    const m = $q('.msg');
+    const b = e.target.closest('.pe-c'); if (b && modo !== 'accesso') { const i = +b.dataset.i, j = +b.dataset.j; P[i][j] ^= 1; tabella(false);
+      if (peOtt(P) === peOtt(ob)) { fatto = true; if (primo) { st.tot++; st.ok++; primo = false; up(); } tabella(true); m.textContent = `Esatto: ${peOtt(ob)} = ${peSim(ob)}. Ogni cifra ottale è la somma di r = 4, w = 2, x = 1, per proprietario, gruppo e altri.`; m.style.color = 'var(--ok)'; } return; }
+    const r = e.target.closest('[data-r]'); if (r && modo === 'accesso') { fatto = true; const ok = (r.dataset.r === '1') === dom.ok; if (primo) { st.tot++; if (ok) st.ok++; primo = false; up(); }
+      const terna = peSim(P).slice(dom.u[2] * 3, dom.u[2] * 3 + 3);
+      m.textContent = (ok ? 'Esatto! ' : 'No. ') + `${dom.u[0]} è ${dom.u[1]}, quindi contano le lettere ${dom.u[2] === 0 ? 'del proprietario' : dom.u[2] === 1 ? 'del gruppo' : 'degli altri'}: ${terna}. Per ${dom.az[1]} serve la ${PE_COSA[dom.az[0]]}, che ${dom.ok ? 'c\'è' : 'non c\'è'}.`; m.style.color = ok ? 'var(--ok)' : 'var(--ko)'; }
+  });
+  up(); nuovo();
+}
