@@ -1266,3 +1266,13 @@ body.tg-act .ap-form input:not([type=checkbox]), body.tg-act .ap-form select { m
 .br-z.on { outline: 3px solid #f2b632; background: #fff3c4; }
 .br-z.giusto { outline: 3px solid #2f9e5b; background: #dcf5e6; } .br-z.sbagliato { outline: 3px solid #d64545; background: #fde2e2; }
 .br-no { display: block; margin: 8px; padding: 8px 10px; border: 2px dashed #bbb; color: #666; text-align: center; font-size: 13px; }
+.tl-righe { display: grid; gap: 6px; margin: 10px 0; }
+.tl-r { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; }
+body.tg-act .tl-r select { min-width: 0; width: auto; padding: 4px 6px; font-size: 14px; }
+.tl-t u { text-decoration: underline dotted 2px var(--tg-acc); }
+.tl-due, .tb-due, .lk-due, .fmo-due { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 10px 0; align-items: start; }
+.tl-pag { background: #fff; color: #222; border: 1px solid #ccc; border-radius: 8px; padding: 10px 14px; margin-top: 4px; font-family: "Times New Roman", serif; color-scheme: light; }
+.tl-pag h1 { font-size: 26px; margin: 4px 0 8px; } .tl-pag h2 { font-size: 20px; margin: 10px 0 6px; } .tl-pag h3 { font-size: 17px; margin: 8px 0 4px; } .tl-pag p { margin: 4px 0; font-size: 15px; }
+.tl-pag code { font-family: monospace; background: none; color: inherit; padding: 0; } .tl-pag mark { background: #ff0; color: #000; }
+.tl-due.ok .tl-pag { box-shadow: 0 0 0 3px var(--tg-ok); }
+.tl-cod summary, .tb-cod summary { cursor: pointer; color: var(--tg-acc); }

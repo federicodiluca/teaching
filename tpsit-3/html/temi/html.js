@@ -1,6 +1,7 @@
 /* HTML (TPSIT 3): giochi ad hoc. Solo definizioni: va caricato dopo assets/giochi.js.
    - browserLab(el, etichetta): una pagina HTML e il browser che la mostra. Data una riga del codice si fa clic su dove
      si vede (scheda, icona, pagina, oppure da nessuna parte); data una parte del browser si fa clic sulla riga che la crea.
+   - tagLab(el, etichetta): il testo come il modello, con i tag di blocco e in linea da scegliere.
    Gli stili sono in assets/giochi.css (sezione "HTML"). */
 
 const BR_SITI = [
@@ -62,4 +63,52 @@ function browserLab(el, label = 'Che cosa si vede nel browser?') {
     if (modo === 'zona' && li) rispondi(R[+li.dataset.i][1] === R[k][1], { riga: +li.dataset.i });
   });
   up(); nuovo();
+}
+
+/* ---------- il testo come il modello ----------
+   tagLab(el, etichetta): a sinistra il modello, a destra la vostra pagina. Per ogni riga si sceglie il tag di blocco
+   (h1, h2, h3, p) e per la parte evidenziata il tag in linea (strong, em, mark, sup, sub, del, code). */
+const TL_RIGHE = [
+  ['La formula dell\'acqua è H', '2', 'O.', 'sub'], ['Einstein ha scritto E = mc', '2', '.', 'sup'], ["L'area del quadrato è l", '2', '.', 'sup'],
+  ['Prezzo: ', '10 €', ' 8 €, in offerta.', 'del'], ['Attenzione: ', 'non toccare', ' la pentola calda.', 'strong'], ['La pasta va cotta ', 'al dente', ', come dicono a Napoli.', 'em'],
+  ['Per stampare si usa ', 'console.log()', ' in JavaScript.', 'code'], ['', 'Importante', ': portate il libro di testo.', 'mark'], ['L\'anidride carbonica è CO', '2', '.', 'sub'],
+  ['Il film è ', 'davvero', ' bello, credetemi.', 'em'], ['Scadenza: ', 'venerdì', ', senza eccezioni.', 'strong'], ['Il comando ', 'git commit', ' salva le modifiche.', 'code']
+];
+const TL_TITOLI = [['La chimica in cucina', ['Gli ingredienti', 'La cottura', 'I prezzi']], ['Il giornalino della scuola', ['Notizie', 'Avvisi', 'Il cinema']], ['Appunti di informatica', ['I comandi', 'Le formule', 'Le scadenze']]];
+const TL_IN = ['nessuno', 'strong', 'em', 'mark', 'sup', 'sub', 'del', 'code'];
+function tlHTML(doc, st) {
+  return doc.map((r, i) => { const b = st[i].b, x = st[i].x;
+    const inner = r.p ? escH(r.p[0]) + (x !== 'nessuno' ? `<${x}>${escH(r.p[1])}</${x}>` : escH(r.p[1])) + escH(r.p[2]) : escH(r.t);
+    return `<${b}>${inner}</${b}>`; }).join('');
+}
+function tlCodice(doc, st) {
+  return doc.map((r, i) => { const b = st[i].b, x = st[i].x; const inner = r.p ? r.p[0] + (x !== 'nessuno' ? `<${x}>${r.p[1]}</${x}>` : r.p[1]) + r.p[2] : r.t; return `<${b}>${inner}</${b}>`; });
+}
+function tagLab(el, label = 'Il testo come il modello') {
+  const st = stat(label);
+  let doc, ob, mio, clic, diff, primo, fatto;
+  el.innerHTML = `<div class="card tllab">${turn()}<div class="row"><button class="btn sec" data-a="n">Altro testo</button></div>
+   <p class="q">Scegliete per ogni riga il tag di blocco e, per la parte sottolineata a puntini, il tag in linea, finché la vostra pagina non è uguale al modello.</p>
+   <div class="tl-righe"></div><div class="tl-due"><div><b>Il modello</b><div class="tl-pag tl-ob"></div></div><div><b>La vostra pagina</b><div class="tl-pag tl-mio"></div></div></div>
+   <details class="tl-cod"><summary>Il codice HTML</summary><div class="tl-html"></div></details><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.tllab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Testi ricopiati senza clic a vuoto: ${st.ok} su ${st.tot}`;
+  const uguali = () => mio.every((m, i) => m.b === ob[i].b && m.x === ob[i].x);
+  function aggiorna() {
+    $q('.tl-righe').innerHTML = doc.map((r, i) => `<div class="tl-r"><select data-i="${i}" data-k="b" ${fatto ? 'disabled' : ''}>${['h1', 'h2', 'h3', 'p'].map(t => `<option${mio[i].b === t ? ' selected' : ''}>${t}</option>`).join('')}</select>
+      <span class="tl-t">${r.p ? `${escH(r.p[0])}<u>${escH(r.p[1])}</u>${escH(r.p[2])}` : escH(r.t)}</span>${r.p ? `<select data-i="${i}" data-k="x" ${fatto ? 'disabled' : ''}>${TL_IN.map(t => `<option${mio[i].x === t ? ' selected' : ''}>${t}</option>`).join('')}</select>` : ''}</div>`).join('');
+    $q('.tl-mio').innerHTML = tlHTML(doc, mio); $q('.tl-html').innerHTML = `<ol class="cod">${tlCodice(doc, mio).map(l => `<li><code>${escH(l)}</code></li>`).join('')}</ol>`;
+    if (uguali() && !fatto) { fatto = true; const pulito = clic <= diff; if (primo) { st.tot++; if (pulito) st.ok++; primo = false; up(); }
+      const m = $q('.msg'); m.textContent = `Uguale al modello${pulito ? ', senza clic a vuoto' : ` (con ${clic} cambi, ne bastavano ${diff})`}! Aprite il codice HTML per vedere come si scrive.`; m.style.color = 'var(--ok)'; $q('.tl-due').classList.add('ok'); aggiorna(); }
+  }
+  function nuovo() {
+    const [tit, sez] = pick(TL_TITOLI), righe = shuffle(TL_RIGHE); let k = 0;
+    doc = [{ t: tit, b: 'h1' }]; ob = [{ b: 'h1', x: 'nessuno' }];
+    shuffle(sez).slice(0, 2).forEach(s => { const sotto = Math.random() < 0.3; doc.push({ t: s }); ob.push({ b: sotto ? 'h3' : 'h2', x: 'nessuno' });
+      for (let j = 0; j < rnd(1, 2); j++) { const r = righe[k++]; doc.push({ p: r }); ob.push({ b: 'p', x: r[3] }); } });
+    mio = doc.map(() => ({ b: 'p', x: 'nessuno' }));
+    diff = ob.reduce((n, o, i) => n + (o.b !== mio[i].b) + (o.x !== mio[i].x), 0); clic = 0; primo = true; fatto = false;
+    $q('.tl-ob').innerHTML = tlHTML(doc, ob); $q('.msg').textContent = ''; $q('.tl-due').classList.remove('ok'); aggiorna();
+  }
+  c.addEventListener('change', e => { const s = e.target.closest('.tl-righe select'); if (!s || fatto) return; mio[+s.dataset.i][s.dataset.k] = s.value; clic++; aggiorna(); });
+  $q('[data-a=n]').onclick = nuovo; up(); nuovo();
 }
