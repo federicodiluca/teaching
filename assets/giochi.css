@@ -1342,3 +1342,7 @@ svg.ci { width: 100%; max-width: 440px; display: block; margin: 8px auto; }
 .pe-c { font: 700 18px var(--tg-mono); width: 44px; height: 40px; border: 2px solid var(--tg-line); border-radius: 8px; background: var(--tg-paper); color: var(--tg-mute); cursor: pointer; }
 .pe-c.on { border-color: var(--tg-acc); background: color-mix(in srgb, var(--tg-acc) 18%, transparent); color: var(--tg-ink); }
 .pe-ls { font: 14px var(--tg-mono); background: #111; color: #e5e5e5; padding: 8px 12px; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; } .pe-opz { display: flex; gap: 8px; }
+.dc-t { border-collapse: collapse; margin: 8px 0; } .dc-t th, .dc-t td { border: 1px solid var(--tg-line); padding: 4px 10px; text-align: center; }
+.dc-bit { font: 700 24px var(--tg-mono); display: flex; flex-wrap: wrap; gap: 0 4px; margin: 10px 0; } .dc-bit .letto { color: var(--tg-ok); text-decoration: underline; }
+.dc-lett { display: flex; flex-wrap: wrap; gap: 8px; } .dc-lett .btn { min-width: 54px; font-size: 18px; } .dc-par { margin-top: 8px; font-size: 16px; }
+@media (max-width: 480px) { .dc-t th, .dc-t td { padding: 3px 5px; font-size: 13px; } .dc-t code { font-size: 12px; } }
