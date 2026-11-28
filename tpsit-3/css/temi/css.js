@@ -3,6 +3,7 @@
      Si sceglie il colore finale; poi la pagina viene disegnata davvero (in uno shadow DOM, quindi decide il browser)
      e si vede per ogni regola se colpisce l'elemento, la sua specificità e chi vince.
    - flexLab(el, etichetta): scatole da portare nelle posizioni tratteggiate scegliendo le proprietà flex del contenitore.
+   - selettoreLab(el, etichetta): colpisci i nodi, un selettore da scrivere che prenda esattamente gli elementi indicati.
    Gli stili sono in assets/giochi.css (sezione "simulatori"). */
 
 const DUELLO_HTML = [
@@ -123,4 +124,53 @@ function flexLab(el, label = 'Il flexbox da regolare') {
   }
   c.addEventListener('click', e => { const b = e.target.closest('.fx-v button'); if (!b || fatto) return; if (scelta[+b.dataset.i] !== b.dataset.v) clic++; scelta[+b.dataset.i] = b.dataset.v; aggiorna(); });
   $q('.fx-liv').onchange = nuovo; $q('[data-a=n]').onclick = nuovo; up(); nuovo();
+}
+
+/* ---------- colpisci i nodi ----------
+   selettoreLab(el, etichetta): un pezzo di HTML con alcuni elementi da colpire; si scrive un selettore CSS e il browser
+   evidenzia subito gli elementi che seleziona (querySelectorAll sullo stesso HTML). Vale qualunque selettore giusto. */
+const SL_HTML = [
+  { html: `<header>\n  <h1 class="titolo">Il blog</h1>\n  <nav>\n    <a href="/" class="attivo">Home</a>\n    <a href="/post">Post</a>\n  </nav>\n</header>\n<main>\n  <article class="post">\n    <h2>Primo post</h2>\n    <p class="intro">Benvenuti!</p>\n    <p>Testo del post.</p>\n  </article>\n  <article class="post evidenza">\n    <h2>Secondo post</h2>\n    <p class="intro">Novità</p>\n  </article>\n</main>`,
+    sel: ['h2', 'nav a', '.intro', '.post', '.evidenza h2', 'article p', 'p:not(.intro)', 'a.attivo', 'article > h2', '.titolo', 'main p', '.evidenza .intro', 'header a'] },
+  { html: `<ul id="spesa">\n  <li class="frutta">Mele</li>\n  <li class="verdura">Carote</li>\n  <li class="frutta scontato">Pere</li>\n  <li>Pane</li>\n</ul>\n<ol>\n  <li>Accendere il forno</li>\n  <li class="scontato">Infornare</li>\n</ol>`,
+    sel: ['li', '#spesa li', '.frutta', '.scontato', 'ol li', 'li.frutta.scontato', 'ul li:first-child', 'li:last-child', '#spesa > .verdura', 'ul .scontato'] },
+  { html: `<form>\n  <label for="nome">Nome</label>\n  <input id="nome" type="text">\n  <label for="mail">Email</label>\n  <input id="mail" type="email" required>\n  <input type="checkbox" required>\n  <button type="submit">Invia</button>\n</form>`,
+    sel: ['input', 'label', '[required]', '#mail', 'input[type="text"]', 'button', 'label + input', 'input:not([required])', 'form > *'] }
+];
+function selettoreLab(el, label = 'Colpisci i nodi') {
+  const st = stat(label);
+  let T, frag, nodi, target, primo, fatto, tentativi;
+  el.innerHTML = `<div class="card sllab">${turn()}<div class="row"><button class="btn sec" data-a="n">Altro bersaglio</button></div>
+   <p class="q">Scrivete un selettore CSS che colpisca <b>esattamente</b> gli elementi con il bersaglio 🎯: né uno di più, né uno di meno.</p>
+   <div class="sl-cod"></div><div class="hl-in"><input type="text" class="sl-in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="per esempio .intro" aria-label="Selettore CSS"><button class="btn" data-a="v">Verifica</button></div>
+   <p class="sl-info"></p><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.sllab'), $q = x => c.querySelector(x), inp = $q('.sl-in'), up = () => $q('.stat').textContent = `Bersagli colpiti al primo colpo: ${st.ok} su ${st.tot}`;
+  function righe() {
+    const out = [], giu = (n, l) => { [...n.children].forEach(e => { const i = nodi.indexOf(e), ap = e.outerHTML.slice(0, e.outerHTML.indexOf('>') + 1);
+      if (!e.children.length) out.push([l, e.outerHTML, i]); else { out.push([l, ap, i]); giu(e, l + 1); out.push([l, `</${e.tagName.toLowerCase()}>`, -1]); } }); };
+    giu(frag, 0); return out;
+  }
+  function disegna(presi) {
+    $q('.sl-cod').innerHTML = `<ol class="cod">${righe().map(([l, t, i]) => `<li class="${i >= 0 && target.has(i) ? 'bers' : ''}${i >= 0 && presi && presi.has(i) ? ' preso' : ''}"><code>${'  '.repeat(l)}${escH(t)}</code>${i >= 0 && target.has(i) ? '<span class="sl-b">🎯</span>' : ''}</li>`).join('')}</ol>`;
+  }
+  function prova(s) { try { return new Set([...frag.querySelectorAll(s)].map(n => nodi.indexOf(n))); } catch (e) { return null; } }
+  function nuovo() {
+    T = pick(SL_HTML); const t = document.createElement('template'); t.innerHTML = T.html; frag = t.content; nodi = [...frag.querySelectorAll('*')];
+    const s = pick(T.sel); target = prova(s); primo = true; fatto = false; tentativi = 0; inp.value = ''; inp.disabled = false;
+    $q('.sl-info').textContent = `Bersagli da colpire: ${target.size}.`; $q('.msg').textContent = ''; disegna(); T.sol = s;
+  }
+  function live() { const s = inp.value.trim(); if (!s) { disegna(); $q('.sl-info').textContent = `Bersagli da colpire: ${target.size}.`; return; }
+    const p = prova(s); if (!p) { disegna(); $q('.sl-info').textContent = 'Selettore non valido (per ora).'; return; }
+    disegna(p); const presi = [...p].filter(i => target.has(i)).length; $q('.sl-info').textContent = `Il selettore prende ${p.size} element${p.size === 1 ? 'o' : 'i'}: ${presi} bersagl${presi === 1 ? 'io' : 'i'} su ${target.size}${p.size - presi ? `, e ${p.size - presi} di troppo` : ''}.`; }
+  function verifica() {
+    if (fatto) return; const s = inp.value.trim(), p = s && prova(s), m = $q('.msg');
+    if (!p) { m.textContent = 'Scrivete un selettore valido.'; m.style.color = 'var(--mute)'; return; }
+    const ok = p.size === target.size && [...p].every(i => target.has(i)); tentativi++;
+    if (primo) { st.tot++; if (ok) st.ok++; primo = false; up(); }
+    if (ok) { fatto = true; inp.disabled = true; m.innerHTML = `Colpiti tutti, e solo quelli!${s.replace(/\s+/g, ' ') !== T.sol ? ` Un'altra soluzione possibile: <code>${escH(T.sol)}</code>.` : ''}`; m.style.color = 'var(--ok)'; }
+    else { m.innerHTML = 'Non ancora: guardate quali elementi sono evidenziati e correggete.' + (tentativi >= 3 ? ` Un aiuto: <code>${escH(T.sol)}</code>.` : ''); m.style.color = 'var(--ko)'; }
+  }
+  inp.addEventListener('input', live); inp.addEventListener('keydown', e => { if (e.key === 'Enter') verifica(); });
+  c.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'n') nuovo(); if (b.dataset.a === 'v') verifica(); });
+  up(); nuovo();
 }

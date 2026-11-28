@@ -1301,3 +1301,7 @@ body.tg-act .fmo-win input:not([type=checkbox]):not([type=radio]), body.tg-act .
 .sem-z.sel { border-color: var(--tg-acc); border-style: solid; box-shadow: 0 0 0 2px var(--tg-acc); }
 .sem-z.giusto { border-color: var(--tg-ok); border-style: solid; background: var(--tg-ok-soft); } .sem-z.sbagliato { border-color: var(--tg-ko); border-style: solid; background: var(--tg-ko-soft); }
 @media (max-width: 480px) { .sem-grid { grid-template-columns: 1fr; } .sem-aside { grid-column: 1; } }
+.sl-cod .cod li.bers { background: var(--tg-hl-soft); }
+.sl-cod .cod li.preso { box-shadow: inset 4px 0 var(--tg-acc); background: color-mix(in srgb, var(--tg-acc) 16%, transparent); }
+.sl-cod .cod li.bers.preso { background: var(--tg-ok-soft); box-shadow: inset 4px 0 var(--tg-ok); }
+.sl-b { margin-left: auto; padding-left: 8px; } .sl-info { font-size: 14px; color: var(--tg-mute); }
