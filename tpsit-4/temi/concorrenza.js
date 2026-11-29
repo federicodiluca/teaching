@@ -10,6 +10,7 @@
    - CC.esplora(scenario): prova tutti gli interleaving e restituisce i risultati finali, i deadlock e le violazioni
      della mutua esclusione, ciascuno con una sequenza di passi che lo produce.
    - bernLab(el, coppie, etichetta): tutti gli interleaving da scoprire e il verdetto delle condizioni di Bernstein.
+   - CC_PARCHEGGIO: il parcheggio con il semaforo posti (P, V, coda e risveglio).
    Gli stili sono in assets/giochi.css (sezione "concorrenza"). */
 
 const CC = (() => {
@@ -177,3 +178,16 @@ function bernLab(el, coppie, label = 'Tutti gli interleaving') {
   });
   $q('.bn-sc').onchange = carica; up(); carica();
 }
+
+/* ---------- scenari: il parcheggio con il semaforo ---------- */
+const CC_PARCHEGGIO = [{
+  nome: 'Il parcheggio da 2 posti', desc: 'Il semaforo <code>posti</code> parte da 2: ogni auto fa P(posti) per entrare e V(posti) quando esce. Siete lo scheduler: scegliete quale auto fa il prossimo passo.',
+  sem: { posti: 2 }, vars: { dentro: [] },
+  procs: ['Auto rossa', 'Auto blu', 'Auto verde', 'Auto gialla'].map(n => ({ nome: n, code: [{ P: 'posti' }, { t: 'parcheggia', f: (v, L, nome) => { v.dentro.push(nome); } }, { t: 'riparte', f: (v, L, nome) => { v.dentro = v.dentro.filter(x => x !== nome); } }, { V: 'posti' }] })),
+  vista: v => `<div class="cc-park">${[0, 1].map(i => `<span class="cc-posto">${v.dentro[i] ? '🚗 ' + escH(v.dentro[i].replace('Auto ', '')) : 'libero'}</span>`).join('')}</div>`,
+  missioni: [
+    { t: 'Riempite il parcheggio: <b>2 auto dentro</b> e <code>posti</code> a 0.', ok: S => S.vars.dentro.length === 2 && S.sem.posti.v === 0, nota: 'Ogni P(posti) ha tolto 1: il valore del semaforo è il numero di posti liberi.' },
+    { t: 'Mettete <b>2 auto in coda</b> sul semaforo.', ok: S => S.sem.posti.coda.length === 2, nota: 'P(posti) con il semaforo a 0 blocca il processo e lo mette in coda: non resta a girare a vuoto.' },
+    { t: 'Fate uscire un\'auto <b>mentre un\'altra aspetta</b>: guardate che cosa fa V.', ok: (S, r) => r && /sveglia/.test(r.nota), nota: 'Con la coda non vuota, V non incrementa il semaforo: sveglia la prima auto in coda, che entra al posto di quella uscita.' },
+    { t: 'Fate parcheggiare e ripartire <b>tutte e 4 le auto</b>.', ok: S => CC.finito(S), nota: 'Alla fine posti torna a 2: tante P quante V.' }]
+}];

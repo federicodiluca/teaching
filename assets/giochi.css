@@ -1394,3 +1394,4 @@ body.tg-act .di-r select { min-width: 0; width: auto; padding: 4px 6px; font-siz
 .bn-vars { font-size: 14px; margin: 6px 0; } .bn-trov { border: 1px solid var(--tg-line); border-radius: 10px; padding: 8px 12px; background: var(--tg-paper); font-size: 14px; }
 .bn-trov ul { margin: 4px 0 0; padding-left: 1.2em; } .bn-trov small { color: var(--tg-mute); }
 .bn-ber { margin-top: 10px; font-size: 14px; } .bn-t { border-collapse: collapse; margin: 6px 0; font-size: 13px; } .bn-t th, .bn-t td { border: 1px solid var(--tg-line); padding: 3px 8px; text-align: center; }
+.cc-park { display: flex; gap: 8px; } .cc-posto { flex: 1; text-align: center; padding: 14px 6px; border: 2px dashed var(--tg-line); border-radius: 8px; font-size: 14px; color: var(--tg-mute); }
