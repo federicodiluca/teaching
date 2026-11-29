@@ -9,6 +9,7 @@
    - schedLab(el, scenari, etichetta): si sceglie a ogni passo il processo che esegue la prossima istruzione; missioni.
    - CC.esplora(scenario): prova tutti gli interleaving e restituisce i risultati finali, i deadlock e le violazioni
      della mutua esclusione, ciascuno con una sequenza di passi che lo produce.
+   - bernLab(el, coppie, etichetta): tutti gli interleaving da scoprire e il verdetto delle condizioni di Bernstein.
    Gli stili sono in assets/giochi.css (sezione "concorrenza"). */
 
 const CC = (() => {
@@ -131,3 +132,48 @@ const CC_CONTO = (() => {
         { t: 'Provate a perdere un versamento: finite con il conto a <b>180 €</b> anche se mescolate i passi.', ok: S => CC.finito(S) && S.vars.conto === 180 && S.passi.some((p, i) => i && p !== S.passi[i - 1]), nota: 'Con il mutex le tre istruzioni di ogni versamento non si mescolano più: qualunque ordine scegliate, il conto è giusto.' }] }
   ];
 })();
+
+/* ---------- tutti gli interleaving (Bernstein) ----------
+   bernLab(el, coppie, etichetta): due processi con due istruzioni ciascuno; eseguendoli in ordini diversi si scoprono
+   i risultati finali possibili (il totale lo calcola CC.esplora). Poi il verdetto delle condizioni di Bernstein:
+   se valgono, l'ordine non conta e il risultato è uno solo. Ogni istruzione dichiara dominio d e rango r. */
+const CC_BERN = [
+  { nome: 'x e y', vars: { x: 1, y: 0 }, procs: [{ nome: 'P1', code: [{ t: 'x = x + 1', d: ['x'], r: ['x'], f: v => { v.x = v.x + 1; } }, { t: 'y = x * 2', d: ['x'], r: ['y'], f: v => { v.y = v.x * 2; } }] }, { nome: 'P2', code: [{ t: 'x = 5', d: [], r: ['x'], f: v => { v.x = 5; } }] }] },
+  { nome: 'a e b', vars: { x: 2, y: 3, a: 0, b: 0 }, procs: [{ nome: 'P1', code: [{ t: 'a = x + 1', d: ['x'], r: ['a'], f: v => { v.a = v.x + 1; } }] }, { nome: 'P2', code: [{ t: 'b = y * 2', d: ['y'], r: ['b'], f: v => { v.b = v.y * 2; } }] }] },
+  { nome: 'lo scambio', vars: { x: 1, y: 2 }, procs: [{ nome: 'P1', code: [{ t: 'x = y + 1', d: ['y'], r: ['x'], f: v => { v.x = v.y + 1; } }] }, { nome: 'P2', code: [{ t: 'y = x + 1', d: ['x'], r: ['y'], f: v => { v.y = v.x + 1; } }] }] },
+  { nome: 'il contatore', vars: { c: 0 }, procs: [{ nome: 'P1', code: [{ t: 't1 = c', d: ['c'], r: ['t1'], f: (v, L) => { L.t = v.c; } }, { t: 'c = t1 + 1', d: ['t1'], r: ['c'], f: (v, L) => { v.c = L.t + 1; } }] }, { nome: 'P2', code: [{ t: 't2 = c', d: ['c'], r: ['t2'], f: (v, L) => { L.t = v.c; } }, { t: 'c = t2 + 1', d: ['t2'], r: ['c'], f: (v, L) => { v.c = L.t + 1; } }] }] },
+  { nome: 'letture comuni', vars: { x: 4, a: 0, b: 0 }, procs: [{ nome: 'P1', code: [{ t: 'a = x * 2', d: ['x'], r: ['a'], f: v => { v.a = v.x * 2; } }] }, { nome: 'P2', code: [{ t: 'b = x + 3', d: ['x'], r: ['b'], f: v => { v.b = v.x + 3; } }] }] }
+];
+function bernLab(el, coppie, label = 'Tutti gli interleaving') {
+  const st = stat(label);
+  let si, sc, S, trovati, tutti, primo, fatti = new Set();
+  el.innerHTML = `<div class="card bnlab">${turn()}<div class="row"><select class="bn-sc">${coppie.map((c, i) => `<option value="${i}">${escH(c.nome)}</option>`).join('')}</select><button class="btn sec" data-a="r">Ricomincia l'esecuzione</button></div>
+   <p class="q">Eseguite i due processi in ordini diversi (fate clic su chi esegue il prossimo passo) e scoprite <b>tutti</b> i risultati finali possibili.</p>
+   <div class="cc-procs bn-procs"></div><div class="bn-vars"></div><div class="bn-trov"></div><div class="bn-ber" hidden></div><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.bnlab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Coppie esplorate fino in fondo: ${fatti.size} su ${coppie.length}`;
+  const ris = v => Object.entries(v).map(([k, x]) => `${k} = ${x}`).join(', ');
+  function disegna() {
+    $q('.bn-procs').innerHTML = sc.procs.map((p, i) => { const P = S.procs[i]; return `<div class="cc-p ${P.stato}"><div class="cc-pt"><b>${p.nome}</b><span class="cc-badge ${P.stato}">${P.stato}</span></div><ol class="cc-code">${p.code.map((ins, k) => `<li class="${P.stato !== 'finito' && k === P.pc ? 'pc' : ''}">${escH(ins.t)}</li>`).join('')}</ol><button class="btn" data-p="${i}" ${P.stato === 'pronto' ? '' : 'disabled'}>Esegui un passo</button></div>`; }).join('');
+    $q('.bn-vars').innerHTML = `Ora: <code>${escH(ris(S.vars))}</code>`;
+    $q('.bn-trov').innerHTML = `<b>Risultati trovati: ${trovati.size} su ${tutti.size}</b><ul>${[...trovati.entries()].map(([r, ord]) => `<li><code>${escH(r)}</code> <small>(${ord})</small></li>`).join('')}</ul>`;
+  }
+  function bernstein() {
+    const [a, b] = sc.procs, righe = [], ok = [];
+    a.code.forEach(i1 => b.code.forEach(i2 => { const inter = (x, y) => x.filter(z => y.includes(z)); const c1 = inter(i1.r, i2.d), c2 = inter(i1.d, i2.r), c3 = inter(i1.r, i2.r), bene = !c1.length && !c2.length && !c3.length; ok.push(bene);
+      righe.push(`<tr><td><code>${escH(i1.t)}</code></td><td><code>${escH(i2.t)}</code></td><td>${c1.length ? '<b>' + c1 + '</b>' : '∅'}</td><td>${c2.length ? '<b>' + c2 + '</b>' : '∅'}</td><td>${c3.length ? '<b>' + c3 + '</b>' : '∅'}</td><td>${bene ? '✓' : '✗'}</td></tr>`); }));
+    const tutteOk = ok.every(Boolean);
+    return `<b>Le condizioni di Bernstein</b> (R = rango, D = dominio, tra ogni istruzione di P1 e ogni istruzione di P2)<div class="fc-wrap"><table class="bn-t"><tr><th>P1</th><th>P2</th><th>R1 ∩ D2</th><th>D1 ∩ R2</th><th>R1 ∩ R2</th><th></th></tr>${righe.join('')}</table></div><p>${tutteOk ? 'Tutte le intersezioni sono vuote: le condizioni valgono, quindi i processi si possono eseguire in qualsiasi ordine (anche in parallelo) con lo stesso risultato. Infatti il risultato possibile è uno solo.' : `Almeno un'intersezione non è vuota: le condizioni non valgono, e infatti i risultati possibili sono ${tutti.size}. L'ordine conta.`}</p>`;
+  }
+  function carica() { si = +$q('.bn-sc').value; sc = { ...coppie[si], risultato: v => ris(v) }; tutti = CC.esplora(sc).risultati; trovati = new Map(); primo = true; S = CC.inizio(sc); $q('.bn-ber').hidden = true; $q('.msg').textContent = ''; disegna(); }
+  c.addEventListener('click', e => {
+    const p = e.target.closest('[data-p]');
+    if (p) { CC.esegui(sc, S, +p.dataset.p); const m = $q('.msg');
+      if (CC.finito(S)) { const r = ris(S.vars), nuovo = !trovati.has(r); if (nuovo) trovati.set(r, S.passi.map(i => sc.procs[i].nome).join(' → '));
+        m.textContent = nuovo ? `Nuovo risultato: ${r}.` : `Questo risultato l'avevate già trovato: provate un altro ordine.`; m.style.color = nuovo ? 'var(--ok)' : 'var(--mute)';
+        if (trovati.size === tutti.size) { if (!fatti.has(si)) { fatti.add(si); st.tot = coppie.length; st.ok = fatti.size; up(); } m.textContent = tutti.size === 1 ? 'Trovato! Il risultato possibile è uno solo: in qualunque ordine eseguiate i processi, finisce sempre così.' : `Trovati tutti i ${tutti.size} risultati possibili!`; m.style.color = 'var(--ok)'; $q('.bn-ber').hidden = false; $q('.bn-ber').innerHTML = bernstein(); }
+        else S = CC.inizio(sc); }
+      disegna(); return; }
+    if (e.target.closest('[data-a=r]')) { S = CC.inizio(sc); disegna(); }
+  });
+  $q('.bn-sc').onchange = carica; up(); carica();
+}
