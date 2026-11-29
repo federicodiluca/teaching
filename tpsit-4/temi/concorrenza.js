@@ -11,6 +11,7 @@
      della mutua esclusione, ciascuno con una sequenza di passi che lo produce.
    - bernLab(el, coppie, etichetta): tutti gli interleaving da scoprire e il verdetto delle condizioni di Bernstein.
    - CC_PARCHEGGIO: il parcheggio con il semaforo posti (P, V, coda e risveglio).
+   - pvLab(el, schemi, etichetta): mettete P e V negli schemi, verifica con tutti gli ordini di esecuzione e controesempio.
    Gli stili sono in assets/giochi.css (sezione "concorrenza"). */
 
 const CC = (() => {
@@ -191,3 +192,48 @@ const CC_PARCHEGGIO = [{
     { t: 'Fate uscire un\'auto <b>mentre un\'altra aspetta</b>: guardate che cosa fa V.', ok: (S, r) => r && /sveglia/.test(r.nota), nota: 'Con la coda non vuota, V non incrementa il semaforo: sveglia la prima auto in coda, che entra al posto di quella uscita.' },
     { t: 'Fate parcheggiare e ripartire <b>tutte e 4 le auto</b>.', ok: S => CC.finito(S), nota: 'Alla fine posti torna a 2: tante P quante V.' }]
 }];
+
+/* ---------- mettete P e V ----------
+   pvLab(el, schemi, etichetta): uno schema con degli spazi da riempire con P, V o niente, e i valori iniziali dei
+   semafori. «Verifica» prova TUTTI gli ordini di esecuzione (CC.esplora): se qualcosa va storto mostra un
+   controesempio, cioè una sequenza di passi che porta all'errore. */
+const PV_SCHEMI = [
+  { nome: 'Mutua esclusione', desc: 'Due processi usano la stampante, che deve servire uno alla volta.', sem: ['mutex'], init: { mutex: [0, 1, 2] }, giusto: 'P(mutex), V(mutex), mutex = 1',
+    procs: [{ nome: 'P1', code: ['_', { t: 'stampa', sc: true }, '_'] }, { nome: 'P2', code: ['_', { t: 'stampa', sc: true }, '_'] }] },
+  { nome: 'Precedenza', desc: 'B può leggere il file solo dopo che A l\'ha scritto.', sem: ['s'], init: { s: [0, 1] }, giusto: 'A: V(s) dopo aver scritto, B: P(s) prima di leggere, s = 0',
+    vars: { scritto: false }, procs: [{ nome: 'A', code: [{ t: 'scrive il file', f: v => { v.scritto = true; } }, '_'] }, { nome: 'B', code: ['_', { t: 'legge il file', f: v => v.scritto ? null : ['ko', 'B ha letto il file prima che A lo scrivesse'] }] }] },
+  { nome: 'Rendez-vous', desc: 'A e B devono aspettarsi: nessuno dei due riparte finché non sono arrivati tutti e due.', sem: ['a', 'b'], init: { a: [0, 1], b: [0, 1] }, giusto: 'A: V(a), P(b); B: V(b), P(a); a = b = 0',
+    vars: { arrivati: 0 }, procs: [{ nome: 'A', code: [{ t: 'A arriva', f: v => { v.arrivati++; } }, '_', '_', { t: 'A riparte', f: v => v.arrivati === 2 ? null : ['ko', 'A è ripartito prima che arrivasse B'] }] }, { nome: 'B', code: [{ t: 'B arriva', f: v => { v.arrivati++; } }, '_', '_', { t: 'B riparte', f: v => v.arrivati === 2 ? null : ['ko', 'B è ripartito prima che arrivasse A'] }] }] },
+  { nome: 'Buffer a una cella', desc: 'Il produttore mette un dato nella cella, il consumatore lo toglie, per due volte: mai due dati nella cella, mai togliere da una cella vuota.', sem: ['vuoto', 'pieno'], init: { vuoto: [0, 1], pieno: [0, 1] }, giusto: 'Produttore: P(vuoto), V(pieno); Consumatore: P(pieno), V(vuoto); vuoto = 1, pieno = 0',
+    vars: { cella: 0 }, procs: [{ nome: 'Produttore', rip: 2, code: ['_', { t: 'mette un dato nella cella', f: v => { if (v.cella) return ['ko', 'il produttore ha messo un dato nella cella piena']; v.cella = 1; } }, '_'] }, { nome: 'Consumatore', rip: 2, code: ['_', { t: 'toglie il dato dalla cella', f: v => { if (!v.cella) return ['ko', 'il consumatore ha tolto da una cella vuota']; v.cella = 0; } }, '_'] }] }
+];
+function pvLab(el, schemi, label = 'Mettete P e V') {
+  const st = stat(label);
+  let si, Sc, scelte, init, primo, fatti = new Set();
+  el.innerHTML = `<div class="card pvlab">${turn()}<div class="row"><select class="pv-sc">${schemi.map((s, i) => `<option value="${i}">${escH(s.nome)}</option>`).join('')}</select></div>
+   <p class="q pv-q"></p><div class="pv-init"></div><div class="cc-procs pv-procs"></div><div class="row"><button class="btn" data-a="v">Verifica con tutti gli ordini possibili</button></div><div class="pv-esito"></div><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.pvlab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Schemi risolti: ${fatti.size} su ${schemi.length}`;
+  const opz = () => ['', ...Sc.sem.flatMap(s => [`P(${s})`, `V(${s})`])];
+  function disegna() {
+    $q('.pv-init').innerHTML = 'Valori iniziali: ' + Sc.sem.map(s => `<label><code>${s}</code> = <select data-i="${s}">${Sc.init[s].map(v => `<option${init[s] === v ? ' selected' : ''}>${v}</option>`).join('')}</select></label>`).join(' ');
+    $q('.pv-procs').innerHTML = Sc.procs.map((p, i) => `<div class="cc-p"><div class="cc-pt"><b>${p.nome}</b>${p.rip > 1 ? `<small>ripete ${p.rip} volte</small>` : ''}</div><ol class="cc-code">${p.code.map((ins, k) => ins === '_' ? `<li><select data-p="${i}" data-k="${k}">${opz().map(o => `<option value="${o}"${scelte[i][k] === o ? ' selected' : ''}>${o || '(niente)'}</option>`).join('')}</select></li>` : `<li class="${ins.sc ? 'sc' : ''}">${escH(ins.t)}</li>`).join('')}</ol></div>`).join('');
+  }
+  function carica() { si = +$q('.pv-sc').value; Sc = schemi[si]; scelte = Sc.procs.map(p => p.code.map(() => '')); init = Object.fromEntries(Sc.sem.map(s => [s, Sc.init[s][0]])); primo = true; $q('.pv-q').innerHTML = Sc.desc + ' Scegliete che cosa mettere negli spazi e i valori iniziali, poi verificate.'; $q('.pv-esito').innerHTML = ''; $q('.msg').textContent = ''; disegna(); }
+  function costruisci() {
+    return { sem: { ...init }, vars: Sc.vars || {}, procs: Sc.procs.map((p, i) => ({ nome: p.nome, rip: p.rip, code: p.code.map((ins, k) => { if (ins !== '_') return ins; const s = scelte[i][k]; if (!s) return null; const m = /^(P|V)\((\w+)\)$/.exec(s); return { [m[1]]: m[2] }; }).filter(Boolean) })) };
+  }
+  function racconta(sc, passi) { const S = CC.inizio(sc); let fine = ''; passi.forEach(i => { const r = CC.esegui(sc, S, i); if (r.esito && r.esito[0] === 'ko') fine = r.esito[1]; }); return { log: S.log, fine, S }; }
+  function verifica() {
+    const sc = costruisci(), E = CC.esplora(sc), m = $q('.msg'); let prob = null;
+    if (E.violazioni.length) { const v = E.violazioni[0]; prob = { titolo: v.ko ? v.ko : `${v.chi.map(i => sc.procs[i].nome).join(' e ')} sono nella sezione critica insieme`, passi: v.passi }; }
+    else if (E.deadlock.length) prob = { titolo: 'stallo: tutti i processi restano bloccati per sempre', passi: E.deadlock[0].passi };
+    const ok = !prob; if (primo) { st.tot++; if (ok) st.ok++; primo = false; } if (ok && !fatti.has(si)) { fatti.add(si); } st.ok = Math.max(st.ok, 0); up();
+    if (ok) { $q('.pv-esito').innerHTML = `<p class="pv-ok">Provati tutti gli ordini di esecuzione possibili: nessuno porta a un errore o a uno stallo.</p>`; m.textContent = `Giusto! Una soluzione: ${Sc.giusto}.`; m.style.color = 'var(--ok)'; return; }
+    const R = racconta(sc, prob.passi);
+    $q('.pv-esito').innerHTML = `<p class="pv-ko">Non funziona sempre: ${escH(prob.titolo)}. Ecco un ordine di esecuzione che ci arriva:</p><ol class="pv-contro">${R.log.map(l => `<li>${escH(l)}</li>`).join('') || '<li>nessun passo: appena partono, i processi sono già tutti e due nella sezione critica, perché niente li ferma</li>'}</ol>`;
+    m.textContent = 'Correggete gli spazi o i valori iniziali e verificate di nuovo.'; m.style.color = 'var(--ko)';
+  }
+  c.addEventListener('change', e => { const s = e.target; if (s.dataset.i) init[s.dataset.i] = +s.value; else if (s.dataset.p !== undefined) scelte[+s.dataset.p][+s.dataset.k] = s.value; });
+  c.addEventListener('click', e => { if (e.target.closest('[data-a=v]')) verifica(); });
+  $q('.pv-sc').onchange = carica; up(); carica();
+}

@@ -1395,3 +1395,7 @@ body.tg-act .di-r select { min-width: 0; width: auto; padding: 4px 6px; font-siz
 .bn-trov ul { margin: 4px 0 0; padding-left: 1.2em; } .bn-trov small { color: var(--tg-mute); }
 .bn-ber { margin-top: 10px; font-size: 14px; } .bn-t { border-collapse: collapse; margin: 6px 0; font-size: 13px; } .bn-t th, .bn-t td { border: 1px solid var(--tg-line); padding: 3px 8px; text-align: center; }
 .cc-park { display: flex; gap: 8px; } .cc-posto { flex: 1; text-align: center; padding: 14px 6px; border: 2px dashed var(--tg-line); border-radius: 8px; font-size: 14px; color: var(--tg-mute); }
+.pv-init { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 14px; margin: 8px 0; }
+body.tg-act .pv-init select, body.tg-act .pv-procs select { min-width: 0; width: auto; padding: 2px 6px; font-size: 13px; }
+.pv-ok { color: var(--tg-ok); font-weight: 600; } .pv-ko { color: var(--tg-ko); font-weight: 600; }
+.pv-contro { font: 13px var(--tg-mono); background: var(--tg-paper-2); border-radius: 8px; padding: 8px 8px 8px 2.2em; margin: 6px 0; }
