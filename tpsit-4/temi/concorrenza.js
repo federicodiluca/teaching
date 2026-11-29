@@ -1,0 +1,133 @@
+/* Concorrenza (TPSIT 4): motore comune dei giochi in cui lo scheduler siete voi. Solo definizioni: va caricato dopo assets/giochi.js.
+   Uno scenario: {nome, desc, sem: {nome: valore}, vars: {...}, mon: true, box: {nome: capacità}, procs: [{nome, rip, code: [istr]}],
+                  vista(v, st) -> html (facoltativa), missioni: [{t, ok(st, ultimo)}]}
+   Istruzioni: {P: 's'} {V: 's'} — semafori di Dijkstra (V sveglia il primo in coda, altrimenti incrementa)
+               {t, f(v, L, nome), sc} — operazione su variabili condivise v e locali L; sc = dentro la sezione critica
+               {enter: true} {exit: true} {wait: 'c', se: v => ...} {signal: 'c'} — monitor alla Hansen: signal è
+               l'ultima istruzione del metodo e passa il monitor al processo svegliato (o lo libera)
+               {send: 'mb', val: (v, L) => x} {receive: 'mb', into: 'x'} — mailbox con capacità (0 = rendez-vous stretto)
+   - schedLab(el, scenari, etichetta): si sceglie a ogni passo il processo che esegue la prossima istruzione; missioni.
+   - CC.esplora(scenario): prova tutti gli interleaving e restituisce i risultati finali, i deadlock e le violazioni
+     della mutua esclusione, ciascuno con una sequenza di passi che lo produce.
+   Gli stili sono in assets/giochi.css (sezione "concorrenza"). */
+
+const CC = (() => {
+  const copia = x => JSON.parse(JSON.stringify(x));
+  function inizio(sc) {
+    const st = { sem: {}, vars: copia(sc.vars || {}), procs: [], mon: { owner: null, entry: [], cond: {} }, box: {}, log: [], passi: [] };
+    Object.entries(sc.sem || {}).forEach(([k, v]) => st.sem[k] = { v, coda: [] });
+    Object.entries(sc.box || {}).forEach(([k, cap]) => st.box[k] = { cap, msgs: [], attSend: [], attRecv: [] });
+    sc.procs.forEach(() => st.procs.push({ pc: 0, giro: 1, stato: 'pronto', su: null, L: {} }));
+    return st;
+  }
+  const testo = i => i.t || (i.P ? `P(${i.P})` : i.V ? `V(${i.V})` : i.enter ? 'entra nel monitor' : i.exit ? 'esce dal monitor' : i.wait ? `${i.se ? 'se serve, ' : ''}wait(${i.wait})` : i.signal ? `signal(${i.signal})` : i.send ? `send(${i.send}, ${i.vt || 'msg'})` : i.receive ? `${i.into} = receive(${i.receive})` : '');
+  function avanza(sc, st, i) {
+    const p = st.procs[i], code = sc.procs[i].code, rip = sc.procs[i].rip || 1;
+    p.pc++; if (p.pc >= code.length) { if (p.giro < rip) { p.giro++; p.pc = 0; } else p.stato = 'finito'; }
+  }
+  const sveglia = (sc, st, j) => { st.procs[j].stato = 'pronto'; st.procs[j].su = null; avanza(sc, st, j); };
+  function passaMonitor(sc, st) { const m = st.mon; m.owner = null; if (m.entry.length) { const j = m.entry.shift(); m.owner = j; sveglia(sc, st, j); return j; } return null; }
+  /* esegue la prossima istruzione del processo i; restituisce {testo, esito: ['ok'|'ko'|'info', msg] o null} */
+  function esegui(sc, st, i) {
+    const p = st.procs[i], ins = sc.procs[i].code[p.pc], nome = sc.procs[i].nome; let esito = null, nota = '';
+    if ((ins.P || ins.V) && ins.se && !ins.se(st.vars)) { avanza(sc, st, i); nota = 'la condizione è falsa: non fa niente'; }
+    else if (ins.P) { const s = st.sem[ins.P]; if (s.v > 0) { s.v--; avanza(sc, st, i); nota = `${ins.P} scende a ${s.v}`; } else { p.stato = 'bloccato'; p.su = ins.P; s.coda.push(i); nota = `${ins.P} vale 0: ${nome} si blocca in coda`; } }
+    else if (ins.V) { const s = st.sem[ins.V]; if (s.coda.length) { const j = s.coda.shift(); sveglia(sc, st, j); nota = `sveglia ${sc.procs[j].nome}, ${ins.V} resta ${s.v}`; } else { s.v++; nota = `${ins.V} sale a ${s.v}`; } avanza(sc, st, i); }
+    else if (ins.enter) { const m = st.mon; if (m.owner === null) { m.owner = i; avanza(sc, st, i); nota = 'entra nel monitor'; } else { p.stato = 'bloccato'; p.su = 'monitor'; m.entry.push(i); nota = 'il monitor è occupato: aspetta all\'ingresso'; } }
+    else if (ins.exit) { avanza(sc, st, i); const j = passaMonitor(sc, st); nota = 'esce dal monitor' + (j !== null ? `, entra ${sc.procs[j].nome}` : ''); }
+    else if (ins.wait) { if (ins.se && !ins.se(st.vars)) { avanza(sc, st, i); nota = 'non serve aspettare'; }
+      else { const m = st.mon; (m.cond[ins.wait] = m.cond[ins.wait] || []).push(i); p.stato = 'bloccato'; p.su = ins.wait; const j = passaMonitor(sc, st); nota = `wait(${ins.wait}): lascia il monitor e aspetta` + (j !== null ? `, entra ${sc.procs[j].nome}` : ''); } }
+    else if (ins.signal) { const m = st.mon, q = m.cond[ins.signal] || []; avanza(sc, st, i);
+      if (q.length) { const j = q.shift(); m.owner = j; sveglia(sc, st, j); nota = `signal(${ins.signal}): il monitor passa a ${sc.procs[j].nome}`; }
+      else { const j = passaMonitor(sc, st); nota = `signal(${ins.signal}) senza nessuno in attesa: va persa` + (j !== null ? `, entra ${sc.procs[j].nome}` : ''); } }
+    else if (ins.send) { const b = st.box[ins.send], val = ins.val(st.vars, p.L);
+      if (b.attRecv.length) { const j = b.attRecv.shift(); st.procs[j].L[sc.procs[j].code[st.procs[j].pc].into] = val; sveglia(sc, st, j); avanza(sc, st, i); nota = `consegna ${val} direttamente a ${sc.procs[j].nome}`; }
+      else if (b.msgs.length < b.cap) { b.msgs.push(val); avanza(sc, st, i); nota = `mette ${val} nella mailbox`; }
+      else { p.stato = 'bloccato'; p.su = ins.send; b.attSend.push([i, val]); nota = b.cap ? 'la mailbox è piena: il mittente aspetta' : 'nessuno riceve ancora: il mittente aspetta (rendez-vous)'; } }
+    else if (ins.receive) { const b = st.box[ins.receive];
+      if (b.msgs.length) { p.L[ins.into] = b.msgs.shift(); avanza(sc, st, i); nota = `riceve ${p.L[ins.into]}`; if (b.attSend.length) { const [j, val] = b.attSend.shift(); b.msgs.push(val); sveglia(sc, st, j); nota += `, ${sc.procs[j].nome} può mettere il suo messaggio`; } }
+      else if (b.attSend.length) { const [j, val] = b.attSend.shift(); p.L[ins.into] = val; sveglia(sc, st, j); avanza(sc, st, i); nota = `riceve ${val} direttamente da ${sc.procs[j].nome}`; }
+      else { p.stato = 'bloccato'; p.su = ins.receive; b.attRecv.push(i); nota = 'la mailbox è vuota: aspetta un messaggio'; } }
+    else { const r = ins.f ? ins.f(st.vars, p.L, nome) : null; if (Array.isArray(r)) esito = r; avanza(sc, st, i); }
+    st.passi.push(i); st.log.push(`${nome}: ${testo(ins)}${nota ? ' → ' + nota : ''}`);
+    return { testo: testo(ins), nota, esito };
+  }
+  const inSC = (sc, st) => st.procs.map((p, i) => p.stato !== 'finito' && sc.procs[i].code[p.pc] && sc.procs[i].code[p.pc].sc && p.stato === 'pronto' ? i : -1).filter(i => i >= 0);
+  const pronti = st => st.procs.map((p, i) => p.stato === 'pronto' ? i : -1).filter(i => i >= 0);
+  const finito = st => st.procs.every(p => p.stato === 'finito');
+  /* esplorazione completa: chiave di stato per non ripetere */
+  function esplora(sc, limite = 20000) {
+    const risultati = new Map(), deadlock = [], violazioni = []; let visti = new Set(), n = 0;
+    const chiave = st => JSON.stringify([st.sem, st.vars, st.procs, st.mon, st.box]);
+    const giu = (st) => {
+      if (++n > limite) return; const k = chiave(st); if (visti.has(k)) return; visti.add(k);
+      const dentro = inSC(sc, st); if (dentro.length > 1 && violazioni.length < 3) violazioni.push({ passi: st.passi.slice(), chi: dentro });
+      if (finito(st)) { const r = sc.risultato ? sc.risultato(st.vars) : JSON.stringify(st.vars); if (!risultati.has(r)) risultati.set(r, st.passi.slice()); return; }
+      const pr = pronti(st); if (!pr.length) { if (deadlock.length < 3) deadlock.push({ passi: st.passi.slice() }); return; }
+      pr.forEach(i => { const s2 = copia({ ...st, log: [] }); const r = esegui(sc, s2, i); if (r.esito && r.esito[0] === 'ko') { if (violazioni.length < 3) violazioni.push({ passi: s2.passi.slice(), ko: r.esito[1] }); return; } giu(s2); });
+    };
+    giu(inizio(sc)); return { risultati, deadlock, violazioni, completo: n <= limite };
+  }
+  return { inizio, esegui, testo, inSC, pronti, finito, esplora, copia };
+})();
+
+/* ---------- lo scheduler siete voi ---------- */
+function schedLab(el, scenari, label = 'Lo scheduler siete voi') {
+  const st0 = stat(label);
+  let si = 0, S, sc, storia, fatte = {}, ultimo;
+  el.innerHTML = `<div class="card cclab">${turn()}<div class="row">${scenari.length > 1 ? `<select class="cc-sc">${scenari.map((s, i) => `<option value="${i}">${escH(s.nome)}</option>`).join('')}</select>` : ''}<button class="btn sec" data-a="i">◀ Indietro</button><button class="btn sec" data-a="r">Ricomincia</button></div>
+   <p class="q cc-desc"></p><div class="cc-mis"></div><div class="cc-procs"></div><div class="cc-stato"></div><ol class="cc-log"></ol><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.cclab'), $q = x => c.querySelector(x);
+  const tot = () => scenari.reduce((n, s) => n + s.missioni.length, 0), fatteN = () => Object.values(fatte).reduce((n, s) => n + s.size, 0);
+  const up = () => $q('.stat').textContent = `Missioni completate: ${fatteN()} su ${tot()}`;
+  function disegna() {
+    const f = fatte[si] || new Set();
+    $q('.cc-mis').innerHTML = '<b>Missioni</b><ol>' + sc.missioni.map((m, i) => `<li class="${f.has(i) ? 'fatta' : ''}">${m.t}${f.has(i) ? ' ✓' : ''}</li>`).join('') + '</ol>';
+    $q('.cc-procs').innerHTML = sc.procs.map((p, i) => { const P = S.procs[i], stato = P.stato === 'finito' ? 'finito' : P.stato === 'bloccato' ? `bloccato su ${P.su}` : 'pronto';
+      return `<div class="cc-p ${P.stato}${ultimo === i ? ' ultimo' : ''}"><div class="cc-pt"><b>${escH(p.nome)}</b><span class="cc-badge ${P.stato}">${stato}</span>${(p.rip || 1) > 1 ? `<small>giro ${P.giro} di ${p.rip}</small>` : ''}</div>
+       ${Object.keys(P.L).length ? `<div class="cc-loc">locali: ${Object.entries(P.L).map(([k, v]) => `<code>${escH(k)} = ${escH(JSON.stringify(v))}</code>`).join(' ')}</div>` : ''}<ol class="cc-code">${p.code.map((ins, k) => `<li class="${P.stato !== 'finito' && k === P.pc ? 'pc' : ''}${ins.sc ? ' sc' : ''}">${escH(CC.testo(ins))}</li>`).join('')}</ol>
+       <button class="btn${P.stato === 'pronto' ? '' : ' sec'}" data-p="${i}" ${P.stato === 'pronto' ? '' : 'disabled'}>Esegui un passo</button></div>`; }).join('');
+    const sem = Object.entries(S.sem).map(([k, s]) => `<div class="cc-sem"><code>${k}</code> = <b>${s.v}</b><span class="cc-coda">coda: ${s.coda.length ? s.coda.map(j => `<i>${escH(sc.procs[j].nome)}</i>`).join('') : '<em>vuota</em>'}</span></div>`).join('');
+    const mon = sc.mon ? `<div class="cc-sem"><code>monitor</code> = <b>${S.mon.owner === null ? 'libero' : escH(sc.procs[S.mon.owner].nome)}</b><span class="cc-coda">ingresso: ${S.mon.entry.map(j => `<i>${escH(sc.procs[j].nome)}</i>`).join('') || '<em>vuoto</em>'}${Object.entries(S.mon.cond).map(([k, q]) => ` · ${k}: ${q.map(j => `<i>${escH(sc.procs[j].nome)}</i>`).join('') || '<em>vuota</em>'}`).join('')}</span></div>` : '';
+    const box = Object.entries(S.box).map(([k, b]) => `<div class="cc-sem"><code>${k}</code> (capacità ${b.cap >= 999 ? '∞' : b.cap}): <span class="cc-msgs">${b.msgs.map(x => `<i>${escH(x)}</i>`).join('') || '<em>vuota</em>'}</span></div>`).join('');
+    $q('.cc-stato').innerHTML = `<div class="cc-sems">${sem}${mon}${box}</div>${sc.vista ? `<div class="cc-vista">${sc.vista(S.vars, S, sc)}</div>` : `<div class="cc-vars">${Object.entries(S.vars).map(([k, v]) => `<code>${k} = ${escH(JSON.stringify(v))}</code>`).join(' ')}</div>`}`;
+    $q('.cc-log').innerHTML = S.log.slice(-5).map(r => `<li>${escH(r)}</li>`).join('');
+  }
+  function carica() { si = $q('.cc-sc') ? +$q('.cc-sc').value : 0; sc = scenari[si]; S = CC.inizio(sc); storia = []; ultimo = null; $q('.cc-desc').innerHTML = sc.desc; $q('.msg').textContent = ''; disegna(); }
+  function controlla(r) {
+    const m = $q('.msg'), f = fatte[si] = fatte[si] || new Set(); let nuove = [];
+    sc.missioni.forEach((mi, i) => { if (!f.has(i) && mi.ok(S, r, sc)) { f.add(i); nuove.push(mi); } });
+    const bloccati = !CC.finito(S) && !CC.pronti(S).length;
+    if (nuove.length) { st0.tot = tot(); st0.ok = fatteN(); up(); m.innerHTML = 'Missione compiuta! ' + nuove.map(x => x.nota || '').join(' '); m.style.color = 'var(--ok)'; }
+    else if (r.esito) { m.textContent = r.esito[1]; m.style.color = r.esito[0] === 'ko' ? 'var(--ko)' : 'var(--ink)'; }
+    else if (bloccati) { m.textContent = 'Tutti i processi sono bloccati: è uno stallo (deadlock). Tornate indietro o ricominciate.'; m.style.color = 'var(--ko)'; }
+    else if (CC.finito(S)) { m.textContent = 'Tutti i processi hanno finito.' + (sc.fine ? ' ' + sc.fine(S.vars) : ''); m.style.color = 'var(--ink)'; }
+    else { m.textContent = r.nota ? r.nota[0].toUpperCase() + r.nota.slice(1) + '.' : ''; m.style.color = 'var(--mute)'; }
+    disegna();
+  }
+  c.addEventListener('click', e => {
+    const p = e.target.closest('[data-p]'); if (p) { storia.push(CC.copia(S)); const i = +p.dataset.p; ultimo = i; const r = CC.esegui(sc, S, i); controlla(r); return; }
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    if (b.dataset.a === 'r') carica(); if (b.dataset.a === 'i' && storia.length) { S = storia.pop(); ultimo = null; $q('.msg').textContent = ''; disegna(); }
+  });
+  if ($q('.cc-sc')) $q('.cc-sc').onchange = carica; up(); carica();
+}
+
+/* ---------- scenari: il conto in banca (interferenza) ---------- */
+const CC_CONTO = (() => {
+  const versa = (nome, q, mutex) => ({ nome, code: [...(mutex ? [{ P: 'mutex' }] : []), { t: 'x = conto', f: (v, L) => { L.x = v.conto; }, sc: true }, { t: `x = x + ${q}`, f: (v, L) => { L.x += q; }, sc: true }, { t: 'conto = x', f: (v, L) => { v.conto = L.x; }, sc: true }, ...(mutex ? [{ V: 'mutex' }] : [])] });
+  const vista = v => `<div class="cc-conto">🏦 conto = <b>${v.conto} €</b></div>`;
+  return [
+    { nome: 'Il conto senza protezione', desc: 'Il conto vale 100 €. Anna versa 50 €, Luca versa 30 €: ognuno legge il conto in una variabile locale x, la aumenta e la riscrive. Siete lo scheduler: scegliete chi esegue ogni passo.',
+      vars: { conto: 100 }, procs: [versa('Anna', 50), versa('Luca', 30)], vista, fine: v => v.conto === 180 ? 'Il conto è giusto: 180 €.' : `Il conto è ${v.conto} €, ma doveva essere 180 €: un versamento si è perso. È l'interferenza.`,
+      missioni: [
+        { t: 'Fate finire tutti e due con il conto <b>giusto</b> (180 €).', ok: S => CC.finito(S) && S.vars.conto === 180, nota: 'Funziona se uno dei due fa tutto prima che l\'altro legga il conto.' },
+        { t: 'Fate <b>perdere il versamento di Anna</b> (conto finale 130 €).', ok: S => CC.finito(S) && S.vars.conto === 130, nota: 'Anna e Luca hanno letto lo stesso valore; Luca ha scritto per ultimo e ha cancellato il versamento di Anna.' },
+        { t: 'Fate <b>perdere il versamento di Luca</b> (conto finale 150 €).', ok: S => CC.finito(S) && S.vars.conto === 150, nota: 'Il risultato dipende dall\'ordine in cui lo scheduler esegue le istruzioni: è una race condition.' }] },
+    { nome: 'Il conto con il mutex', desc: 'Lo stesso conto, ma ora ogni versamento è una sezione critica tra P(mutex) e V(mutex), con mutex che parte da 1.',
+      sem: { mutex: 1 }, vars: { conto: 100 }, procs: [versa('Anna', 50, true), versa('Luca', 30, true)], vista, fine: v => `Il conto è ${v.conto} €.`,
+      missioni: [
+        { t: 'Fate <b>bloccare Luca</b> sul mutex mentre Anna è nella sezione critica.', ok: S => S.procs[1].stato === 'bloccato', nota: 'P(mutex) trova 0: Luca aspetta in coda senza consumare CPU.' },
+        { t: 'Provate a perdere un versamento: finite con il conto a <b>180 €</b> anche se mescolate i passi.', ok: S => CC.finito(S) && S.vars.conto === 180 && S.passi.some((p, i) => i && p !== S.passi[i - 1]), nota: 'Con il mutex le tre istruzioni di ogni versamento non si mescolano più: qualunque ordine scegliate, il conto è giusto.' }] }
+  ];
+})();
