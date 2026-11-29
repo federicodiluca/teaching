@@ -133,7 +133,7 @@ informatica-4/programmazione-a-oggetti/temi/liste.js  l'ArrayList dal vivo con m
 informatica-4/interfacce-grafiche-con-javafx/temi/javafx.js  la finestra come il modello (VBox, HBox, alignment, spacing, padding con il FXML dal vivo), che cosa mostra la Label
 informatica-4/interfacce-grafiche-con-javafx/temi/fxml.js  l'app degli studenti dal vivo (TableView, form, Alert, dettaglio) con le righe del controller eseguite a ogni clic
 gpoi/organizzazione-d-impresa/temi/organizzazione.js  organigramma da costruire, catena del valore di Porter, piramide di Anthony,
-                                      processo a corsie, viaggio di un ordine con i programmi a isole e con l'ERP
+                                      processo a corsie, viaggio di un ordine con i programmi a isole e con l'ERP, il cuore dell'ERP evento per evento
 gpoi/aziende-e-mercati/temi/mercato.js  domanda e offerta sul grafico: prezzo da trascinare fino all'equilibrio, curve che si spostano
 gpoi/project-management/temi/pm.js  earned value sulla curva a S (BCWS, BCWP, ACWP, CV, SV) e diagramma di Gantt da costruire
                                       con percorso critico e margini

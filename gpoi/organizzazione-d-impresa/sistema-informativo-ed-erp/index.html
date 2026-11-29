@@ -3,7 +3,7 @@
 
 <section id="inizio" data-g="Inizio" data-t="Inizio"><h2>Sistema informativo ed ERP</h2>
 <p class="lead">Direzione aziendale, risorse e processi, informazione e piramide di Anthony, sistemi ERP.</p>
-<ol><li><b>Direzione:</b> le quattro funzioni della direzione e i sottosistemi del sistema impresa.</li><li><b>Risorse:</b> tipi di risorse, ciclo di vita e processi del personale.</li><li><b>Informazione:</b> dati e informazioni, piramide di Anthony (anche da costruire), modi, luoghi e tempi, flussi.</li><li><b>Sistema informatico:</b> informativo e informatico, ciclo di vita del SIA, operazioni sui dati.</li><li><b>ERP:</b> isole e database unico (con il viaggio di un ordine), data warehouse, caratteristiche, moduli, Extended ERP.</li><li><b>Quiz</b> e <b>Sfida finale</b>.</li></ol>
+<ol><li><b>Direzione:</b> le quattro funzioni della direzione e i sottosistemi del sistema impresa.</li><li><b>Risorse:</b> tipi di risorse, ciclo di vita e processi del personale.</li><li><b>Informazione:</b> dati e informazioni, piramide di Anthony (anche da costruire), modi, luoghi e tempi, flussi.</li><li><b>Sistema informatico:</b> informativo e informatico, ciclo di vita del SIA, operazioni sui dati.</li><li><b>ERP:</b> isole e database unico (con il viaggio di un ordine e il cuore dell'ERP da seguire evento per evento), data warehouse, caratteristiche, moduli, Extended ERP.</li><li><b>Quiz</b> e <b>Sfida finale</b>.</li></ol>
 <p>Si gioca da soli, quando e quanto volete. Ogni gioco vi dice subito se avete sbagliato: tenete aperte le slide per consultarle.</p>
 <div class="row"><label>Il vostro nome: <input type="text" id="n1" placeholder="Scrivete qui il nome"></label></div></section>
 
@@ -27,6 +27,7 @@
 
 <section id="e1" data-g="ERP" data-t="1 Isole o ERP"><h2>Architettura a isole o ERP</h2><p class="lead">Fate clic su una carta e poi sull'architettura giusta.</p><div id="iso"></div></section>
 <section id="e1b" data-g="ERP" data-t="1b Il viaggio di un ordine"><h2>Isole o ERP? Il viaggio di un ordine</h2><p class="lead">Fate passare lo stesso ordine in quattro reparti: prima con i programmi a isole, ricopiando i dati a mano, poi con l'ERP. Alla fine il cliente cambia idea sulla quantità... e si confrontano i risultati.</p><div id="erpv"></div></section>
+<section id="e1c" data-g="ERP" data-t="1c Il cuore dell'ERP"><h2>Il cuore dell'ERP</h2><p class="lead">Un'azienda di biciclette con i moduli dell'ERP intorno al database unico: per ogni evento fate clic sui moduli nell'ordine in cui vengono coinvolti e guardate i dati aggiornarsi ovunque.</p><div id="erpcuore"></div></section>
 <section id="e2" data-g="ERP" data-t="2 Database o data warehouse"><h2>Database o data warehouse</h2><p class="lead">Fate clic su una carta e poi sulla categoria giusta.</p><div id="dw"></div></section>
 <section id="e3" data-g="ERP" data-t="3 Le tre caratteristiche"><h2>Le caratteristiche dei sistemi ERP</h2><p class="lead">Fate clic su una carta e poi sulla caratteristica giusta.</p><div id="car"></div></section>
 <section id="e4" data-g="ERP" data-t="4 Quale modulo?"><h2>Quale modulo dell'ERP?</h2><p class="lead">Leggete l'attività e scegliete il modulo che se ne occupa.</p><div id="mod"></div></section>
@@ -252,6 +253,7 @@ mount($('#mod'), genMod, 'Quale modulo?');
 SG('#ext', D.EXT, D.EXT_BK, 'Extended ERP');
 piramide($('#pira'),D.ANT,'La piramide di Anthony');
 isoleErp($('#erpv'),'Isole o ERP');
+erpLab($('#erpcuore'),"Il cuore dell'ERP");
 quiz();
 const SFIDA = [...mcAll(), ...vfAll(), genFlu, genFlu, genMod, genMod];
 mission($('#tot'), SFIDA, 'Sfida finale', 15);

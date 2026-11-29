@@ -5,6 +5,7 @@
    - piramide(el, carte, etichetta): la piramide di Anthony da riempire.
    - corsie(el, etichetta): l'ordine online come processo a corsie (chi fa che cosa, e in che ordine).
    - isoleErp(el, etichetta): lo stesso ordine con i programmi a isole e con l'ERP.
+   - erpLab(el, etichetta): il cuore dell'ERP, i moduli coinvolti da ogni evento intorno al database unico.
    Gli stili sono in assets/giochi.css (sezione "simulatori"). */
 
 /* pool di carte: restituisce {disegna(), scelta} e chiama scegli(carta) al clic */
@@ -213,4 +214,63 @@ function isoleErp(el, label = 'Isole o ERP') {
   }
   c.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { modo = b.dataset.m; c.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b)); nuovo(); });
   modo = 'isole'; nuovo();
+}
+
+/* ---------- il cuore dell'ERP ----------
+   erpLab(el, etichetta): un'azienda di biciclette con sei moduli intorno al database unico. Arriva un evento e si fa
+   clic sui moduli nell'ordine in cui vengono coinvolti; a ogni passo il dato passa dal database, i contatori dei
+   moduli cambiano e nel database compare la registrazione. */
+const ERP_MOD = [['ven', 'Vendite', '🛒'], ['mag', 'Magazzino', '📦'], ['pro', 'Produzione', '🏭'], ['acq', 'Acquisti', '🚚'], ['con', 'Contabilità', '💶'], ['ru', 'Risorse umane', '👥']];
+const ERP_EVENTI = [
+  { t: s => `Il negozio Rossi ordina <b>20 biciclette</b>. In magazzino ce ne sono ${s.bici}.`, ok: s => s.bici >= 20,
+    passi: [['ven', s => `registra l'ordine n. ${s.n++} di Rossi: 20 bici`, s => { s.ordini++; }], ['mag', 'scarica 20 bici dal magazzino', s => { s.bici -= 20; }], ['con', 'emette la fattura: credito verso Rossi di 6000 €', s => { s.crediti += 6000; }]] },
+  { t: s => `Il negozio Bianchi ordina <b>40 biciclette</b>, ma in magazzino ce ne sono solo ${s.bici}.`, ok: s => s.bici < 40,
+    passi: [['ven', s => `registra l'ordine n. ${s.n++} di Bianchi: 40 bici`, s => { s.ordini++; }], ['mag', s => `segnala che mancano ${40 - s.bici} bici`, s => { }], ['pro', 'pianifica la produzione delle bici mancanti', s => { s.prod += 40 - s.bici; }], ['acq', 'ordina al fornitore telai e ruote per la produzione', s => { s.ordFor++; }], ['con', 'registra il credito verso Bianchi di 12000 €', s => { s.crediti += 12000; }]] },
+  { t: () => 'Arrivano dal fornitore <b>100 ruote</b> ordinate la settimana scorsa.', ok: () => true,
+    passi: [['acq', 'chiude l\'ordine al fornitore', s => { s.ordFor = Math.max(0, s.ordFor - 1); }], ['mag', 'carica 100 ruote in magazzino', s => { s.ruote += 100; }], ['con', 'registra la fattura del fornitore: debito di 1500 €', s => { s.debiti += 1500; }]] },
+  { t: () => 'Viene <b>assunto un nuovo operaio</b> per il reparto produzione.', ok: () => true,
+    passi: [['ru', 'inserisce il nuovo dipendente nell\'anagrafica', s => { s.dip++; }], ['pro', 'aggiunge l\'operaio ai turni: più capacità produttiva', s => { }], ['con', 'aggiunge il suo stipendio ai costi del personale', s => { }]] },
+  { t: () => 'È la fine del mese: bisogna <b>pagare gli stipendi</b>.', ok: () => true,
+    passi: [['ru', 'calcola le buste paga con le ore lavorate', s => { }], ['con', 'registra il pagamento degli stipendi', s => { s.debiti += 0; }]] },
+  { t: () => 'Il negozio Rossi <b>restituisce 2 biciclette</b> difettose.', ok: () => true,
+    passi: [['ven', 'registra il reso di Rossi', s => { }], ['mag', 'carica le 2 bici nel magazzino dei resi', s => { s.resi += 2; }], ['con', 'emette una nota di credito di 600 € per Rossi', s => { s.crediti -= 600; }]] }
+];
+function erpLab(el, label = 'Il cuore dell\'ERP') {
+  const st = stat(label);
+  let S, E, k, primo, errori, log, mazzo = [];
+  el.innerHTML = `<div class="card erplab">${turn()}<div class="row"><button class="btn sec" data-a="n">Altro evento</button></div>
+   <p class="q erp-q"></p><div class="erp-svg"></div><div class="erp-reg"><b>Database unico: ultime registrazioni</b><ol class="erp-log"></ol></div><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.erplab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Eventi seguiti senza errori: ${st.ok} su ${st.tot}`;
+  /* due disposizioni: a raggiera sugli schermi larghi, database in alto e moduli su due colonne su quelli stretti */
+  const LARGO = { w: 600, h: 380, db: [300, 190], pos: ERP_MOD.map((_, i) => { const a = -Math.PI / 2 + i * Math.PI / 3; return [300 + 200 * Math.cos(a), 190 + 140 * Math.sin(a)]; }) };
+  const STRETTO = { w: 370, h: 470, db: [185, 52], pos: ERP_MOD.map((_, i) => [i % 2 ? 279 : 91, 160 + Math.floor(i / 2) * 110]) };
+  const valore = id => ({ ven: `${S.ordini} ordini`, mag: `${S.bici} bici · ${S.ruote} ruote`, pro: `${S.prod} bici da fare`, acq: `${S.ordFor} ordini aperti`, con: `cr. ${S.crediti} · deb. ${S.debiti} €`, ru: `${S.dip} dipendenti` })[id];
+  function disegna(flash, err) {
+    const L = (c.clientWidth || window.innerWidth) < 520 ? STRETTO : LARGO, [dx, dy] = L.db;
+    let s = ERP_MOD.map(([id], i) => `<line x1="${dx}" y1="${dy}" x2="${L.pos[i][0]}" y2="${L.pos[i][1]}" class="erp-l${flash === id ? ' on' : ''}"/>`).join('');
+    s += `<g class="erp-dbc"><rect x="${dx - 62}" y="${dy - 20}" width="124" height="44"/><ellipse cx="${dx}" cy="${dy + 24}" rx="62" ry="14"/><rect x="${dx - 62}" y="${dy - 20}" width="124" height="44" class="corpo"/><ellipse cx="${dx}" cy="${dy - 20}" rx="62" ry="14" class="top"/><text x="${dx}" y="${dy + 12}">Database unico</text></g>`;
+    s += ERP_MOD.map(([id, nome, ico], i) => { const [x, y] = L.pos[i]; const fatto = E.passi.slice(0, k).some(p => p[0] === id);
+      return `<g class="erp-m${flash === id ? ' on' : ''}${err === id ? ' no' : ''}${fatto ? ' fatto' : ''}" data-m="${id}" transform="translate(${x},${y})"><rect x="-88" y="-32" width="176" height="64" rx="12"/><text y="-8">${ico} ${nome}</text><text y="16" class="v">${escH(valore(id))}</text></g>`; }).join('');
+    $q('.erp-svg').innerHTML = `<svg viewBox="0 0 ${L.w} ${L.h}" class="erp">${s}</svg>`;
+    $q('.erp-log').innerHTML = log.slice(-6).map(r => `<li>${r}</li>`).join('') || '<li class="vuoto">nessuna registrazione</li>';
+  }
+  function nuovo() {
+    if (!S) S = { bici: 50, ruote: 40, ordini: 12, prod: 0, ordFor: 1, crediti: 18000, debiti: 4000, dip: 25, resi: 0, n: 105 };
+    if (!mazzo.length) mazzo = shuffle(ERP_EVENTI.slice());
+    let i = mazzo.findIndex(e => e.ok(S)); if (i < 0) { S.bici = 50; i = 0; } E = mazzo.splice(i, 1)[0];
+    k = 0; primo = true; errori = 0; log = log || [];
+    $q('.erp-q').innerHTML = `${E.t(S)} Fate clic sui moduli nell'ordine in cui vengono coinvolti.`; $q('.msg').textContent = ''; disegna();
+  }
+  c.addEventListener('click', e => {
+    if (e.target.closest('[data-a=n]')) return nuovo();
+    const g = e.target.closest('[data-m]'); if (!g || k >= E.passi.length) return;
+    const [id, testo, fn] = E.passi[k], m = $q('.msg'), nome = ERP_MOD.find(x => x[0] === id)[1];
+    if (g.dataset.m !== id) { errori++; m.textContent = `Non ancora: adesso tocca a un altro modulo. ${k === 0 ? 'Pensate a chi riceve per primo l\'evento.' : 'Pensate a chi ha bisogno di sapere quello che è appena successo.'}`; m.style.color = 'var(--ko)'; disegna(null, g.dataset.m); return; }
+    const t = typeof testo === 'function' ? testo(S) : testo; fn(S);
+    log.push(`<b>${nome}</b> ${escH(t)}`); k++; disegna(id);
+    if (k >= E.passi.length) { if (primo) { st.tot++; if (!errori) st.ok++; primo = false; up(); }
+      m.textContent = `Fatto${errori ? ` (con ${errori} clic sbagliat${errori === 1 ? 'o' : 'i'})` : ', senza errori'}! Ogni modulo ha scritto una sola volta nel database unico e gli altri hanno letto subito il dato aggiornato: niente da ricopiare, niente dati diversi da un ufficio all'altro.`; m.style.color = 'var(--ok)'; }
+    else { m.textContent = `${nome}: ${t}.`; m.style.color = 'var(--ink)'; }
+  });
+  up(); nuovo();
 }

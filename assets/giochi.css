@@ -1358,3 +1358,12 @@ svg.cp { width: 100%; height: auto; background: #fff; border: 1px solid #ccc; bo
 .pl-due { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 10px 0; }
 .pl-g { display: grid; grid-template-columns: repeat(16, 1fr); width: min(240px, 100%); aspect-ratio: 1; border: 1px solid var(--tg-line); margin-top: 4px; } .pl-g i { display: block; }
 .pl-cmd { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } .pl-dati { font-size: 14px; }
+svg.erp { width: 100%; max-width: 640px; display: block; margin: 8px auto; }
+.erp-l { stroke: var(--tg-line); stroke-width: 3; transition: stroke .3s; } .erp-l.on { stroke: var(--tg-acc); stroke-width: 6; }
+.erp-dbc ellipse, .erp-dbc rect { fill: color-mix(in srgb, var(--tg-acc) 30%, var(--tg-paper)); stroke: var(--tg-acc); stroke-width: 2; } .erp-dbc rect.corpo { stroke: none; } .erp-dbc .top { fill: color-mix(in srgb, var(--tg-acc) 15%, var(--tg-paper)); }
+.erp-dbc text { font: 700 13px system-ui, sans-serif; fill: var(--tg-ink); text-anchor: middle; }
+.erp-m { cursor: pointer; } .erp-m rect { fill: var(--tg-paper); stroke: var(--tg-line); stroke-width: 2; transition: fill .3s, stroke .3s; }
+.erp-m:hover rect { stroke: var(--tg-acc); } .erp-m text { font: 700 14px system-ui, sans-serif; fill: var(--tg-ink); text-anchor: middle; } .erp-m text.v { font: 12px var(--tg-mono); fill: var(--tg-mute); }
+.erp-m.fatto rect { fill: color-mix(in srgb, var(--tg-ok) 20%, var(--tg-paper)); stroke: var(--tg-ok); } .erp-m.on rect { fill: color-mix(in srgb, var(--tg-hl) 25%, var(--tg-paper)); stroke: var(--tg-hl); stroke-width: 4; } .erp-m.no rect { fill: color-mix(in srgb, var(--tg-ko) 20%, var(--tg-paper)); stroke: var(--tg-ko); }
+.erp-reg { border: 1px solid var(--tg-line); border-radius: 10px; padding: 8px 12px; background: var(--tg-paper); font-size: 14px; }
+.erp-log { margin: 6px 0 0; padding-left: 1.4em; display: grid; gap: 2px; } .erp-log li:last-child { font-weight: 600; }
