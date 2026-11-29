@@ -12,6 +12,7 @@
    - bernLab(el, coppie, etichetta): tutti gli interleaving da scoprire e il verdetto delle condizioni di Bernstein.
    - CC_PARCHEGGIO: il parcheggio con il semaforo posti (P, V, coda e risveglio).
    - pvLab(el, schemi, etichetta): mettete P e V negli schemi, verifica con tutti gli ordini di esecuzione e controesempio.
+   - CC_BUFFER: il buffer circolare con vuoto, pieno e mutex, e una soluzione sbagliata da mettere in stallo.
    Gli stili sono in assets/giochi.css (sezione "concorrenza"). */
 
 const CC = (() => {
@@ -237,3 +238,19 @@ function pvLab(el, schemi, label = 'Mettete P e V') {
   c.addEventListener('click', e => { if (e.target.closest('[data-a=v]')) verifica(); });
   $q('.pv-sc').onchange = carica; up(); carica();
 }
+
+/* ---------- scenari: il buffer circolare ---------- */
+const CC_BUFFER = (() => {
+  const N = 3, prod = (giusto) => ({ nome: 'Produttore', rip: 5, code: [...(giusto ? [{ P: 'vuoto' }, { P: 'mutex' }] : [{ P: 'mutex' }, { P: 'vuoto' }]), { t: 'buffer[in] = dato; in = (in + 1) % 3', f: v => { v.buf[v.in] = '■'; v.in = (v.in + 1) % N; }, sc: true }, { V: 'mutex' }, { V: 'pieno' }] });
+  const cons = { nome: 'Consumatore', rip: 5, code: [{ P: 'pieno' }, { P: 'mutex' }, { t: 'dato = buffer[out]; out = (out + 1) % 3', f: v => { v.buf[v.out] = ''; v.out = (v.out + 1) % N; }, sc: true }, { V: 'mutex' }, { V: 'vuoto' }] };
+  const vista = v => `<div class="cc-buf">${v.buf.map((x, i) => `<span class="cc-cella${x ? ' piena' : ''}"><small>${i}</small>${x || ''}${v.in === i ? '<em class="in">in</em>' : ''}${v.out === i ? '<em class="out">out</em>' : ''}</span>`).join('')}</div>`;
+  return [
+    { nome: 'La soluzione giusta', desc: 'Un buffer circolare di 3 celle: vuoto conta le celle libere (parte da 3), pieno quelle occupate (parte da 0), mutex protegge in, out e il buffer.', sem: { vuoto: N, pieno: 0, mutex: 1 }, vars: { buf: ['', '', ''], in: 0, out: 0 }, procs: [prod(true), cons], vista,
+      missioni: [
+        { t: 'Fate <b>bloccare il consumatore</b> sul buffer vuoto.', ok: S => S.procs[1].su === 'pieno', nota: 'pieno vale 0: non c\'è niente da consumare, il consumatore aspetta.' },
+        { t: '<b>Riempite il buffer</b> finché il produttore si blocca.', ok: S => S.procs[0].su === 'vuoto', nota: 'vuoto è arrivato a 0: il produttore aspetta che si liberi una cella.' },
+        { t: 'Portate a termine <b>tutti i 5 giri</b> di produttore e consumatore.', ok: S => CC.finito(S), nota: 'in e out girano in tondo grazie al modulo 3: il buffer è circolare.' }] },
+    { nome: 'Una soluzione sbagliata', desc: 'Qui il produttore fa prima P(mutex) e poi P(vuoto). Sembra uguale, ma non lo è.', sem: { vuoto: N, pieno: 0, mutex: 1 }, vars: { buf: ['', '', ''], in: 0, out: 0 }, procs: [prod(false), cons], vista,
+      missioni: [{ t: 'Provocate uno <b>stallo</b>: tutti e due bloccati per sempre.', ok: S => !CC.finito(S) && !CC.pronti(S).length, nota: 'Il produttore si è bloccato su vuoto tenendo il mutex: il consumatore non può entrare a liberare una cella. Prima si aspetta la risorsa, poi si prende il mutex.' }] }
+  ];
+})();
