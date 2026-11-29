@@ -6,6 +6,7 @@
    - corsie(el, etichetta): l'ordine online come processo a corsie (chi fa che cosa, e in che ordine).
    - isoleErp(el, etichetta): lo stesso ordine con i programmi a isole e con l'ERP.
    - erpLab(el, etichetta): il cuore dell'ERP, i moduli coinvolti da ogni evento intorno al database unico.
+   - datiLab(el, etichetta): dai dati all'informazione, filtri, raggruppamenti e somme per rispondere a un responsabile.
    Gli stili sono in assets/giochi.css (sezione "simulatori"). */
 
 /* pool di carte: restituisce {disegna(), scelta} e chiama scegli(carta) al clic */
@@ -272,5 +273,68 @@ function erpLab(el, label = 'Il cuore dell\'ERP') {
       m.textContent = `Fatto${errori ? ` (con ${errori} clic sbagliat${errori === 1 ? 'o' : 'i'})` : ', senza errori'}! Ogni modulo ha scritto una sola volta nel database unico e gli altri hanno letto subito il dato aggiornato: niente da ricopiare, niente dati diversi da un ufficio all'altro.`; m.style.color = 'var(--ok)'; }
     else { m.textContent = `${nome}: ${t}.`; m.style.color = 'var(--ink)'; }
   });
+  up(); nuovo();
+}
+
+/* ---------- dai dati all'informazione ----------
+   datiLab(el, etichetta): una tabella di vendite grezze e la domanda di un responsabile (operativo, tattico o
+   strategico). Con filtra, raggruppa, calcola e ordina si trasformano i dati nell'informazione che risponde. */
+const DI_NEG = ['Bologna', 'Modena', 'Parma'], DI_PROD = [['bici', 300], ['monopattino', 250], ['casco', 40]], DI_MESI = ['gennaio', 'febbraio', 'marzo'];
+const DI_DOMANDE = [
+  { liv: 'operativo', chi: 'il magazziniere di {neg}', t: '{Quanti} {prodPl} ha venduto il negozio di {neg} a {mese}?', f: { negozio: '{neg}', prodotto: '{prod}', mese: '{mese}' }, g: null, m: 'pezzi' },
+  { liv: 'operativo', chi: 'il commesso di {neg}', t: 'Quanti pezzi in tutto ha venduto {neg} a {mese}?', f: { negozio: '{neg}', mese: '{mese}' }, g: null, m: 'pezzi' },
+  { liv: 'tattico', chi: 'il responsabile vendite', t: 'Quale negozio ha incassato di più nel trimestre?', f: {}, g: 'negozio', m: 'incasso' },
+  { liv: 'tattico', chi: 'il responsabile del negozio di {neg}', t: 'In quale mese {neg} ha incassato di più?', f: { negozio: '{neg}' }, g: 'mese', m: 'incasso' },
+  { liv: 'strategico', chi: 'la direzione', t: 'Quale prodotto porta più incasso all\'azienda?', f: {}, g: 'prodotto', m: 'incasso' },
+  { liv: 'strategico', chi: 'la direzione', t: 'Quale prodotto vende più pezzi in tutta l\'azienda?', f: {}, g: 'prodotto', m: 'pezzi' },
+  { liv: 'tattico', chi: 'il responsabile acquisti', t: 'Quale negozio ha venduto più {prodPl}?', f: { prodotto: '{prod}' }, g: 'negozio', m: 'pezzi' }
+];
+const DI_CAMPI = ['mese', 'negozio', 'prodotto'];
+function datiLab(el, label = 'Dai dati all\'informazione') {
+  const st = stat(label);
+  let R, Q, F, G, M, ord, primo, fatto;
+  el.innerHTML = `<div class="card dilab">${turn()}<div class="row"><button class="btn sec" data-a="n">Altra domanda</button></div>
+   <p class="q di-q"></p><div class="di-cmd"></div><div class="di-ris"></div>
+   <div class="hl-in"><input class="di-in" autocomplete="off" aria-label="Risposta" placeholder="La risposta (un numero o un nome)"><button class="btn" data-a="v">Rispondi</button></div><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.dilab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Domande risposte al primo colpo: ${st.ok} su ${st.tot}`;
+  const valore = (r, m) => m === 'pezzi' ? r.pezzi : m === 'incasso' ? r.pezzi * r.prezzo : 1;
+  function calcola(F, G, M, ord) {
+    const righe = R.filter(r => Object.entries(F).every(([k, v]) => !v || r[k] === v));
+    if (!G && !M) return { cols: ['mese', 'negozio', 'prodotto', 'pezzi', 'incasso'], rows: righe.map(r => [r.mese, r.negozio, r.prodotto, r.pezzi, r.pezzi * r.prezzo + ' €']) };
+    if (!G) { const t = righe.reduce((s, r) => s + valore(r, M), 0); return { cols: [M === 'righe' ? 'righe' : 'totale ' + M], rows: [[M === 'incasso' ? t + ' €' : t]] }; }
+    const gr = {}; righe.forEach(r => { gr[r[G]] = (gr[r[G]] || 0) + valore(r, M || 'righe'); });
+    let rows = Object.entries(gr); if (ord) rows.sort((a, b) => b[1] - a[1]);
+    return { cols: [G, 'totale ' + (M || 'righe')], rows: rows.map(([k, v]) => [k, M === 'incasso' ? v + ' €' : v]) };
+  }
+  function disegna() {
+    const opz = (k, vals) => `<select data-f="${k}"><option value="">tutti</option>${vals.map(v => `<option${F[k] === v ? ' selected' : ''}>${v}</option>`).join('')}</select>`;
+    $q('.di-cmd').innerHTML = `<div class="di-r"><b>Filtra</b> mese ${opz('mese', DI_MESI)} negozio ${opz('negozio', DI_NEG)} prodotto ${opz('prodotto', DI_PROD.map(p => p[0]))}</div>
+      <div class="di-r"><b>Raggruppa per</b> <select data-g><option value="">niente</option>${DI_CAMPI.map(v => `<option${G === v ? ' selected' : ''}>${v}</option>`).join('')}</select>
+      <b>Calcola</b> <select data-m><option value="">niente</option>${['pezzi', 'incasso'].map(v => `<option value="${v}"${M === v ? ' selected' : ''}>somma ${v === 'pezzi' ? 'dei pezzi' : 'dell\'incasso'}</option>`).join('')}</select>
+      <label><input type="checkbox" data-o ${ord ? 'checked' : ''}> ordina dal più grande</label></div>`;
+    const T = calcola(F, G, M, ord);
+    $q('.di-ris').innerHTML = `<div class="di-info">${T.rows.length} rig${T.rows.length === 1 ? 'a' : 'he'}</div><div class="fc-wrap di-wrap"><table class="fc di-t"><thead><tr>${T.cols.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${T.rows.map(r => `<tr>${r.map(x => `<td>${escH(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  function nuovo() {
+    R = []; DI_MESI.forEach(mese => DI_NEG.forEach(negozio => DI_PROD.forEach(([prodotto, prezzo]) => R.push({ mese, negozio, prodotto, prezzo, pezzi: rnd(prodotto === 'casco' ? 5 : 2, prodotto === 'casco' ? 40 : 18) }))));
+    const D = pick(DI_DOMANDE), sost = { neg: pick(DI_NEG), prod: pick(DI_PROD)[0], mese: pick(DI_MESI) }; sost.prodPl = { bici: 'bici', monopattino: 'monopattini', casco: 'caschi' }[sost.prod]; sost.Quanti = sost.prod === 'bici' ? 'Quante' : 'Quanti', s = x => x.replace(/\{(\w+)\}/g, (_, k) => sost[k]);
+    Q = { ...D, t: s(D.t), chi: s(D.chi), f: Object.fromEntries(Object.entries(D.f).map(([k, v]) => [k, s(v)])) };
+    const T = calcola(Q.f, Q.g, Q.m, true); Q.giusta = String(T.rows[0][Q.g ? 0 : 0]).replace(' €', '');
+    if (Q.g && T.rows[1] && T.rows[1][1] === T.rows[0][1]) return nuovo();
+    F = { mese: '', negozio: '', prodotto: '' }; G = ''; M = ''; ord = false; primo = true; fatto = false; $q('.di-in').value = ''; $q('.di-in').disabled = false;
+    $q('.di-q').innerHTML = `<span class="di-liv ${Q.liv}">livello ${Q.liv}</span> Chiede ${Q.chi}: <b>${Q.t}</b><br><small>Sotto ci sono tutte le vendite del trimestre (${R.length} righe): sono dati, non ancora informazioni.</small>`;
+    $q('.msg').textContent = ''; disegna();
+  }
+  function rispondi() {
+    if (fatto) return; const v = $q('.di-in').value.trim().toLowerCase().replace(/\s*€$/, ''), m = $q('.msg'); if (!v) return;
+    const ok = v === Q.giusta.toLowerCase(); if (primo) { st.tot++; if (ok) st.ok++; primo = false; up(); }
+    if (ok) { fatto = true; $q('.di-in').disabled = true;
+      const passi = [Object.keys(Q.f).length ? 'filtrare ' + Object.entries(Q.f).map(([k, x]) => `${k} = ${x}`).join(', ') : '', Q.g ? `raggruppare per ${Q.g}` : '', `sommare ${Q.m === 'pezzi' ? 'i pezzi' : 'l\'incasso'}`, Q.g ? 'ordinare e prendere il primo' : ''].filter(Boolean).join(', poi ');
+      m.textContent = `Esatto: ${Q.giusta}. Per passare dai dati all'informazione bisognava ${passi}. ${Q.liv === 'operativo' ? 'Al livello operativo servono informazioni puntuali e dettagliate, su fatti di ogni giorno.' : Q.liv === 'tattico' ? 'Al livello tattico servono dati riassunti per confrontare e controllare.' : 'Al livello strategico servono dati molto aggregati su tutta l\'azienda, per decidere sul lungo periodo.'}`; m.style.color = 'var(--ok)'; }
+    else { m.textContent = 'Non è la risposta: usate i filtri e i raggruppamenti per arrivare a una sola riga, o a una classifica.'; m.style.color = 'var(--ko)'; }
+  }
+  c.addEventListener('change', e => { const t = e.target; if (t.dataset.f !== undefined) F[t.dataset.f] = t.value; else if (t.dataset.g !== undefined) G = t.value; else if (t.dataset.m !== undefined) M = t.value; else if (t.dataset.o !== undefined) ord = t.checked; else return; disegna(); });
+  $q('.di-in').addEventListener('keydown', e => { if (e.key === 'Enter') rispondi(); });
+  c.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'n') nuovo(); if (b.dataset.a === 'v') rispondi(); });
   up(); nuovo();
 }

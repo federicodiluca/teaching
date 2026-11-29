@@ -3,7 +3,7 @@
 
 <section id="inizio" data-g="Inizio" data-t="Inizio"><h2>Sistema informativo ed ERP</h2>
 <p class="lead">Direzione aziendale, risorse e processi, informazione e piramide di Anthony, sistemi ERP.</p>
-<ol><li><b>Direzione:</b> le quattro funzioni della direzione e i sottosistemi del sistema impresa.</li><li><b>Risorse:</b> tipi di risorse, ciclo di vita e processi del personale.</li><li><b>Informazione:</b> dati e informazioni, piramide di Anthony (anche da costruire), modi, luoghi e tempi, flussi.</li><li><b>Sistema informatico:</b> informativo e informatico, ciclo di vita del SIA, operazioni sui dati.</li><li><b>ERP:</b> isole e database unico (con il viaggio di un ordine e il cuore dell'ERP da seguire evento per evento), data warehouse, caratteristiche, moduli, Extended ERP.</li><li><b>Quiz</b> e <b>Sfida finale</b>.</li></ol>
+<ol><li><b>Direzione:</b> le quattro funzioni della direzione e i sottosistemi del sistema impresa.</li><li><b>Risorse:</b> tipi di risorse, ciclo di vita e processi del personale.</li><li><b>Informazione:</b> dati e informazioni, piramide di Anthony (anche da costruire), modi, luoghi e tempi, flussi, dai dati all'informazione con filtri e somme.</li><li><b>Sistema informatico:</b> informativo e informatico, ciclo di vita del SIA, operazioni sui dati.</li><li><b>ERP:</b> isole e database unico (con il viaggio di un ordine e il cuore dell'ERP da seguire evento per evento), data warehouse, caratteristiche, moduli, Extended ERP.</li><li><b>Quiz</b> e <b>Sfida finale</b>.</li></ol>
 <p>Si gioca da soli, quando e quanto volete. Ogni gioco vi dice subito se avete sbagliato: tenete aperte le slide per consultarle.</p>
 <div class="row"><label>Il vostro nome: <input type="text" id="n1" placeholder="Scrivete qui il nome"></label></div></section>
 
@@ -21,6 +21,7 @@
 <section id="i4" data-g="Informazione" data-t="4 Modi, luoghi, tempi"><h2>Modi, luoghi e tempi</h2><p class="lead">Fate clic su una carta e poi sulla modalità di presentazione giusta.</p><div id="mlt"></div></section>
 <section id="i5" data-g="Informazione" data-t="5 Che flusso è?"><h2>Flussi orizzontali e verticali</h2><p class="lead">Leggete la situazione e scegliete il tipo di flusso informativo.</p><div id="flu"></div></section>
 
+<section id="i6" data-g="Informazione" data-t="6 Dai dati all'informazione"><h2>Dai dati all'informazione</h2><p class="lead">Le vendite di un trimestre e la domanda di un responsabile: filtrate, raggruppate, sommate e ordinate i dati finché non diventano l'informazione che gli serve.</p><div id="datinf"></div></section>
 <section id="s1" data-g="Sistema informatico" data-t="1 Informativo o informatico"><h2>Sistema informativo e sistema informatico</h2><p class="lead">Fate clic su una carta e poi sul sistema giusto.</p><div id="sis"></div></section>
 <section id="s2" data-g="Sistema informatico" data-t="2 Ciclo di vita del SIA"><h2>Il ciclo di vita di un sistema informativo</h2><p class="lead">Mettete in ordine le fasi. Trascinate le righe (oppure usate le frecce) per metterle in ordine, poi premete «Verifica».</p><div id="sia"></div></section>
 <section id="s3" data-g="Sistema informatico" data-t="3 Operazioni sui dati"><h2>Le operazioni sui dati</h2><p class="lead">Abbinate ogni operazione alla sua descrizione. Girate due tessere alla volta.</p><div id="ope"></div></section>
@@ -254,6 +255,7 @@ SG('#ext', D.EXT, D.EXT_BK, 'Extended ERP');
 piramide($('#pira'),D.ANT,'La piramide di Anthony');
 isoleErp($('#erpv'),'Isole o ERP');
 erpLab($('#erpcuore'),"Il cuore dell'ERP");
+datiLab($('#datinf'),"Dai dati all'informazione");
 quiz();
 const SFIDA = [...mcAll(), ...vfAll(), genFlu, genFlu, genMod, genMod];
 mission($('#tot'), SFIDA, 'Sfida finale', 15);
