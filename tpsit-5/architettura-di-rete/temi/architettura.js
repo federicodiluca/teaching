@@ -3,6 +3,7 @@
      si spengono e riaccendono i nodi con un clic e si vede quali servizi restano disponibili. Missioni.
    - flynnLab(el, etichetta): la griglia di Flynn con gli schemi dei quattro quadranti.
    - tierLab(el, etichetta): il viaggio di una richiesta tra browser, web server, application server e database.
+   - p2pLab(el, etichetta): client-server contro P2P, la gara a distribuire un file a pezzi.
    Gli stili sono in assets/giochi.css (sezione "architettura di rete"). */
 
 const GU_SISTEMI = [
@@ -129,4 +130,44 @@ function tierLab(el, label = 'Il viaggio di una richiesta') {
     else { m.textContent = nota || 'Giusto.'; m.style.color = 'var(--ink)'; }
   });
   up(); nuovo();
+}
+
+/* ---------- client-server contro P2P ----------
+   p2pLab(el, etichetta): un file di 8 pezzi da distribuire a N computer. Nel client-server solo il server invia
+   (2 pezzi per turno in tutto); nel P2P anche ogni peer che ha un pezzo lo passa a un altro (1 per turno).
+   Si prevede chi finisce prima, poi la gara si vede turno per turno, pezzo per pezzo. */
+const P2_PEZZI = 8, P2_SERVER = 2;
+function p2Simula(n, p2p) {
+  const ha = Array.from({ length: n }, () => new Set()), storia = [ha.map(s => [...s])];
+  let t = 0;
+  while (ha.some(s => s.size < P2_PEZZI) && t < 200) {
+    t++; const invii = [];
+    // il server manda P2_SERVER pezzi: al peer che ne ha meno, il pezzo che manca a più peer
+    for (let k = 0; k < P2_SERVER; k++) { const d = ha.map((s, i) => [s.size + invii.filter(x => x[0] === i).length, i]).filter(x => x[0] < P2_PEZZI).sort((a, b) => a[0] - b[0])[0]; if (!d) break;
+      const i = d[1], manca = [...Array(P2_PEZZI).keys()].filter(p => !ha[i].has(p) && !invii.some(x => x[0] === i && x[1] === p)); const raro = manca.sort((a, b) => ha.filter(s => s.has(a)).length - ha.filter(s => s.has(b)).length)[0]; invii.push([i, raro]); }
+    if (p2p) ha.forEach((s, j) => { const dest = ha.map((o, i) => i).filter(i => i !== j && !invii.some(x => x[0] === i && invii.filter(y => y[0] === i).length >= 2)).find(i => [...s].some(p => !ha[i].has(p) && !invii.some(x => x[0] === i && x[1] === p)));
+      if (dest !== undefined) { const p = [...s].find(p => !ha[dest].has(p) && !invii.some(x => x[0] === dest && x[1] === p)); invii.push([dest, p]); } });
+    invii.forEach(([i, p]) => ha[i].add(p)); storia.push(ha.map(s => [...s]));
+  }
+  return { t, storia };
+}
+function p2pLab(el, label = 'Client-server contro P2P') {
+  const st = stat(label);
+  let n, A, B, k, timer, fatto, primo;
+  el.innerHTML = `<div class="card p2lab">${turn()}<div class="row"><label>Computer che vogliono il file: <select class="p2-n">${[2, 3, 4, 6, 8, 10].map(v => `<option${v === 4 ? ' selected' : ''}>${v}</option>`).join('')}</select></label></div>
+   <p class="q">Un file di ${P2_PEZZI} pezzi. Il server può inviare ${P2_SERVER} pezzi per turno. Nel P2P, in più, ogni computer che ha già un pezzo lo può passare a un altro (1 per turno). Chi finisce prima?</p>
+   <div class="row p2-prev"><button class="btn sec" data-p="cs">Client-server</button><button class="btn sec" data-p="p2p">P2P</button><button class="btn sec" data-p="pari">Pari</button></div>
+   <div class="p2-due"><div><b>Client-server</b><div class="p2-g p2-a"></div><div class="p2-t p2-ta"></div></div><div><b>Peer-to-peer</b><div class="p2-g p2-b"></div><div class="p2-t p2-tb"></div></div></div><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.p2lab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Previsioni giuste: ${st.ok} su ${st.tot}`;
+  const griglia = (S, t) => { const u = Math.min(t, S.storia.length - 1), h = S.storia[u], pr = S.storia[Math.max(0, u - 1)];
+    return h.map((s, i) => `<div class="p2-r${s.length === P2_PEZZI ? ' pieno' : ''}"><span>PC ${i + 1}</span>${[...Array(P2_PEZZI).keys()].map(p => s.includes(p) ? `<i class="ha${u === t && !pr[i].includes(p) ? ' nuovo' : ''}" style="--h:${p * 45}"></i>` : '<i></i>').join('')}</div>`).join(''); };
+  function disegna() { $q('.p2-a').innerHTML = griglia(A, k); $q('.p2-b').innerHTML = griglia(B, k); $q('.p2-ta').textContent = k >= A.t ? `finito in ${A.t} turni` : `turno ${k}`; $q('.p2-tb').textContent = k >= B.t ? `finito in ${B.t} turni` : `turno ${k}`; }
+  function nuovo() { clearInterval(timer); n = +$q('.p2-n').value; A = p2Simula(n, false); B = p2Simula(n, true); k = 0; fatto = false; primo = true; c.querySelectorAll('[data-p]').forEach(b => { b.disabled = false; b.classList.remove('on'); }); $q('.msg').textContent = 'Fate la vostra previsione.'; $q('.msg').style.color = 'var(--mute)'; disegna(); }
+  c.addEventListener('click', e => {
+    const b = e.target.closest('[data-p]'); if (!b || fatto) return; fatto = true; b.classList.add('on'); c.querySelectorAll('[data-p]').forEach(x => x.disabled = true);
+    const g = A.t < B.t ? 'cs' : B.t < A.t ? 'p2p' : 'pari', ok = b.dataset.p === g; $q('.msg').textContent = 'Via! Guardate i pezzi che arrivano...'; if (primo) { st.tot++; if (ok) st.ok++; primo = false; up(); }
+    timer = setInterval(() => { k++; disegna(); if (k >= Math.max(A.t, B.t)) { clearInterval(timer); const m = $q('.msg');
+      m.textContent = (ok ? 'Esatto! ' : 'Non proprio. ') + `Client-server: ${A.t} turni, P2P: ${B.t}. ` + (n <= 2 ? 'Con pochi computer la differenza è piccola.' : 'Nel client-server il server deve mandare tutto a tutti, e il tempo cresce con il numero di computer; nel P2P ogni nuovo peer porta anche la sua capacità di invio, e il sistema scala.') + ' Provate con un altro numero di computer.'; m.style.color = ok ? 'var(--ok)' : 'var(--ko)'; } }, Math.min(260, 6000 / Math.max(A.t, B.t)));
+  });
+  $q('.p2-n').onchange = nuovo; up(); nuovo();
 }
