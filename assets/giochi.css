@@ -1524,3 +1524,18 @@ svg.gu { width: 100%; max-width: 640px; display: block; margin: 8px auto; }
 .ca-ris { align-items: end; }
 @media (prefers-reduced-motion: reduce) { .ca-bus.on, .ca-pk { animation: none; } }
 .ca-tm { font-size: 14px; } @media (max-width: 480px) { .ca-t { font-size: 19px; } .ca-tm { font-size: 15px; } .ca-rt { font-size: 16px; } }
+/* devops: la pipeline */
+.pl-modo { margin-left: auto; }
+.pl-commit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 4px; } .pl-commit span { font: 700 11px var(--tg-mono); text-transform: uppercase; color: var(--tg-mute); }
+.pl-commit code { font: 600 13px var(--tg-mono); padding: 4px 8px; border-radius: 8px; border: 1px solid var(--tg-line); overflow-wrap: anywhere; }
+.pl-fasi { display: flex; flex-wrap: wrap; align-items: stretch; gap: 4px; margin: 8px 0; }
+.pl-f { width: 92px; display: grid; gap: 2px; justify-items: center; align-content: center; padding: 8px 4px; border: 2px solid var(--tg-line); border-radius: 12px; background: var(--tg-paper); color: var(--tg-ink); cursor: pointer; font: inherit; transition: border-color .25s, background .25s; }
+.pl-f span { font-size: 22px; } .pl-f small { font-size: 11px; line-height: 1.2; text-align: center; } .pl-f:hover { border-color: var(--tg-acc); }
+.pl-f.scelta { outline: 3px solid var(--tg-acc); outline-offset: 2px; }
+.pl-f.ok { border-color: var(--tg-ok); background: var(--tg-ok-soft); } .pl-f.ok.ora { animation: tr-arriva .3s ease-out; } .pl-f.ko { border-color: var(--tg-ko); background: var(--tg-ko-soft); animation: tr-scuoti .3s; }
+.pl-f.attesa { border-color: var(--tg-hl); background: color-mix(in srgb, var(--tg-hl) 25%, var(--tg-paper)); animation: sk-pulsa 1.2s ease-in-out infinite; }
+.pl-u { border-style: dashed; } .pl-fr { align-self: center; color: var(--tg-mute); }
+.pl-log { margin: 6px 0 0; min-height: 1.5em; padding: 8px 10px; border-radius: 10px; font: 12px/1.6 var(--tg-mono); white-space: pre-wrap; overflow-wrap: anywhere; background: #0f172a; color: #e2e8f0; }
+.pl-log:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .pl-f.ok, .pl-f.ko, .pl-f.attesa { animation: none; } }
+@media (max-width: 480px) { .pl-f { width: 74px; } .pl-fr { display: none; } }
