@@ -2,6 +2,7 @@
    - guastiLab(el, etichetta): il sistema regge? Un sistema centralizzato e uno distribuito con i dati replicati:
      si spengono e riaccendono i nodi con un clic e si vede quali servizi restano disponibili. Missioni.
    - flynnLab(el, etichetta): la griglia di Flynn con gli schemi dei quattro quadranti.
+   - tierLab(el, etichetta): il viaggio di una richiesta tra browser, web server, application server e database.
    Gli stili sono in assets/giochi.css (sezione "architettura di rete"). */
 
 const GU_SISTEMI = [
@@ -89,6 +90,43 @@ function flynnLab(el, label = 'La griglia di Flynn') {
     const ok = b.dataset.q === C[1], m = $q('.msg'); if (primo) { st.tot++; if (ok) st.ok++; primo = false; up(); }
     if (ok) { fatto = true; const q = FL_Q.find(x => x[0] === C[1]); m.textContent = `Esatto: ${C[1]}, ${q[3]}. Contate i flussi: quante sequenze di istruzioni (unità di controllo) e quanti flussi di dati.`; m.style.color = 'var(--ok)'; disegna({ q: C[1], cl: 'giusto' }); }
     else { m.textContent = 'No, riprovate: contate quanti flussi di istruzioni e quanti flussi di dati ci sono.'; m.style.color = 'var(--ko)'; disegna({ q: b.dataset.q, cl: 'sbagliato' }); }
+  });
+  up(); nuovo();
+}
+
+/* ---------- il viaggio di una richiesta (3-tier) ----------
+   tierLab(el, etichetta): browser, web server, application server e database; per ogni richiesta si fa clic, passo
+   dopo passo, sullo strato che riceve il messaggio, e si vede che cosa viaggia. */
+const TR_STRATI = [['br', 'Browser', '💻', 'client · presentazione'], ['ws', 'Web server', '🌐', 'riceve HTTP'], ['as', 'Application server', '⚙️', 'logica applicativa'], ['db', 'Database server', '🗄️', 'dati']];
+const TR_CASI = [
+  { t: 'Aprite la pagina statica <code>chi-siamo.html</code> del negozio online.', passi: [['ws', 'GET /chi-siamo.html', 'Il web server trova il file HTML già pronto sul disco.'], ['br', '200 OK + il file HTML', 'Per una pagina statica non servono l\'application server né il database.']] },
+  { t: 'Cercate «scarpe» nel negozio online.', passi: [['ws', 'GET /cerca?q=scarpe', 'La richiesta HTTP arriva al web server.'], ['as', 'esegui cerca.php con q = scarpe', 'La pagina è dinamica: il web server la passa all\'application server.'], ['db', "SELECT * FROM prodotti WHERE nome LIKE '%scarpe%'", 'La logica applicativa interroga il database con una query SQL.'], ['as', '12 righe di prodotti', 'Il database restituisce i dati, non la pagina.'], ['ws', 'la pagina HTML con i 12 prodotti', 'L\'application server costruisce l\'HTML con i dati.'], ['br', '200 OK + HTML', 'Il browser riceve una pagina normale: non sa che è stata costruita al momento.']] },
+  { t: 'Fate il login con utente e password.', passi: [['ws', 'POST /login (utente, password)', 'I dati del form viaggiano nel corpo della richiesta.'], ['as', 'esegui login.php', 'Il controllo della password è logica applicativa.'], ['db', 'SELECT hash FROM utenti WHERE utente = ?', 'Si cerca l\'utente: la password è salvata solo come hash.'], ['as', 'l\'hash della password', ''], ['ws', 'risposta con il cookie di sessione', 'La password è giusta: l\'application server apre la sessione.'], ['br', '302 Redirect + Set-Cookie', 'Il browser salva il cookie e lo rimanda a ogni richiesta successiva.']] },
+  { t: 'Il browser chiede il foglio di stile <code>stile.css</code> della pagina.', passi: [['ws', 'GET /stile.css', ''], ['br', '200 OK + il file CSS', 'Un file statico: risponde direttamente il web server.']] },
+  { t: 'Aggiungete un prodotto al carrello.', passi: [['ws', 'POST /carrello (prodotto 42)', ''], ['as', 'esegui carrello.php', 'Aggiornare il carrello è logica applicativa.'], ['db', 'INSERT INTO carrelli VALUES (…, 42)', 'Il dato va salvato in modo permanente.'], ['as', '1 riga inserita', ''], ['ws', 'risposta JSON { ok: true }', ''], ['br', '200 OK + JSON', 'La pagina aggiorna il numero nel carrello senza ricaricarsi.']] }
+];
+function tierLab(el, label = 'Il viaggio di una richiesta') {
+  const st = stat(label);
+  let mazzo = [], C, k, dove, primo, errori;
+  el.innerHTML = `<div class="card trlab">${turn()}<div class="row"><button class="btn sec" data-a="n">Altra richiesta</button></div>
+   <p class="q tr-q"></p><div class="tr-strati"></div><div class="tr-msg"></div><ol class="tr-log"></ol><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.trlab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Viaggi senza errori: ${st.ok} su ${st.tot}`;
+  function disegna(err) {
+    $q('.tr-strati').innerHTML = TR_STRATI.map(([id, nome, ico, sub], i) => `${i ? `<span class="tr-fr${(dove === id || dove === TR_STRATI[i - 1][0]) && k ? ' on' : ''}">⇄</span>` : ''}<button class="tr-s${dove === id ? ' qui' : ''}${err === id ? ' no' : ''}" data-s="${id}"><span class="tr-ico">${ico}</span><b>${nome}</b><small>${sub}</small>${dove === id ? '<em>📨</em>' : ''}</button>`).join('');
+  }
+  function nuovo() { if (!mazzo.length) mazzo = shuffle(TR_CASI.slice()); C = mazzo.pop(); k = 0; dove = 'br'; primo = true; errori = 0;
+    $q('.tr-q').innerHTML = `${C.t} Il messaggio parte dal browser: fate clic sullo strato che lo riceve, passo dopo passo.`; $q('.tr-msg').innerHTML = ''; $q('.tr-log').innerHTML = ''; $q('.msg').textContent = ''; disegna(); }
+  c.addEventListener('click', e => {
+    if (e.target.closest('[data-a=n]')) return nuovo();
+    const b = e.target.closest('[data-s]'); if (!b || k >= C.passi.length) return;
+    const [id, msg, nota] = C.passi[k], m = $q('.msg');
+    if (b.dataset.s !== id) { errori++; m.textContent = b.dataset.s === dove ? 'Il messaggio è già lì: a chi lo passa?' : 'No: pensate a chi deve occuparsi di questo messaggio.'; m.style.color = 'var(--ko)'; disegna(b.dataset.s); return; }
+    const da = TR_STRATI.find(x => x[0] === dove)[1], a = TR_STRATI.find(x => x[0] === id)[1]; dove = id; k++;
+    $q('.tr-msg').innerHTML = `<div class="tr-busta"><small>${da} → ${a}</small><code>${escH(msg)}</code></div>`;
+    $q('.tr-log').innerHTML += `<li><b>${da} → ${a}</b>: <code>${escH(msg)}</code>${nota ? ` <span>${escH(nota)}</span>` : ''}</li>`;
+    disegna();
+    if (k >= C.passi.length) { if (primo) { st.tot++; if (!errori) st.ok++; primo = false; up(); } m.textContent = `Risposta arrivata${errori ? ` (con ${errori} clic sbagliat${errori === 1 ? 'o' : 'i'})` : ', senza errori'}! Ogni strato parla solo con quelli vicini: il browser non parla mai direttamente con il database.`; m.style.color = 'var(--ok)'; }
+    else { m.textContent = nota || 'Giusto.'; m.style.color = 'var(--ink)'; }
   });
   up(); nuovo();
 }
