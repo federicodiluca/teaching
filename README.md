@@ -115,6 +115,7 @@ tpsit-3/codici-digitali/temi/quotidiane.js  codice fiscale pezzo per pezzo (con 
 tpsit-3/html/temi/html.js  che cosa si vede nel browser, il testo come il modello, dove porta il link, la tabella con le celle unite, il form dal vivo, etichetta la pagina
 tpsit-3/rappresentazione-delle-informazioni/temi/rappresentazione.js  decodifica a lunghezza variabile, campionare e quantizzare dal vivo, il contachilometri, le divisioni successive, la profondità di colore
 tpsit-4/temi/concorrenza.js  motore dei giochi in cui lo scheduler siete voi (processi, semafori, monitor, mailbox, esplorazione degli interleaving): il conto in banca, tutti gli interleaving, il parcheggio, mettete P e V con la verifica su tutti gli interleaving, il buffer dal vivo, la sala di lettura, il parcheggio con il monitor, la mailbox dal vivo
+tpsit-5/architettura-di-rete/temi/architettura.js  il sistema regge? (guasti e repliche)
 tpsit-3/css/temi/css.js  duello delle regole CSS (il colore lo decide il browser, poi specificità regola per regola) e flexbox da regolare dal vivo, colpisci i nodi con un selettore, il box model da regolare, il colore giusto con R, G e B, le media query dal vivo
 tpsit-3/javascript/temi/js.js  albero del DOM (i nodi restituiti da querySelector e simili) ed event loop passo passo (stack, microtask, task), la macchina delle espressioni, la catena degli array, il percorso dell'errore
 tpsit-5/metodologia-di-sviluppo/temi/git.js  laboratorio di Git: terminale simulato, tre aree e grafo dei commit con missioni

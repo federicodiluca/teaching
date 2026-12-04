@@ -1403,3 +1403,13 @@ body.tg-act .pv-init select, body.tg-act .pv-procs select { min-width: 0; width:
 .cc-cella.piena { border-color: var(--tg-acc); background: color-mix(in srgb, var(--tg-acc) 15%, var(--tg-paper)); } .cc-cella small { position: absolute; top: 2px; left: 6px; font-size: 11px; color: var(--tg-mute); }
 .cc-cella em { position: absolute; bottom: 2px; font: 700 11px var(--tg-mono); font-style: normal; } .cc-cella em.in { left: 6px; color: var(--tg-ok); } .cc-cella em.out { right: 6px; color: var(--tg-ko); }
 .cc-sala { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14px; } .cc-sala span { padding: 3px 8px; border-radius: 8px; } .cc-sala .let { background: var(--tg-ok-soft); } .cc-sala .scr { background: var(--tg-hl-soft); } .cc-sala small { color: var(--tg-mute); }
+/* architettura di rete (tpsit-5/architettura-di-rete/temi/architettura.js) */
+svg.gu { width: 100%; max-width: 640px; display: block; margin: 8px auto; }
+.gu-l { stroke: var(--tg-line); stroke-width: 1.5; } .gu-l.off { stroke-dasharray: 4 4; opacity: .4; }
+.gu-rep { stroke: var(--tg-acc); stroke-width: 2.5; stroke-dasharray: 6 4; } .gu-rep.off { opacity: .2; }
+.gu-n { cursor: pointer; } .gu-n rect { fill: color-mix(in srgb, var(--tg-ok) 18%, var(--tg-paper)); stroke: var(--tg-ok); stroke-width: 2.5; transition: fill .3s, stroke .3s; }
+.gu-n.off rect { fill: color-mix(in srgb, var(--tg-ko) 18%, var(--tg-paper)); stroke: var(--tg-ko); } .gu-n:hover rect { stroke-width: 4; }
+.gu-n text { text-anchor: middle; fill: var(--tg-ink); } .gu-n .t { font: 700 15px system-ui, sans-serif; } .gu-n .s { font: 12px var(--tg-mono); fill: var(--tg-mute); }
+.gu-utenti text { font-size: 26px; text-anchor: middle; }
+.gu-serv { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 6px 0; } .gu-sv { padding: 4px 10px; border-radius: 999px; background: var(--tg-ok-soft); font-size: 14px; } .gu-sv.giu { background: var(--tg-ko-soft); }
+@media (max-width: 520px) { .gu-n .t { font-size: 19px; } .gu-n .s { font-size: 15px; } .gu-utenti text { font-size: 30px; } }
