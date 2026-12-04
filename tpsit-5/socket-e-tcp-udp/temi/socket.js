@@ -2,6 +2,7 @@
    - socketLab(el, etichetta): client e server, ognuno con le sue chiamate (socket, bind, listen, accept, connect,
      send, recv, close). Si chiamano una alla volta: si vedono lo stato dei socket, l'association che si riempie,
      le chiamate bloccanti e i pacchetti in rete. Missioni con TCP e con UDP.
+   - threadLab(el, etichetta): il server e i thread, iterativo, un thread per client o pool, con il diagramma di Gantt.
    Gli stili sono in assets/giochi.css (sezione "socket"). */
 
 /* ---------- le chiamate del socket ---------- */
@@ -112,4 +113,62 @@ function socketLab(el, label = 'Le chiamate del socket') {
     chiama(b.dataset.l, b.dataset.f); controlla(); disegna();
   });
   up(); nuovo('TCP');
+}
+
+/* ---------- il server e i thread ----------
+   threadLab(el, etichetta): tre versioni di un server Java (iterativo, un thread per client, pool di 2 thread) e
+   alcuni client che arrivano con richieste di durata diversa. Si prevede quando un client riceve la risposta, poi
+   il diagramma di Gantt mostra attesa e servizio di ogni client, thread per thread. */
+const TH_SERVER = [
+  { nome: 'Iterativo', k: 1, code: 'ServerSocket ss = new ServerSocket(8080);\nwhile (true) {\n    Socket s = ss.accept();\n    gestisci(s);   // finché non ha finito, nessun altro accept\n}' },
+  { nome: 'Un thread per client', k: Infinity, code: 'ServerSocket ss = new ServerSocket(8080);\nwhile (true) {\n    Socket s = ss.accept();\n    new Thread(() -> gestisci(s)).start();\n}' },
+  { nome: 'Pool di 2 thread', k: 2, code: 'ExecutorService pool = Executors.newFixedThreadPool(2);\nServerSocket ss = new ServerSocket(8080);\nwhile (true) {\n    Socket s = ss.accept();\n    pool.submit(() -> gestisci(s));\n}' }
+];
+function thSimula(clienti, k) {
+  const liberi = [], out = [];
+  for (const [i, c] of clienti.entries()) {
+    let t = -1, best = Infinity;
+    for (let j = 0; j < Math.min(k, clienti.length); j++) { const f = liberi[j] ?? 0; if (Math.max(f, c.a) < best) { best = Math.max(f, c.a); t = j; } }
+    out.push({ ...c, i, ini: best, fine: best + c.d, th: t + 1 }); liberi[t] = best + c.d;
+  }
+  return out;
+}
+function threadLab(el, label = 'Il server e i thread') {
+  const st = stat(label);
+  let S, C, R, chi, primo, fatto;
+  el.innerHTML = `<div class="card thlab">${turn()}<div class="row"><button class="btn sec" data-a="n">Altro scenario</button><span class="th-modo"></span></div>
+   <div class="th-due"><pre class="th-code"></pre><table class="th-tab"></table></div><p class="q th-q"></p>
+   <div class="row"><input class="th-in" type="number" min="0" max="99" inputmode="numeric" aria-label="Secondo"><button class="btn" data-a="v">Verifica</button></div>
+   <div class="th-g"></div><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.thlab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Previsioni giuste al primo colpo: ${st.ok} su ${st.tot}`;
+  function gantt(mostra) {
+    const T = Math.max(...R.map(r => r.fine)), W = Math.max(300, Math.min(640, $q(".th-g").clientWidth || 560)), x0 = 70, sc = (W - x0 - 10) / T, h = 26, H = R.length * h + 30;
+    let s = '';
+    for (let t = 0; t <= T; t++) s += `<line x1="${x0 + t * sc}" y1="4" x2="${x0 + t * sc}" y2="${H - 22}" class="th-griglia"/>${t % (T > 16 ? 2 : 1) ? '' : `<text x="${x0 + t * sc}" y="${H - 8}" class="th-ass">${t}</text>`}`;
+    R.forEach((r, i) => { const y = 6 + i * h;
+      s += `<text x="4" y="${y + 15}" class="th-nome${r.i === chi ? ' chi' : ''}">Client ${r.i + 1}</text><circle cx="${x0 + r.a * sc}" cy="${y + 10}" r="3.5" class="th-arr"/>`;
+      if (mostra) { if (r.ini > r.a) s += `<rect x="${x0 + r.a * sc}" y="${y + 3}" width="${(r.ini - r.a) * sc}" height="14" class="th-att"/>`;
+        s += `<rect x="${x0 + r.ini * sc}" y="${y + 1}" width="${r.d * sc}" height="18" rx="4" class="th-srv th${(r.th - 1) % 5}"/><text x="${x0 + (r.ini + r.d / 2) * sc}" y="${y + 14}" class="th-lab">T${r.th}</text>`; } });
+    $q('.th-g').innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="th-svg">${s}</svg><div class="th-leg"><span><i class="th-l-arr"></i> arrivo</span>${mostra ? '<span><i class="th-l-att"></i> in attesa</span><span><i class="th-l-srv"></i> servito dal thread T…</span>' : ''}</div>`;
+  }
+  function nuovo() {
+    S = pick(TH_SERVER); const n = rnd(4, 5); let a = 0;
+    C = Array.from({ length: n }, (_, i) => { if (i) a += rnd(0, 2); return { a, d: i === 0 || Math.random() < .25 ? rnd(4, 7) : rnd(1, 2) }; });
+    R = thSimula(C, S.k); chi = rnd(1, n - 1); primo = true; fatto = false;
+    $q('.th-modo').innerHTML = `Server: <b>${S.nome}</b>`; $q('.th-code').textContent = S.code;
+    $q('.th-tab').innerHTML = `<tr><th>Client</th><th>arriva al secondo</th><th>la richiesta dura</th></tr>${C.map((x, i) => `<tr${i === chi ? ' class="chi"' : ''}><td>${i + 1}</td><td>${x.a}</td><td>${x.d} s</td></tr>`).join('')}`;
+    $q('.th-q').innerHTML = `Con questo server, a che secondo il <b>client ${chi + 1}</b> riceve la risposta completa?`;
+    $q('.th-in').value = ''; $q('.msg').textContent = ''; gantt(false);
+  }
+  function verifica() {
+    if (fatto) return; const v = $q('.th-in').value.trim(), m = $q('.msg'); if (v === '') { m.textContent = 'Scrivete un numero.'; m.style.color = 'var(--mute)'; return; }
+    const r = R[chi], ok = +v === r.fine; if (primo) { st.tot++; if (ok) st.ok++; primo = false; up(); }
+    if (!ok) { m.textContent = 'Non è così: riprovate. Chiedetevi quando un thread si libera per lui.'; m.style.color = 'var(--ko)'; return; }
+    fatto = true; gantt(true);
+    m.textContent = `Esatto: al secondo ${r.fine}. ` + (r.ini > r.a ? `Arriva al secondo ${r.a} ma aspetta ${r.ini - r.a} s, perché ${S.k === 1 ? 'il server iterativo serve un client alla volta' : 'i 2 thread del pool sono occupati'}.` : `Arriva al secondo ${r.a} e viene servito subito, per ${r.d} s.`) + (S.k === Infinity ? ' Con un thread per client nessuno aspetta, ma con migliaia di client i thread diventano troppi: per questo si usa il pool.' : '');
+    m.style.color = 'var(--ok)';
+  }
+  c.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a) return; a.dataset.a === 'n' ? nuovo() : verifica(); });
+  $q('.th-in').addEventListener('keydown', e => { if (e.key === 'Enter') verifica(); });
+  up(); nuovo();
 }
