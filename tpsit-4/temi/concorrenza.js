@@ -14,6 +14,7 @@
    - pvLab(el, schemi, etichetta): mettete P e V negli schemi, verifica con tutti gli ordini di esecuzione e controesempio.
    - CC_BUFFER: il buffer circolare con vuoto, pieno e mutex, e una soluzione sbagliata da mettere in stallo.
    - CC_LETTORI: la sala di lettura con la prima soluzione (nl, mutex, w).
+   - CC_MONITOR: il parcheggio con il monitor alla Hansen (ingresso, wait e signal).
    Gli stili sono in assets/giochi.css (sezione "concorrenza"). */
 
 const CC = (() => {
@@ -271,3 +272,16 @@ const CC_LETTORI = (() => {
       { t: 'Fate scrivere lo scrittore e <b>aspettare un lettore</b>.', ok: S => S.vars.dentro.includes('Scrittore') && S.procs.slice(0, 3).some(p => p.stato === 'bloccato'), nota: 'Il primo lettore si blocca su w tenendo mutex: gli altri lettori aspettano su mutex.' },
       { t: 'Fate finire <b>tutti</b>.', ok: S => CC.finito(S), nota: 'Con questa soluzione, se arrivano sempre nuovi lettori, lo scrittore rischia di aspettare per sempre: è la starvation.' }] }];
 })();
+
+/* ---------- scenari: il monitor del parcheggio ---------- */
+const CC_MONITOR = [{
+  nome: 'Il parcheggio con il monitor', desc: 'Un parcheggio da 1 posto gestito da un monitor (alla Hansen: signal è l\'ultima istruzione del metodo). entra() aspetta sulla condizione libero se non ci sono posti; esci() libera il posto e fa signal(libero).',
+  mon: true, vars: { liberi: 1 },
+  procs: ['Auto A', 'Auto B', 'Auto C'].map(n => ({ nome: n, code: [{ enter: true, t: 'entra(): entra nel monitor' }, { wait: 'libero', se: v => v.liberi === 0, t: 'if (liberi == 0) wait(libero)' }, { t: 'liberi = liberi - 1', f: v => { v.liberi--; } }, { exit: true, t: 'esce dal monitor' }, { t: 'parcheggia' }, { enter: true, t: 'esci(): entra nel monitor' }, { t: 'liberi = liberi + 1', f: v => { v.liberi++; } }, { signal: 'libero' }] })),
+  vista: v => `<div class="cc-conto">🅿️ posti liberi = <b>${v.liberi}</b></div>`,
+  missioni: [
+    { t: 'Fate aspettare un\'auto <b>all\'ingresso del monitor</b> mentre un\'altra è dentro.', ok: S => S.mon.entry.length > 0, nota: 'Dentro il monitor può esserci un solo processo alla volta: la mutua esclusione è automatica.' },
+    { t: 'Fate aspettare un\'auto <b>sulla condizione libero</b>.', ok: S => (S.mon.cond.libero || []).length > 0, nota: 'wait lascia il monitor e mette il processo in coda sulla condizione: altri possono entrare.' },
+    { t: 'Fate una <b>signal che sveglia</b> un\'auto in attesa.', ok: (S, r) => r && /passa a/.test(r.nota), nota: 'Con Hansen la signal è l\'ultima istruzione: il monitor passa subito al processo svegliato, che trova il posto libero.' },
+    { t: 'Fate parcheggiare e uscire <b>tutte e tre</b> le auto.', ok: S => CC.finito(S), nota: 'Il monitor ha garantito da solo la mutua esclusione; wait e signal servono solo per aspettare che una condizione diventi vera.' }]
+}];
