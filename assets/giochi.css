@@ -489,7 +489,7 @@ svg.ard-s { width: 100%; height: auto; }
 .ard-s .puls rect { fill: #374151; stroke: #1f2937; stroke-width: 2; }
 .ard-s .puls circle { fill: #9ca3af; transition: r .1s; }
 .ard-s .puls.giu circle { fill: #e5e7eb; r: 8; }
-.ard-btn.giu { background: var(--tg-acc); color: #fff; }
+.ard-btn.giu { background: var(--tg-acc); color: var(--tg-paper); }
 .ard-btn { touch-action: none; user-select: none; }
 .ard-ser { background: #0d1117; color: #e6edf3; border-radius: 10px; padding: 6px 12px; }
 .ard-ser small { font: 500 11px var(--tg-mono); color: #8b949e; text-transform: uppercase; letter-spacing: .08em; }
@@ -1468,3 +1468,11 @@ svg.gu { width: 100%; max-width: 640px; display: block; margin: 8px auto; }
 .xa-at { display: inline-block; margin-left: 6px; font: 12px var(--tg-mono); padding: 1px 6px; border-radius: 10px; background: color-mix(in srgb, var(--tg-hl) 30%, var(--tg-paper)); border: 1px solid var(--tg-hl); color: var(--tg-ink); }
 .xa-txt { font: 13px var(--tg-mono); color: var(--tg-ok); overflow-wrap: anywhere; } .xa-com { font: italic 12px var(--tg-mono); color: var(--tg-mute); }
 @media (max-width: 640px) { .xa-due { grid-template-columns: 1fr; } .xa-ed, .xalab textarea { min-height: 180px; } }
+/* il validatore XML Schema */
+.xs-tit { display: block; color: var(--tg-mute); font-weight: 600; margin: 4px 0 6px; }
+.xs-el { display: inline-block; font: 700 13px var(--tg-mono); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--tg-line); background: var(--tg-paper); color: var(--tg-ink); transition: background .2s, border-color .2s; }
+.xs-t { margin-left: 6px; font: 12px var(--tg-mono); color: var(--tg-mute); } .xs-occ { margin-left: 6px; font: 700 11px var(--tg-mono); padding: 1px 6px; border-radius: 10px; background: var(--tg-acc); color: var(--tg-paper); }
+.xs-tree li.no > .xs-el { border-color: var(--tg-ko); background: var(--tg-ko-soft); animation: tr-scuoti .3s; }
+.xslab.valido .xs-el { border-color: var(--tg-ok); background: var(--tg-ok-soft); } .xslab.valido .xa-vista { border-color: var(--tg-ok); }
+.xs-xsd { margin-top: 10px; } .xs-xsd summary { cursor: pointer; color: var(--tg-acc); font-weight: 600; } .xs-xsd pre { font: 12px/1.45 var(--tg-mono); overflow: auto; margin: 6px 0 0; padding: 8px; border-radius: 8px; background: color-mix(in srgb, var(--tg-line) 30%, var(--tg-paper)); }
+@media (prefers-reduced-motion: reduce) { .xs-tree li.no > .xs-el { animation: none; } }
