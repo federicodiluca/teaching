@@ -119,7 +119,7 @@ tpsit-5/architettura-di-rete/temi/architettura.js  il sistema regge? (guasti e r
 tpsit-3/css/temi/css.js  duello delle regole CSS (il colore lo decide il browser, poi specificità regola per regola) e flexbox da regolare dal vivo, colpisci i nodi con un selettore, il box model da regolare, il colore giusto con R, G e B, le media query dal vivo
 tpsit-3/javascript/temi/js.js  albero del DOM (i nodi restituiti da querySelector e simili) ed event loop passo passo (stack, microtask, task), la macchina delle espressioni, la catena degli array, il percorso dell'errore
 tpsit-5/metodologia-di-sviluppo/temi/git.js  laboratorio di Git: terminale simulato, tre aree e grafo dei commit con missioni
-tpsit-5/metodologia-di-sviluppo/temi/devops.js  la pipeline: dove si ferma un commit con CI, Continuous Delivery e Continuous Deployment
+tpsit-5/metodologia-di-sviluppo/temi/devops.js  la pipeline: dove si ferma un commit con CI, Continuous Delivery e Continuous Deployment, il budget di errore (SLO e rilasci)
 tpsit-5/socket-e-tcp-udp/temi/socket.js  le chiamate del socket: client e server, chiamata per chiamata, con TCP e con UDP, il server e i thread (iterativo, un thread per client, pool), chi riceve il pacchetto (unicast, broadcast, multicast)
 tpsit-5/xml-e-regex/temi/regex.js  tester di espressioni regolari: matches() sulle stringhe date, find() su un testo libero
 tpsit-5/xml-e-regex/temi/xml.js  l'albero XML: si scrive il documento e si vede l'albero, con le missioni sul ben formato, il validatore XML Schema

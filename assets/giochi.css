@@ -1539,3 +1539,15 @@ svg.gu { width: 100%; max-width: 640px; display: block; margin: 8px auto; }
 .pl-log:empty { display: none; }
 @media (prefers-reduced-motion: reduce) { .pl-f.ok, .pl-f.ko, .pl-f.attesa { animation: none; } }
 @media (max-width: 480px) { .pl-f { width: 74px; } .pl-fr { display: none; } }
+/* devops: il budget di errore */
+.bu-barra { position: relative; height: 30px; border-radius: 15px; border: 2px solid var(--tg-line); overflow: hidden; margin: 10px 0; background: var(--tg-paper); }
+.bu-barra i { position: absolute; inset: 0 auto 0 0; transition: width .6s ease, background .6s; } .bu-barra i.ok { background: var(--tg-ok); } .bu-barra i.meta { background: var(--tg-hl); } .bu-barra i.ko { background: var(--tg-ko); }
+.bu-barra span { position: relative; display: block; text-align: center; line-height: 26px; font: 700 13px var(--tg-mono); color: var(--tg-ink); text-shadow: 0 0 4px var(--tg-paper); }
+.bu-cal { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.bu-g { min-height: 50px; border: 1px solid var(--tg-line); border-radius: 8px; padding: 2px 4px; display: grid; justify-items: center; align-content: start; font-size: 12px; }
+.bu-g small { justify-self: start; color: var(--tg-mute); font-size: 10px; } .bu-g b { font-size: 16px; line-height: 1.1; } .bu-g span { font: 10px var(--tg-mono); }
+.bu-g.guasto { background: var(--tg-ko-soft); border-color: var(--tg-ko); } .bu-g.rilascio { background: color-mix(in srgb, var(--tg-acc) 15%, var(--tg-paper)); border-color: var(--tg-acc); }
+.bu-g.congelato { background: color-mix(in srgb, #38bdf8 18%, var(--tg-paper)); } .bu-g.ora { border: 2px dashed var(--tg-acc); animation: sk-pulsa 1.2s ease-in-out infinite; }
+.bu-v { width: 110px; font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--tg-line); background: var(--tg-paper); color: var(--tg-ink); } .bu-in { align-items: center; }
+@media (prefers-reduced-motion: reduce) { .bu-g.ora { animation: none; } }
+@media (max-width: 480px) { .bu-cal { grid-template-columns: repeat(6, 1fr); } }

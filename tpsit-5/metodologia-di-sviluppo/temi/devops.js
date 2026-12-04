@@ -1,6 +1,7 @@
 /* Metodologia di sviluppo (TPSIT 5): giochi ad hoc su CI/CD, DevOps e GitHub. Solo definizioni: va caricato dopo assets/giochi.js.
    - pipelineLab(el, etichetta): un commit entra nella pipeline (CI, Continuous Delivery o Continuous Deployment);
      si prevede dove si ferma, poi la pipeline gira fase per fase, con il suo log.
+   - budgetLab(el, etichetta): il budget di errore dell'SRE, dallo SLO ai minuti, e la scelta tra rilasciare e congelare.
    Gli stili sono in assets/giochi.css (sezione "devops"). */
 
 /* ---------- la pipeline ---------- */
@@ -60,6 +61,69 @@ function pipelineLab(el, label = 'La pipeline') {
     const b = e.target.closest('[data-f]'); if (!b || fatto) return;
     const ok = b.dataset.f === stop; if (primo) { st.tot++; if (ok) st.ok++; primo = false; up(); }
     scelto = b.dataset.f; disegna(); esegui(ok);
+  });
+  up(); nuovo();
+}
+
+/* ---------- il budget di errore (SRE) ----------
+   budgetLab(el, etichetta): un servizio con il suo SLO di disponibilità su 30 giorni. Si calcola il budget di errore
+   in minuti, poi il mese scorre: guasti e rilasci consumano il budget. Si decide se rilasciare o congelare. */
+const BU_SLO = [[99, 432], [99.5, 216], [99.9, 43.2], [99.95, 21.6]];
+function budgetLab(el, label = 'Il budget di errore') {
+  const st = stat(label);
+  let slo, bud, eventi, k, fase, primo;
+  el.innerHTML = `<div class="card bulab">${turn()}<div class="row"><button class="btn sec" data-a="n">Altro mese</button></div>
+   <p class="q bu-q"></p><div class="bu-barra"><i></i><span></span></div><div class="bu-cal"></div>
+   <div class="row bu-in"></div><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.bulab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Risposte giuste al primo colpo: ${st.ok} su ${st.tot}`;
+  const fmt = x => (Math.round(x * 10) / 10).toString().replace('.', ',');
+  const usato = () => eventi.slice(0, k).reduce((s, e) => s + e.min, 0);
+  function disegna() {
+    const u = usato(), r = Math.max(0, bud - u), p = fase === 'calcolo' ? 100 : Math.max(0, 100 * r / bud);
+    const b = $q('.bu-barra i'); b.style.width = p + '%'; b.className = p > 50 ? 'ok' : p > 0 ? 'meta' : 'ko';
+    $q('.bu-barra span').textContent = fase === 'calcolo' ? 'budget di errore: ?' : `restano ${fmt(r)} min su ${fmt(bud)}`;
+    $q('.bu-cal').innerHTML = Array.from({ length: 30 }, (_, g) => { const e = eventi.find(x => x.g === g + 1), vis = e && eventi.indexOf(e) < k;
+      return `<div class="bu-g${vis ? ' ' + e.tipo : ''}${e && eventi.indexOf(e) === k && fase === 'decidi' ? ' ora' : ''}"><small>${g + 1}</small>${vis ? `<b>${{ guasto: '⚡', rilascio: '🚀', congelato: '🧊' }[e.tipo]}</b><span>${fmt(e.min)}′</span>` : e && eventi.indexOf(e) === k && fase === 'decidi' ? '<b>❓</b>' : ''}</div>`; }).join('');
+  }
+  function nuovo() {
+    [slo, bud] = pick(BU_SLO); k = 0; fase = 'calcolo'; primo = true;
+    const giorni = shuffle(Array.from({ length: 28 }, (_, i) => i + 2)).slice(0, 5).sort((a, b) => a - b);
+    eventi = giorni.map((g, i) => i % 2 ? { g, tipo: 'rilascio', min: Math.round(bud * (rnd(5, 20) / 100) * 10) / 10 } : { g, tipo: 'guasto', min: Math.round(bud * (rnd(15, 45) / 100) * 10) / 10 });
+    eventi.push({ g: 30, tipo: 'rilascio', min: Math.round(bud * .1 * 10) / 10 });
+    $q('.bu-q').innerHTML = `Lo SLO del servizio è il <b>${String(slo).replace('.', ',')}%</b> di disponibilità su 30 giorni (43 200 minuti). Quanti minuti di disservizio sono concessi in un mese? È il <b>budget di errore</b>.`;
+    $q('.bu-in').innerHTML = '<input type="text" inputmode="decimal" class="bu-v" aria-label="Minuti"> <span>minuti</span> <button class="btn" data-a="v">Verifica</button>';
+    $q('.msg').textContent = ''; disegna();
+  }
+  function prossimo() {
+    // il mese scorre fino al prossimo rilascio da decidere
+    while (k < eventi.length && eventi[k].tipo === 'guasto') k++;
+    if (k >= eventi.length) return fineMese();
+    fase = 'decidi'; const e = eventi[k], r = bud - usato();
+    $q('.bu-q').innerHTML = `Giorno ${e.g}: è pronta una nuova versione. Di solito un rilascio costa circa ${fmt(e.min)} minuti di disservizio. Restano <b>${fmt(Math.max(0, r))}</b> minuti di budget. Che cosa fate?`;
+    $q('.bu-in').innerHTML = '<button class="btn" data-a="ril">🚀 Rilasciamo</button><button class="btn sec" data-a="con">🧊 Congeliamo i rilasci</button>'; disegna();
+  }
+  function fineMese() {
+    fase = 'fine'; const u = usato(), m = $q('.msg');
+    $q('.bu-q').innerHTML = `Fine del mese: usati ${fmt(u)} minuti su ${fmt(bud)}. ${u <= bud ? 'SLO rispettato.' : 'SLO non rispettato: il servizio è stato giù più del concesso.'}`;
+    $q('.bu-in').innerHTML = ''; disegna();
+    m.textContent = (m.textContent ? m.textContent + ' ' : '') + 'Con l\'SRE il budget di errore mette d\'accordo sviluppo e operations: finché c\'è budget si rilascia veloce; quando è finito si congelano le novità e si lavora sull\'affidabilità.';
+  }
+  c.addEventListener('click', e => {
+    const a = e.target.closest('[data-a]'); if (!a) return; const m = $q('.msg');
+    if (a.dataset.a === 'n') return nuovo();
+    if (a.dataset.a === 'v') {
+      const v = parseFloat($q('.bu-v').value.replace(',', '.')); if (isNaN(v)) { m.textContent = 'Scrivete un numero.'; m.style.color = 'var(--mute)'; return; }
+      const ok = Math.abs(v - bud) < .051; if (primo) { st.tot++; if (ok) st.ok++; primo = false; up(); }
+      if (!ok) { m.textContent = `No. Suggerimento: il ${String(100 - slo).replace('.', ',')}% di 43 200 minuti.`; m.style.color = 'var(--ko)'; return; }
+      m.textContent = `Esatto: ${fmt(bud)} minuti al mese. Ora il mese scorre.`; m.style.color = 'var(--ok)'; primo = true; return prossimo();
+    }
+    const ev = eventi[k], r = bud - usato(), giusto = r - ev.min >= -1e-9 ? 'ril' : 'con', ok = a.dataset.a === giusto;
+    if (primo) { st.tot++; if (ok) st.ok++; up(); }
+    m.textContent = ok ? (giusto === 'ril' ? `Giusto: c'è budget, si può rilasciare.` : `Giusto: il rilascio sforerebbe il budget, meglio congelare e lavorare sull'affidabilità.`)
+      : (giusto === 'ril' ? `Il budget c'era (${fmt(r)} min): congelare qui rallenta lo sviluppo senza motivo.` : `Rischioso: restano ${fmt(r)} min e il rilascio ne costa circa ${fmt(ev.min)}.`);
+    m.style.color = ok ? 'var(--ok)' : 'var(--ko)';
+    if (a.dataset.a === 'con') { ev.min = 0; ev.tipo = 'congelato'; }
+    k++; prossimo();
   });
   up(); nuovo();
 }
