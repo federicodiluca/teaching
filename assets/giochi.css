@@ -1512,3 +1512,15 @@ svg.gu { width: 100%; max-width: 640px; display: block; margin: 8px auto; }
 .th-l-arr { background: var(--tg-ink); width: 8px !important; height: 8px !important; border-radius: 50% !important; } .th-l-att { background: color-mix(in srgb, var(--tg-mute) 35%, transparent); } .th-l-srv { background: #2563eb; }
 @keyframes th-cresci { from { transform: scaleX(0); } } @media (prefers-reduced-motion: reduce) { .th-srv { animation: none; } }
 @media (max-width: 640px) { .th-due { grid-template-columns: 1fr; } }
+/* socket: chi riceve il pacchetto? */
+.ca-svg { width: 100%; max-width: 620px; display: block; margin: 8px 0 2px; } .ca-rete small { color: var(--tg-mute); }
+.ca-bus { stroke: var(--tg-line); stroke-width: 4; stroke-linecap: round; transition: stroke .3s; } .ca-bus.on { stroke: var(--tg-acc); stroke-dasharray: 10 6; animation: fl-flusso .8s linear infinite; }
+.ca-host, .ca-mitt, .ca-router { fill: var(--tg-paper); stroke: var(--tg-line); stroke-width: 2; transition: fill .3s, stroke .3s; }
+.ca-mitt { stroke: var(--tg-acc); fill: color-mix(in srgb, var(--tg-acc) 18%, var(--tg-paper)); } .ca-router { fill: color-mix(in srgb, var(--tg-hl) 25%, var(--tg-paper)); stroke: var(--tg-hl); }
+.ca-host.dest { stroke: var(--tg-acc); stroke-dasharray: 4 3; } .ca-host.ric { fill: var(--tg-ok-soft); stroke: var(--tg-ok); stroke-dasharray: none; }
+.ca-t { font: 700 15px system-ui, sans-serif; fill: var(--tg-ink); text-anchor: middle; } .ca-rt { font: 600 13px system-ui, sans-serif; fill: var(--tg-mute); }
+.ca-g { font: 18px system-ui, sans-serif; fill: var(--tg-hl); text-anchor: middle; } .ca-pk { fill: var(--tg-acc); animation: p2-pop .35s ease-out both; }
+.ca-ris label { display: grid; gap: 4px; font-size: 14px; } .ca-ris input { width: 90px; font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--tg-line); background: var(--tg-paper); color: var(--tg-ink); }
+.ca-ris { align-items: end; }
+@media (prefers-reduced-motion: reduce) { .ca-bus.on, .ca-pk { animation: none; } }
+.ca-tm { font-size: 14px; } @media (max-width: 480px) { .ca-t { font-size: 19px; } .ca-tm { font-size: 15px; } .ca-rt { font-size: 16px; } }

@@ -3,6 +3,7 @@
      send, recv, close). Si chiamano una alla volta: si vedono lo stato dei socket, l'association che si riempie,
      le chiamate bloccanti e i pacchetti in rete. Missioni con TCP e con UDP.
    - threadLab(el, etichetta): il server e i thread, iterativo, un thread per client o pool, con il diagramma di Gantt.
+   - castLab(el, etichetta): chi riceve il pacchetto? Unicast, broadcast e multicast su due reti unite da un router.
    Gli stili sono in assets/giochi.css (sezione "socket"). */
 
 /* ---------- le chiamate del socket ---------- */
@@ -170,5 +171,64 @@ function threadLab(el, label = 'Il server e i thread') {
   }
   c.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a) return; a.dataset.a === 'n' ? nuovo() : verifica(); });
   $q('.th-in').addEventListener('keydown', e => { if (e.key === 'Enter') verifica(); });
+  up(); nuovo();
+}
+
+/* ---------- chi riceve il pacchetto? ----------
+   castLab(el, etichetta): due reti locali unite da un router; il mittente invia in unicast, in unicast a ogni membro
+   del gruppo, in broadcast o in multicast. Si prevede quanti host ricevono il pacchetto e quante copie escono dal
+   mittente, poi si vedono i collegamenti usati e chi lo riceve. */
+const CA_HOST = [['A1', 160, 'a'], ['A2', 230, 'a'], ['A3', 300, 'a'], ['A4', 370, 'a'], ['B1', 160, 'b'], ['B2', 230, 'b'], ['B3', 300, 'b'], ['B4', 370, 'b']];
+const CA_MODI = {
+  uni: { nome: 'Unicast', spiega: 'Un pacchetto, un destinatario: lo riceve solo l\'host con quell\'indirizzo IP.' },
+  multiuni: { nome: 'Unicast ripetuto', spiega: 'Per raggiungere tutti i membri con l\'unicast il mittente deve mandare una copia per ognuno: tante copie, tanta banda.' },
+  broad: { nome: 'Broadcast', spiega: 'Il broadcast arriva a tutti gli host della rete locale, ma il router non lo inoltra: la rete B non lo vede.' },
+  multi: { nome: 'Multicast', spiega: 'Una sola copia esce dal mittente; la ricevono solo gli host che si sono iscritti al gruppo (joinGroup), anche oltre il router, che la inoltra solo dove c\'è qualche iscritto.' }
+};
+function castLab(el, label = 'Chi riceve il pacchetto?') {
+  const st = stat(label);
+  let M, membri, dest, primo, fatto;
+  el.innerHTML = `<div class="card calab">${turn()}<div class="row"><button class="btn sec" data-a="n">Altro invio</button></div>
+   <p class="q ca-q"></p><div class="ca-rete"></div>
+   <div class="row ca-ris"><label>Host che ricevono il pacchetto <input type="number" min="0" max="8" class="ca-h" inputmode="numeric"></label><label>Copie che escono dal mittente <input type="number" min="0" max="8" class="ca-c" inputmode="numeric"></label><button class="btn" data-a="v">Verifica</button></div>
+   <p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.calab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Previsioni giuste al primo colpo: ${st.ok} su ${st.tot}`;
+  function esito() {
+    const B = membri.some(h => h[0] === 'B');
+    if (M === 'uni') return { ric: [dest], copie: 1, link: new Set(['s', 'a', ...(dest[0] === 'B' ? ['r', 'b'] : [])]) };
+    if (M === 'multiuni') return { ric: membri, copie: membri.length, link: new Set(['s', 'a', ...(B ? ['r', 'b'] : [])]) };
+    if (M === 'broad') return { ric: CA_HOST.filter(h => h[2] === 'a').map(h => h[0]), copie: 1, link: new Set(['s', 'a']) };
+    return { ric: membri, copie: 1, link: new Set(['s', 'a', ...(B ? ['r', 'b'] : [])]) };
+  }
+  function disegna(E) {
+    const y = { a: 70, b: 210 }, on = k => E && E.link.has(k) ? ' on' : '';
+    let s = `<line x1="40" y1="70" x2="420" y2="70" class="ca-bus${on('a')}"/><line x1="40" y1="210" x2="420" y2="210" class="ca-bus${on('b')}"/>
+      <line x1="420" y1="70" x2="500" y2="140" class="ca-bus${on('r')}"/><line x1="420" y1="210" x2="500" y2="140" class="ca-bus${on('b') && on('r')}"/>
+      <rect x="460" y="118" width="84" height="44" rx="10" class="ca-router"/><text x="502" y="145" class="ca-t">router</text>
+      <text x="44" y="100" class="ca-rt">rete A</text><text x="44" y="240" class="ca-rt">rete B</text>
+      <line x1="60" y1="40" x2="60" y2="70" class="ca-bus${on('s')}"/><rect x="14" y="10" width="92" height="32" rx="8" class="ca-mitt"/><text x="60" y="31" class="ca-t ca-tm">mittente</text>`;
+    if (E && E.copie) s += Array.from({ length: E.copie }, (_, i) => `<circle cx="${76 + i * 10}" cy="56" r="4" class="ca-pk" style="animation-delay:${i * .08}s"/>`).join('');
+    for (const [n, x, r] of CA_HOST) {
+      const yy = r === 'a' ? 26 : 254, yl = r === 'a' ? 42 : 238, m = membri.includes(n), ric = E && E.ric.includes(n), d = M === 'uni' && dest === n;
+      s += `<line x1="${x}" y1="${yl}" x2="${x}" y2="${y[r]}" class="ca-bus${ric ? ' on' : ''}"/><rect x="${x - 28}" y="${yy - 16}" width="56" height="32" rx="8" class="ca-host${ric ? ' ric' : ''}${d ? ' dest' : ''}"/><text x="${x}" y="${yy + 5}" class="ca-t">${n}</text>`;
+      if (m && M !== 'uni' && M !== 'broad') s += `<text x="${x + 24}" y="${yy - 12}" class="ca-g">★</text>`;
+    }
+    $q('.ca-rete').innerHTML = `<svg viewBox="0 0 560 280" class="ca-svg">${s}</svg>${M !== 'uni' && M !== 'broad' ? '<small>★ = iscritto al gruppo 230.0.0.1</small>' : ''}`;
+  }
+  function nuovo() {
+    M = pick(['uni', 'multiuni', 'broad', 'multi', 'multi']); membri = shuffle(CA_HOST.map(h => h[0])).slice(0, rnd(2, 4)).sort(); dest = pick(CA_HOST)[0]; primo = true; fatto = false;
+    const ind = { uni: `all'host <b>${dest}</b> (unicast)`, multiuni: `a ognuno degli iscritti al gruppo, con un <b>unicast per ciascuno</b>`, broad: 'in <b>broadcast</b> sulla rete A (255.255.255.255)', multi: 'in <b>multicast</b> al gruppo 230.0.0.1' }[M];
+    $q('.ca-q').innerHTML = `Il mittente manda un pacchetto ${ind}. Quanti host lo ricevono? Quante copie escono dal mittente?`;
+    $q('.ca-h').value = ''; $q('.ca-c').value = ''; $q('.msg').textContent = ''; disegna();
+  }
+  function verifica() {
+    if (fatto) return; const h = $q('.ca-h').value, cp = $q('.ca-c').value, m = $q('.msg');
+    if (h === '' || cp === '') { m.textContent = 'Rispondete a tutte e due le domande.'; m.style.color = 'var(--mute)'; return; }
+    const E = esito(), okH = +h === E.ric.length, okC = +cp === E.copie, ok = okH && okC; if (primo) { st.tot++; if (ok) st.ok++; primo = false; up(); }
+    if (!ok) { m.textContent = `${okH ? 'Gli host sono giusti' : 'Gli host non sono giusti'}, ${okC ? 'le copie sono giuste' : 'le copie non sono giuste'}: riprovate.`; m.style.color = 'var(--ko)'; return; }
+    fatto = true; disegna(E); m.textContent = `Esatto: ${E.ric.length} host, ${E.copie} ${E.copie === 1 ? 'copia' : 'copie'}. ${CA_MODI[M].spiega}`; m.style.color = 'var(--ok)';
+  }
+  c.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a) return; a.dataset.a === 'n' ? nuovo() : verifica(); });
+  c.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input')) verifica(); });
   up(); nuovo();
 }
