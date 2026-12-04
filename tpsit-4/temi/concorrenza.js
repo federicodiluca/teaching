@@ -15,6 +15,7 @@
    - CC_BUFFER: il buffer circolare con vuoto, pieno e mutex, e una soluzione sbagliata da mettere in stallo.
    - CC_LETTORI: la sala di lettura con la prima soluzione (nl, mutex, w).
    - CC_MONITOR: il parcheggio con il monitor alla Hansen (ingresso, wait e signal).
+   - CC_MESSAGGI: la mailbox asincrona, con rendez-vous e con buffer da 2.
    Gli stili sono in assets/giochi.css (sezione "concorrenza"). */
 
 const CC = (() => {
@@ -285,3 +286,20 @@ const CC_MONITOR = [{
     { t: 'Fate una <b>signal che sveglia</b> un\'auto in attesa.', ok: (S, r) => r && /passa a/.test(r.nota), nota: 'Con Hansen la signal è l\'ultima istruzione: il monitor passa subito al processo svegliato, che trova il posto libero.' },
     { t: 'Fate parcheggiare e uscire <b>tutte e tre</b> le auto.', ok: S => CC.finito(S), nota: 'Il monitor ha garantito da solo la mutua esclusione; wait e signal servono solo per aspettare che una condizione diventi vera.' }]
 }];
+
+/* ---------- scenari: lo scambio di messaggi ---------- */
+const CC_MESSAGGI = (() => {
+  const sc = (nome, cap, desc, missioni) => ({ nome, desc, box: { mb: cap }, vars: { n: 0 },
+    procs: [{ nome: 'Mittente', rip: 3, code: [{ t: 'prepara un messaggio', f: (v, L) => { v.n++; L.m = 'msg' + v.n; } }, { send: 'mb', vt: 'm', val: (v, L) => L.m }] }, { nome: 'Destinatario', rip: 3, code: [{ receive: 'mb', into: 'x' }, { t: 'usa x' }] }], missioni });
+  return [
+    sc('Asincrona', 999, 'Comunicazione asincrona: la mailbox ha capienza illimitata, il mittente non aspetta mai.', [
+      { t: 'Mettete <b>3 messaggi</b> nella mailbox prima che il destinatario ne legga uno.', ok: S => S.box.mb.msgs.length === 3, nota: 'Il mittente non aspetta il destinatario: i messaggi si accumulano.' },
+      { t: 'Fate <b>aspettare il destinatario</b> sulla mailbox vuota.', ok: S => S.procs[1].stato === 'bloccato', nota: 'receive è bloccante: senza messaggi il destinatario aspetta.' }]),
+    sc('Rendez-vous', 0, 'Comunicazione sincrona (rendez-vous stretto): la mailbox non ha posti, il messaggio passa solo quando mittente e destinatario si incontrano.', [
+      { t: 'Fate <b>aspettare il mittente</b>.', ok: S => S.procs[0].stato === 'bloccato', nota: 'Nessuno sta ricevendo: il mittente aspetta il destinatario.' },
+      { t: 'Fate arrivare prima il destinatario: il messaggio passa <b>direttamente</b>.', ok: (S, r) => r && /direttamente a/.test(r.nota), nota: 'Il destinatario aspettava: il messaggio passa subito, senza passare da un buffer.' }]),
+    sc('Buffer da 2', 2, 'La mailbox ha 2 posti: il mittente aspetta solo quando è piena.', [
+      { t: '<b>Riempite</b> la mailbox finché il mittente si blocca.', ok: S => S.procs[0].stato === 'bloccato' && S.box.mb.msgs.length === 2, nota: 'Con la mailbox piena la send diventa bloccante.' },
+      { t: 'Consegnate <b>tutti e 3</b> i messaggi.', ok: S => CC.finito(S), nota: 'Con un buffer limitato il mittente aspetta solo quando la mailbox è piena: è una via di mezzo tra asincrona e rendez-vous.' }])
+  ];
+})();
