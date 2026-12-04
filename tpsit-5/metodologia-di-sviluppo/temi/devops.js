@@ -2,6 +2,7 @@
    - pipelineLab(el, etichetta): un commit entra nella pipeline (CI, Continuous Delivery o Continuous Deployment);
      si prevede dove si ferma, poi la pipeline gira fase per fase, con il suo log.
    - budgetLab(el, etichetta): il budget di errore dell'SRE, dallo SLO ai minuti, e la scelta tra rilasciare e congelare.
+   - forkLab(el, etichetta): il viaggio di un contributo, fork, branch, push e pull request, poi il fork da aggiornare.
    Gli stili sono in assets/giochi.css (sezione "devops"). */
 
 /* ---------- la pipeline ---------- */
@@ -126,4 +127,66 @@ function budgetLab(el, label = 'Il budget di errore') {
     k++; prossimo();
   });
   up(); nuovo();
+}
+
+/* ---------- il viaggio di un contributo (fork e pull request) ----------
+   forkLab(el, etichetta): tre repository (l'originale su GitHub, il vostro fork, la copia locale) con i rami
+   disegnati come file di commit. Due missioni: contribuire con una pull request e aggiornare il fork. */
+const FK_MISSIONI = [
+  { nome: 'Contribuire con una pull request', t: 'Volete correggere un refuso in un progetto open source di cui non siete membri. Portate la correzione fino al progetto originale.',
+    passi: [
+      ['fork', 'Fork (pulsante su GitHub)', S => { S.fork = fkCopia(S.up); }],
+      ['clone', 'git clone https://github.com/voi/progetto', S => { S.loc = fkCopia(S.fork); }],
+      ['branch', 'git switch -c correzione', S => { S.loc.correzione = S.loc.main.slice(); }],
+      ['commit', 'git commit -m "Corretto un refuso nel README"', S => { S.loc.correzione.push('m'); }],
+      ['push', 'git push origin correzione', S => { S.fork.correzione = S.loc.correzione.slice(); }],
+      ['pr', 'Apri una pull request (su GitHub)', S => { S.pr = 'aperta'; }],
+      ['merge', 'Il maintainer revisiona e fa il merge', S => { S.up.main.push('m'); S.pr = 'unita'; }]
+    ],
+    finti: [['pushup', 'git push (sul progetto originale)', 'Non siete membri del progetto originale: non avete il permesso di push. Per questo si fa il fork.'],
+      ['commitmain', 'git commit su main', 'Buona pratica: le modifiche si fanno su un ramo apposta, non su main. Così main resta pulito e la pull request contiene solo la correzione.']],
+    perche: { clone: 'Prima serve una copia vostra del progetto su GitHub, su cui potrete fare push.', branch: 'Prima serve il progetto sul vostro computer.', commit: 'Prima create un ramo per la correzione.', push: 'Non c\'è ancora niente di nuovo da inviare.', pr: 'Il vostro fork non ha ancora il ramo con la correzione.', merge: 'Il maintainer può fare il merge solo di una pull request aperta.' } },
+  { nome: 'Tenere aggiornato il fork', t: 'Nel frattempo altri hanno aggiunto due commit al progetto originale. Portateli nel vostro repository locale e nel vostro fork.',
+    inizio: S => { S.fork = fkCopia(S.up); S.loc = fkCopia(S.up); S.up.main.push('a', 'a'); },
+    passi: [
+      ['remote', 'git remote add upstream https://github.com/autore/progetto', S => { S.upstream = true; }],
+      ['fetch', 'git fetch upstream', S => { S.loc['upstream/main'] = S.up.main.slice(); }],
+      ['mergeup', 'git merge upstream/main', S => { S.loc.main = S.up.main.slice(); }],
+      ['pushfork', 'git push origin main', S => { S.fork.main = S.loc.main.slice(); }]
+    ],
+    finti: [['refork', 'Fare di nuovo il fork', 'Il fork esiste già: rifarlo vi farebbe perdere il vostro lavoro. Basta sincronizzarlo.'],
+      ['pushupm', 'git push upstream main', 'Su upstream (l\'originale) non avete il permesso di push: i commit vanno presi da lì, non mandati.']],
+    perche: { fetch: 'Git non sa ancora dov\'è il progetto originale: aggiungetelo come remote.', mergeup: 'Prima scaricate i commit nuovi dell\'originale con fetch.', pushfork: 'Il vostro main locale non ha ancora i commit nuovi.' } }
+];
+const fkCopia = r => Object.fromEntries(Object.entries(r).filter(([k]) => !k.includes('/')).map(([k, v]) => [k, v.slice()]));
+function forkLab(el, label = 'Il viaggio di un contributo') {
+  const st = stat(label);
+  let n = 0, S, k, errori, ordine;
+  el.innerHTML = `<div class="card fklab">${turn()}<div class="row"><select class="mt" aria-label="Missione">${FK_MISSIONI.map((m, i) => `<option value="${i}">${i + 1}. ${m.nome}</option>`).join('')}</select></div>
+   <p class="q fk-q"></p><div class="fk-repo"></div><div class="fk-cmd"></div><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.fklab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Missioni completate senza errori: ${st.ok} su ${st.tot}`;
+  const box = (tit, sub, r, cls) => `<div class="fk-r ${cls}${r ? '' : ' vuoto'}"><b>${tit}</b><small>${sub}</small>${r ? Object.entries(r).map(([b, cm]) => `<div class="fk-b"><code>${escH(b)}</code><span>${cm.map(x => `<i class="fk-${x}"></i>`).join('')}</span></div>`).join('') : '<em>non esiste ancora</em>'}</div>`;
+  function disegna() {
+    const M = FK_MISSIONI[n];
+    $q('.fk-repo').innerHTML = box('Progetto originale', 'GitHub · autore/progetto' + (S.upstream ? ' · remote «upstream»' : ''), S.up, 'up')
+      + `<div class="fk-pr${S.pr ? ' ' + S.pr : ''}">${S.pr === 'aperta' ? '⇧ pull request aperta' : S.pr === 'unita' ? '✓ pull request unita' : ''}</div>`
+      + box('Il vostro fork', 'GitHub · voi/progetto · remote «origin»', S.fork, 'fork') + box('Copia locale', 'il vostro computer', S.loc, 'loc');
+    $q('.fk-cmd').innerHTML = ordine.map(([id, lab]) => { const i = M.passi.findIndex(p => p[0] === id); return `<button class="btn sec${i >= 0 && i < k ? ' fatto' : ''}" data-c="${id}"${(i >= 0 && i < k) || k >= M.passi.length ? ' disabled' : ''}>${escH(lab)}</button>`; }).join('');
+  }
+  function carica(i) {
+    n = i; const M = FK_MISSIONI[n]; S = { up: { main: ['o', 'o', 'o'] }, fork: null, loc: null, pr: null, upstream: false }; if (M.inizio) M.inizio(S);
+    k = 0; errori = 0; ordine = shuffle([...M.passi.map(p => [p[0], p[1]]), ...M.finti.map(f => [f[0], f[1]])]);
+    $q('.fk-q').innerHTML = M.t + ' Fate clic sui comandi nell\'ordine giusto.'; $q('.msg').textContent = ''; disegna();
+  }
+  c.addEventListener('click', e => {
+    const b = e.target.closest('[data-c]'); if (!b || b.disabled) return;
+    const M = FK_MISSIONI[n], id = b.dataset.c, m = $q('.msg'), f = M.finti.find(x => x[0] === id);
+    if (f) { errori++; m.textContent = f[2]; m.style.color = 'var(--ko)'; return; }
+    if (id !== M.passi[k][0]) { errori++; m.textContent = `Non ancora. ${M.perche[id] || ''}`; m.style.color = 'var(--ko)'; return; }
+    M.passi[k][2](S); k++; disegna();
+    if (k >= M.passi.length) { st.tot++; if (!errori) st.ok++; up(); m.textContent = `Missione completata${errori ? ` (con ${errori} ${errori === 1 ? 'errore' : 'errori'})` : ', senza errori'}! ${n === 0 ? 'Il vostro commit (in blu) ora è nel progetto originale.' : 'Il fork e la copia locale hanno di nuovo tutti i commit dell\'originale.'}`; m.style.color = 'var(--ok)'; }
+    else { m.textContent = 'Giusto.'; m.style.color = 'var(--ok)'; }
+  });
+  $q('.mt').onchange = () => carica(+$q('.mt').value);
+  up(); carica(0);
 }

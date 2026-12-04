@@ -1551,3 +1551,14 @@ svg.gu { width: 100%; max-width: 640px; display: block; margin: 8px auto; }
 .bu-v { width: 110px; font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--tg-line); background: var(--tg-paper); color: var(--tg-ink); } .bu-in { align-items: center; }
 @media (prefers-reduced-motion: reduce) { .bu-g.ora { animation: none; } }
 @media (max-width: 480px) { .bu-cal { grid-template-columns: repeat(6, 1fr); } }
+/* devops: fork e pull request */
+.fk-repo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.fk-r { border: 2px solid var(--tg-line); border-radius: 12px; padding: 10px; display: grid; gap: 6px; align-content: start; min-width: 0; transition: border-color .3s; }
+.fk-r.up { grid-column: 1 / -1; border-color: var(--tg-hl); } .fk-r.fork { border-color: var(--tg-acc); } .fk-r.vuoto { border-style: dashed; opacity: .6; }
+.fk-r small { color: var(--tg-mute); font: 11px var(--tg-mono); overflow-wrap: anywhere; } .fk-r em { color: var(--tg-mute); font-size: 13px; }
+.fk-b { display: flex; align-items: center; gap: 8px; } .fk-b code { font: 600 12px var(--tg-mono); min-width: 94px; }
+.fk-b span { display: flex; align-items: center; padding-right: 6px; background: linear-gradient(var(--tg-line), var(--tg-line)) center / 100% 2px no-repeat; } .fk-b i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--tg-paper); margin-right: -2px; }
+.fk-o { background: var(--tg-mute); } .fk-m { background: var(--tg-acc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--tg-acc) 35%, transparent); } .fk-a { background: var(--tg-hl); }
+.fk-pr { grid-column: 1 / -1; text-align: center; font-weight: 700; min-height: 1.2em; color: var(--tg-acc); } .fk-pr.unita { color: var(--tg-ok); }
+.fk-cmd { display: flex; flex-wrap: wrap; gap: 6px; } .fk-cmd .btn { font: 600 12px var(--tg-mono); text-align: left; } .fk-cmd .btn.fatto { opacity: .45; text-decoration: line-through; }
+@media (max-width: 560px) { .fk-repo { grid-template-columns: 1fr; } }
