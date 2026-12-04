@@ -13,6 +13,7 @@
    - CC_PARCHEGGIO: il parcheggio con il semaforo posti (P, V, coda e risveglio).
    - pvLab(el, schemi, etichetta): mettete P e V negli schemi, verifica con tutti gli ordini di esecuzione e controesempio.
    - CC_BUFFER: il buffer circolare con vuoto, pieno e mutex, e una soluzione sbagliata da mettere in stallo.
+   - CC_LETTORI: la sala di lettura con la prima soluzione (nl, mutex, w).
    Gli stili sono in assets/giochi.css (sezione "concorrenza"). */
 
 const CC = (() => {
@@ -253,4 +254,20 @@ const CC_BUFFER = (() => {
     { nome: 'Una soluzione sbagliata', desc: 'Qui il produttore fa prima P(mutex) e poi P(vuoto). Sembra uguale, ma non lo è.', sem: { vuoto: N, pieno: 0, mutex: 1 }, vars: { buf: ['', '', ''], in: 0, out: 0 }, procs: [prod(false), cons], vista,
       missioni: [{ t: 'Provocate uno <b>stallo</b>: tutti e due bloccati per sempre.', ok: S => !CC.finito(S) && !CC.pronti(S).length, nota: 'Il produttore si è bloccato su vuoto tenendo il mutex: il consumatore non può entrare a liberare una cella. Prima si aspetta la risorsa, poi si prende il mutex.' }] }
   ];
+})();
+
+/* ---------- scenari: lettori e scrittori ---------- */
+const CC_LETTORI = (() => {
+  const lettore = n => ({ nome: n, code: [{ P: 'mutex' }, { t: 'nl = nl + 1', f: v => { v.nl++; } }, { P: 'w', se: v => v.nl === 1, t: 'se nl == 1: P(w)' }, { V: 'mutex' },
+    { t: 'legge', f: (v, L, nome) => { if (v.dentro.some(x => x.startsWith('S'))) return ['ko', 'un lettore legge mentre uno scrittore scrive!']; v.dentro.push(nome); } }, { t: 'finisce di leggere', f: (v, L, nome) => { v.dentro = v.dentro.filter(x => x !== nome); } },
+    { P: 'mutex' }, { t: 'nl = nl - 1', f: v => { v.nl--; } }, { V: 'w', se: v => v.nl === 0, t: 'se nl == 0: V(w)' }, { V: 'mutex' }] });
+  const scrittore = n => ({ nome: n, code: [{ P: 'w' }, { t: 'scrive', f: (v, L, nome) => { if (v.dentro.length) return ['ko', 'lo scrittore è entrato con altri dentro!']; v.dentro.push(nome); } }, { t: 'finisce di scrivere', f: (v, L, nome) => { v.dentro = v.dentro.filter(x => x !== nome); } }, { V: 'w' }] });
+  return [{ nome: 'La prima soluzione', desc: 'I lettori possono leggere insieme, lo scrittore deve stare da solo. nl conta i lettori dentro; il primo lettore che entra prende w, l\'ultimo che esce lo rilascia.',
+    sem: { mutex: 1, w: 1 }, vars: { nl: 0, dentro: [] }, procs: [lettore('Lettore 1'), lettore('Lettore 2'), lettore('Lettore 3'), scrittore('Scrittore')],
+    vista: v => `<div class="cc-sala"><b>Nella sala:</b> ${v.dentro.length ? v.dentro.map(x => `<span class="${x.startsWith('S') ? 'scr' : 'let'}">${x.startsWith('S') ? '✍️' : '📖'} ${escH(x)}</span>`).join('') : '<em>nessuno</em>'} <small>nl = ${v.nl}</small></div>`,
+    missioni: [
+      { t: 'Fate leggere <b>tre lettori insieme</b>.', ok: S => S.vars.dentro.filter(x => x.startsWith('L')).length === 3, nota: 'Solo il primo lettore ha fatto P(w): gli altri sono entrati senza aspettare.' },
+      { t: 'Fate <b>aspettare lo scrittore</b> mentre qualcuno legge.', ok: S => S.procs[3].su === 'w' && S.vars.nl > 0, nota: 'w è preso dal gruppo dei lettori: lo scrittore aspetta che esca l\'ultimo.' },
+      { t: 'Fate scrivere lo scrittore e <b>aspettare un lettore</b>.', ok: S => S.vars.dentro.includes('Scrittore') && S.procs.slice(0, 3).some(p => p.stato === 'bloccato'), nota: 'Il primo lettore si blocca su w tenendo mutex: gli altri lettori aspettano su mutex.' },
+      { t: 'Fate finire <b>tutti</b>.', ok: S => CC.finito(S), nota: 'Con questa soluzione, se arrivano sempre nuovi lettori, lo scrittore rischia di aspettare per sempre: è la starvation.' }] }];
 })();
