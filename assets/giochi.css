@@ -1590,3 +1590,10 @@ svg.gu { width: 100%; max-width: 640px; display: block; margin: 8px auto; }
 .md-prev table { border-collapse: collapse; } .md-prev th, .md-prev td { border: 1px solid var(--tg-line); padding: 3px 8px; } .md-prev th { background: color-mix(in srgb, var(--tg-line) 35%, var(--tg-paper)); }
 .md-prev a { color: var(--tg-acc); }
 @media (max-width: 760px) { .md-tre { grid-template-columns: 1fr; } .md-tre > div:last-child { order: -1; } .mdlab textarea, .md-prev { min-height: 120px; } }
+/* formati: YAML dal vivo */
+.yalab textarea { min-height: 220px; resize: vertical; padding: 10px; border: 2px solid var(--tg-line); border-radius: 12px; font: 13px/1.5 var(--tg-mono); background: var(--tg-paper); color: var(--tg-ink); tab-size: 2; }
+.ya-out { margin: 0; min-height: 220px; padding: 10px; border: 2px solid var(--tg-line); border-radius: 12px; font: 13px/1.5 var(--tg-mono); background: var(--tg-paper); color: var(--tg-ink); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; transition: border-color .3s; }
+.ya-ob { border-style: dashed; } .ya-out.no { border-color: var(--tg-ko); color: var(--tg-ko); font-weight: 600; } .yalab.fatto .ya-out { border-color: var(--tg-ok); border-style: solid; }
+.ya-k { color: #7c3aed; font-weight: 700; } .ya-s { color: #15803d; } .ya-n { color: #c2410c; } .ya-b { color: #be185d; font-weight: 700; }
+:root:not([data-theme="light"]) .ya-k { color: #c4b5fd; } :root:not([data-theme="light"]) .ya-s { color: #86efac; } :root:not([data-theme="light"]) .ya-n { color: #fdba74; } :root:not([data-theme="light"]) .ya-b { color: #f9a8d4; }
+@media (max-width: 760px) { .yalab textarea, .ya-out { min-height: 120px; } }

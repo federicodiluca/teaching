@@ -2,6 +2,7 @@
    - percorsoLab(el, etichetta): un documento JSON disegnato come albero; dato un percorso (dati.studenti[1].voti[0])
      si fa clic sul nodo giusto, e si vede la strada dalla radice.
    - mdLab(el, etichetta): Markdown dal vivo, l'anteprima mentre si scrive e la pagina obiettivo da rifare.
+   - yamlLab(el, etichetta): YAML dal vivo, il JSON che ne esce mentre si scrive e gli errori di indentazione.
    Gli stili sono in assets/giochi.css (sezione "formati"). */
 
 /* ---------- il percorso nel JSON ---------- */
@@ -112,6 +113,86 @@ function mdLab(el, label = 'Markdown dal vivo') {
     if (a.dataset.a === 'r') carica(n);
     else if (a.dataset.a === 's') { if (!fatte[n]) { fatte[n] = 'vista'; st.tot++; up(); } ta.value = MD_MISSIONI[n].sol; aggiorna(); }
     else carica((n + 1) % MD_MISSIONI.length);
+  });
+  carica(0);
+}
+
+/* ---------- YAML dal vivo ----------
+   yamlLab(el, etichetta): si scrive YAML e si vede subito il JSON corrispondente (o l'errore, con la riga); la
+   missione è ottenere il JSON obiettivo. Il parser copre mappe, liste, liste di oggetti, scalari e commenti. */
+const YA_MISSIONI = [
+  { nome: 'L\'indentazione', t: 'In YAML l\'annidamento si fa con l\'indentazione. Sistemate gli spazi.', da: 'server:\n  host: localhost\n    porta: 8080\n', ob: { server: { host: 'localhost', porta: 8080 } } },
+  { nome: 'Niente tabulazioni', t: 'YAML non accetta le tabulazioni per indentare: usate gli spazi.', da: 'database:\n\tnome: scuola\n\tutente: admin\n', ob: { database: { nome: 'scuola', utente: 'admin' } } },
+  { nome: 'Una lista', t: 'Scrivete la lista della spesa: ogni elemento su una riga che inizia con un trattino.', da: 'spesa:\n', ob: { spesa: ['latte', 'pane', 'mele'] } },
+  { nome: 'I tipi', t: 'YAML capisce da solo numeri e booleani. Ma la versione deve restare una stringa: mettetela tra virgolette.', da: 'porta: 8080\ndebug: true\nversione: 1.10\n', ob: { porta: 8080, debug: true, versione: '1.10' } },
+  { nome: 'Una lista di oggetti', t: 'Una lista di studenti, ognuno con nome e voto.', da: 'studenti:\n  - nome: Anna\n    voto: 8\n', ob: { studenti: [{ nome: 'Anna', voto: 8 }, { nome: 'Luca', voto: 7 }] } },
+  { nome: 'Una pipeline', t: 'Il file di una pipeline CI: un job build che gira su ubuntu-latest con tre passi.', da: '# pipeline di prova\non: push\njobs:\n', ob: { on: 'push', jobs: { build: { 'runs-on': 'ubuntu-latest', steps: ['checkout', 'compila', 'test'] } } } }
+];
+function yaScalare(s, n) {
+  s = s.trim();
+  if (/^".*"$/.test(s) || /^'.*'$/.test(s)) return s.slice(1, -1);
+  if (/^\[.*\]$/.test(s)) return s.slice(1, -1).split(',').map(x => x.trim()).filter(Boolean).map(x => yaScalare(x, n));
+  if (/^["']/.test(s)) throw `riga ${n}: virgolette non chiuse`;
+  if (s === '' || s === '~' || s === 'null') return null;
+  if (s === 'true' || s === 'false') return s === 'true';
+  if (/^[+-]?\d+$/.test(s)) return parseInt(s, 10);
+  if (/^[+-]?(\d+\.\d*|\.\d+)$/.test(s)) return parseFloat(s);
+  return s;
+}
+function yaParse(src) {
+  const R = src.replace(/\r/g, '').split('\n'), L = [];
+  R.forEach((r, i) => { if (/^\s*\t/.test(r)) throw `riga ${i + 1}: c'è una tabulazione. YAML vuole solo spazi per indentare.`;
+    const t = r.replace(/(^|\s)#.*$/, '').replace(/\s+$/, ''); if (t.trim()) L.push({ ind: t.match(/^ */)[0].length, t: t.trim(), n: i + 1 }); });
+  let i = 0;
+  function blocco(ind) {
+    if (i >= L.length) return null;
+    if (/^-(\s|$)/.test(L[i].t)) { const a = [];
+      while (i < L.length && L[i].ind === ind && /^-(\s|$)/.test(L[i].t)) { const resto = L[i].t.replace(/^-\s*/, ''), n = L[i].n;
+        if (!resto) { i++; a.push(i < L.length && L[i].ind > ind ? blocco(L[i].ind) : null); }
+        else if (/^[^"'\[][^:]*:(\s|$)/.test(resto)) { L[i] = { ind: ind + 2, t: resto, n }; a.push(blocco(ind + 2)); }
+        else { a.push(yaScalare(resto, n)); i++; } }
+      if (i < L.length && L[i].ind > ind) throw `riga ${L[i].n}: indentazione inattesa`;
+      return a; }
+    const o = {};
+    while (i < L.length && L[i].ind === ind) { const { t, n } = L[i], m = t.match(/^([^:]+?):(\s+(.*))?$/);
+      if (!m) throw /^-/.test(t) ? `riga ${n}: un elemento di lista qui non ci sta (controllate l'indentazione)` : `riga ${n}: manca «chiave: valore» (forse i due punti o lo spazio dopo)`;
+      const k = m[1].trim(); if (k in o) throw `riga ${n}: la chiave «${k}» è ripetuta`; i++;
+      if (m[3] !== undefined && m[3] !== '') o[k] = yaScalare(m[3], n);
+      else o[k] = i < L.length && L[i].ind > ind ? blocco(L[i].ind) : i < L.length && L[i].ind === ind && /^-(\s|$)/.test(L[i].t) ? blocco(ind) : null;
+      if (i < L.length && L[i].ind > ind) throw `riga ${L[i].n}: indentazione inattesa`; }
+    return o;
+  }
+  if (!L.length) return null;
+  const v = blocco(L[0].ind); if (i < L.length) throw `riga ${L[i].n}: indentazione inattesa`;
+  return v;
+}
+const yaCanon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(y => [y, x[y]])) : x);
+function yaColora(j) { return escH(j).replace(/(&quot;[^&]*?&quot;)(\s*:)?|\b(true|false|null)\b|-?\b\d+(\.\d+)?\b/g, (m, s, col) => s ? `<span class="${col ? 'ya-k' : 'ya-s'}">${s}</span>${col || ''}` : `<span class="${/^(true|false|null)$/.test(m) ? 'ya-b' : 'ya-n'}">${m}</span>`); }
+function yamlLab(el, label = 'YAML dal vivo') {
+  const st = stat(label), fatte = {};
+  let n = 0;
+  el.innerHTML = `<div class="card yalab">${turn()}<div class="row"><select class="mt" aria-label="Missione"></select></div><p class="q ya-q"></p>
+   <div class="md-tre"><div><small>Il vostro YAML</small><textarea spellcheck="false" aria-label="YAML"></textarea></div><div><small>Il JSON che ne esce</small><pre class="ya-out ya-vs"></pre></div><div><small>Il JSON obiettivo</small><pre class="ya-out ya-ob"></pre></div></div>
+   <div class="row"><button class="btn sec" data-a="r">Ricomincia</button><button class="btn sec" data-a="s">Mostra la soluzione</button><button class="btn" data-a="n">Missione successiva ▶</button></div><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.yalab'), $q = x => c.querySelector(x), ta = $q('textarea'), sel = $q('.mt');
+  const up = () => { $q('.stat').textContent = `Missioni completate: ${Object.values(fatte).filter(x => x === 'ok').length} su ${YA_MISSIONI.length}`; sel.innerHTML = YA_MISSIONI.map((m, i) => `<option value="${i}">${fatte[i] ? '✓ ' : ''}${i + 1}. ${m.nome}</option>`).join(''); sel.value = n; };
+  function aggiorna() {
+    const M = YA_MISSIONI[n], vs = $q('.ya-vs'), m = $q('.msg'); let v;
+    try { v = yaParse(ta.value); } catch (e) { vs.className = 'ya-out ya-vs no'; vs.textContent = '✗ ' + e; c.classList.remove('fatto'); m.textContent = ''; return; }
+    vs.className = 'ya-out ya-vs'; vs.innerHTML = yaColora(JSON.stringify(v, null, 2));
+    if (yaCanon(v) === yaCanon(M.ob)) { c.classList.add('fatto'); m.textContent = 'Il JSON è uguale all\'obiettivo: missione completata!'; m.style.color = 'var(--ok)'; if (!fatte[n]) { fatte[n] = 'ok'; st.tot++; st.ok++; up(); } }
+    else { c.classList.remove('fatto'); m.textContent = 'YAML valido, ma il JSON non è ancora uguale all\'obiettivo.'; m.style.color = 'var(--mute)'; }
+  }
+  const sol = M => (function y(v, ind) { const p = ' '.repeat(ind); return Array.isArray(v) ? v.map(x => x && typeof x === 'object' ? p + '- ' + y(x, ind + 2).trimStart() : `${p}- ${x}`).join('\n')
+    : Object.entries(v).map(([k, x]) => x && typeof x === 'object' ? `${p}${k}:\n${y(x, ind + 2)}` : `${p}${k}: ${typeof x === 'string' && /^[\d.]+$/.test(x) ? `"${x}"` : x}`).join('\n'); })(M.ob, 0);
+  function carica(i) { n = i; const M = YA_MISSIONI[n]; up(); $q('.ya-q').innerHTML = M.t; $q('.ya-ob').innerHTML = yaColora(JSON.stringify(M.ob, null, 2)); ta.value = M.da; aggiorna(); }
+  ta.addEventListener('input', aggiorna); sel.onchange = () => carica(+sel.value);
+  ta.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end'); aggiorna(); } });
+  c.addEventListener('click', e => {
+    const a = e.target.closest('[data-a]'); if (!a) return;
+    if (a.dataset.a === 'r') carica(n);
+    else if (a.dataset.a === 's') { if (!fatte[n]) { fatte[n] = 'vista'; st.tot++; up(); } ta.value = sol(YA_MISSIONI[n]); aggiorna(); }
+    else carica((n + 1) % YA_MISSIONI.length);
   });
   carica(0);
 }

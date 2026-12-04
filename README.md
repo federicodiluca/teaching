@@ -121,7 +121,7 @@ tpsit-3/javascript/temi/js.js  albero del DOM (i nodi restituiti da querySelecto
 tpsit-5/metodologia-di-sviluppo/temi/git.js  laboratorio di Git: terminale simulato, tre aree e grafo dei commit con missioni
 tpsit-5/metodologia-di-sviluppo/temi/devops.js  la pipeline: dove si ferma un commit con CI, Continuous Delivery e Continuous Deployment, il budget di errore (SLO e rilasci), il viaggio di un contributo (fork e pull request)
 tpsit-5/socket-e-tcp-udp/temi/socket.js  le chiamate del socket: client e server, chiamata per chiamata, con TCP e con UDP, il server e i thread (iterativo, un thread per client, pool), chi riceve il pacchetto (unicast, broadcast, multicast)
-tpsit-5/json-markdown-e-yaml/temi/formati.js  il percorso nel JSON: dall'espressione al nodo dell'albero, Markdown dal vivo (anteprima e pagina obiettivo)
+tpsit-5/json-markdown-e-yaml/temi/formati.js  il percorso nel JSON: dall'espressione al nodo dell'albero, Markdown dal vivo (anteprima e pagina obiettivo), YAML dal vivo (il JSON che ne esce)
 tpsit-5/xml-e-regex/temi/regex.js  tester di espressioni regolari: matches() sulle stringhe date, find() su un testo libero
 tpsit-5/xml-e-regex/temi/xml.js  l'albero XML: si scrive il documento e si vede l'albero, con le missioni sul ben formato, il validatore XML Schema
 tpsit-5/applicazioni-web-avanzate/temi/rest.js  client REST con un server finto (/api/studenti): metodi, codici di stato, JSON
