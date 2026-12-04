@@ -1452,3 +1452,19 @@ svg.gu { width: 100%; max-width: 640px; display: block; margin: 8px auto; }
 @keyframes p2-pop { from { transform: scale(.3); } } @media (prefers-reduced-motion: reduce) { .p2-r i.nuovo { animation: none; } }
 @media (max-width: 480px) { .p2-due { grid-template-columns: 1fr; } }
 .p2-prev .btn.on:disabled { opacity: 1; }
+/* albero XML */
+.xa-due { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+.xa-ed { display: grid; grid-template-columns: 34px 1fr; border: 2px solid var(--tg-line); border-radius: 12px; overflow: hidden; background: var(--tg-paper); min-height: 240px; }
+.xa-nr { overflow: hidden; padding: 10px 0; background: color-mix(in srgb, var(--tg-line) 35%, var(--tg-paper)); font: 13px/1.5 var(--tg-mono); color: var(--tg-mute); text-align: right; }
+.xa-nr span { display: block; padding-right: 6px; } .xa-nr span.no { background: var(--tg-ko); color: #fff; }
+.xalab textarea { border: 0; resize: vertical; min-height: 240px; padding: 10px; font: 13px/1.5 var(--tg-mono); background: transparent; color: var(--tg-ink); white-space: pre; overflow: auto; outline: none; tab-size: 2; }
+.xa-vista { border: 2px solid var(--tg-line); border-radius: 12px; padding: 10px; min-width: 0; overflow: auto; transition: border-color .2s; }
+.xalab.fatto .xa-vista { border-color: var(--tg-ok); }
+.xa-bf { font-weight: 700; margin-bottom: 8px; } .xa-bf.ok { color: var(--tg-ok); } .xa-bf.no { color: var(--tg-ko); }
+.xa-bf small { display: block; font: 400 12px var(--tg-mono); color: var(--tg-mute); margin-top: 4px; overflow-wrap: anywhere; }
+.xa-tree, .xa-tree ul { list-style: none; margin: 0; padding: 0; } .xa-tree ul { margin-left: 10px; padding-left: 14px; border-left: 2px solid var(--tg-line); }
+.xa-tree li { position: relative; margin: 5px 0; } .xa-tree ul > li::before { content: ''; position: absolute; left: -14px; top: 12px; width: 11px; border-top: 2px solid var(--tg-line); }
+.xa-el { display: inline-block; font: 700 13px var(--tg-mono); padding: 2px 8px; border-radius: 6px; background: color-mix(in srgb, var(--tg-acc) 18%, var(--tg-paper)); border: 1px solid var(--tg-acc); color: var(--tg-ink); }
+.xa-at { display: inline-block; margin-left: 6px; font: 12px var(--tg-mono); padding: 1px 6px; border-radius: 10px; background: color-mix(in srgb, var(--tg-hl) 30%, var(--tg-paper)); border: 1px solid var(--tg-hl); color: var(--tg-ink); }
+.xa-txt { font: 13px var(--tg-mono); color: var(--tg-ok); overflow-wrap: anywhere; } .xa-com { font: italic 12px var(--tg-mono); color: var(--tg-mute); }
+@media (max-width: 640px) { .xa-due { grid-template-columns: 1fr; } .xa-ed, .xalab textarea { min-height: 180px; } }
