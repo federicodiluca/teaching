@@ -1413,3 +1413,16 @@ svg.gu { width: 100%; max-width: 640px; display: block; margin: 8px auto; }
 .gu-utenti text { font-size: 26px; text-anchor: middle; }
 .gu-serv { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 6px 0; } .gu-sv { padding: 4px 10px; border-radius: 999px; background: var(--tg-ok-soft); font-size: 14px; } .gu-sv.giu { background: var(--tg-ko-soft); }
 @media (max-width: 520px) { .gu-n .t { font-size: 19px; } .gu-n .s { font-size: 15px; } .gu-utenti text { font-size: 30px; } }
+.fl-ass { display: grid; grid-template-columns: 64px 1fr 1fr; gap: 8px; font: 600 12px var(--tg-mono); color: var(--tg-mute); text-align: center; } .fl-ass span:first-child { grid-column: 2; }
+.fl-grid { display: grid; grid-template-columns: 64px 1fr 1fr; gap: 8px; align-items: stretch; }
+.fl-lab { font: 600 12px var(--tg-mono); color: var(--tg-mute); align-self: center; text-align: right; }
+.fl-b { display: grid; gap: 4px; justify-items: center; border: 2px solid var(--tg-line); border-radius: 12px; background: var(--tg-paper); color: var(--tg-ink); padding: 8px; cursor: pointer; font: inherit; transition: border-color .2s; }
+.fl-b:hover { border-color: var(--tg-acc); } .fl-b b { font: 700 16px var(--tg-mono); } .fl-b small { color: var(--tg-mute); font-size: 12px; text-align: center; }
+.fl-b.giusto { border-color: var(--tg-ok); background: var(--tg-ok-soft); } .fl-b.sbagliato { border-color: var(--tg-ko); background: var(--tg-ko-soft); }
+.fl-s { width: 100%; max-width: 220px; } .fl-s text { font: 700 10px system-ui, sans-serif; text-anchor: middle; fill: var(--tg-ink); }
+.fl-cu { fill: color-mix(in srgb, var(--tg-hl) 35%, var(--tg-paper)); stroke: var(--tg-hl); } .fl-pu { fill: color-mix(in srgb, var(--tg-acc) 25%, var(--tg-paper)); stroke: var(--tg-acc); } .fl-d { fill: color-mix(in srgb, var(--tg-ok) 25%, var(--tg-paper)); stroke: var(--tg-ok); }
+.fl-is { stroke: var(--tg-hl); stroke-width: 2; } .fl-ds { stroke: var(--tg-ok); stroke-width: 2; }
+.fl-b.giusto .fl-is, .fl-b.giusto .fl-ds { stroke-dasharray: 5 4; animation: fl-flusso .8s linear infinite; }
+@keyframes fl-flusso { to { stroke-dashoffset: -18; } } @media (prefers-reduced-motion: reduce) { .fl-b.giusto .fl-is, .fl-b.giusto .fl-ds { animation: none; } }
+@media (max-width: 480px) { .fl-grid, .fl-ass { grid-template-columns: 40px 1fr 1fr; } .fl-lab { font-size: 10px; } .fl-b small { display: none; } }
+@media (max-width: 480px) { .fl-lab { writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; justify-self: center; } .fl-lab br { display: none; } }
