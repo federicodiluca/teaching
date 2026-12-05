@@ -1,6 +1,7 @@
 /* Applicazioni web avanzate (TPSIT 5): giochi ad hoc su PHP. Solo definizioni: va caricato dopo assets/giochi.js.
    - arrivaLab(el, etichetta): un file sul server e una richiesta HTTP; si sceglie che cosa arriva al browser
      (il PHP non arriva mai: arriva l'HTML che produce), poi si vede la pagina.
+   - arrayLab(el, etichetta): l'array PHP dal vivo, chiavi automatiche, unset, chiavi stringa e foreach.
    Gli stili sono in assets/giochi.css (sezione "php"). */
 
 /* ---------- che cosa arriva al browser? ---------- */
@@ -44,4 +45,66 @@ function arrivaLab(el, label = 'Che cosa arriva al browser?') {
   });
   c.addEventListener('submit', e => e.preventDefault());
   up(); nuovo();
+}
+
+/* ---------- l'array PHP dal vivo ----------
+   arrayLab(el, etichetta): un programma su un array PHP, istruzione per istruzione. Prima di eseguire si prevede
+   (con quale chiave entra l'elemento, quanti elementi ci sono, che cosa stampa), poi si vede la tabella chiave → valore. */
+const pzPush = (a, v) => { const n = a.filter(([k]) => typeof k === 'number'); return [...a, [n.length ? Math.max(...n.map(x => x[0])) + 1 : 0, v]]; };
+const pzSet = (a, k, v) => a.some(x => x[0] === k) ? a.map(x => x[0] === k ? [k, v] : x) : [...a, [k, v]];
+const PZ_PROGRAMMI = [
+  { nome: 'La frutta', v: '$a', passi: [
+    { c: "$a = ['mela', 'pera', 'kiwi'];", f: () => [[0, 'mela'], [1, 'pera'], [2, 'kiwi']] },
+    { c: "$a[] = 'uva';", q: 'Con quale chiave entra \'uva\'?', ops: ['3', '4', "'uva'", '0'], ok: '3', f: a => pzPush(a, 'uva'), y: 'Con $a[] = la chiave è la più grande chiave intera più uno.' },
+    { c: 'unset($a[1]);', q: 'Dopo unset, quanto vale count($a)?', ops: ['3', '4', '2'], ok: '3', f: a => a.filter(x => x[0] !== 1), y: 'unset toglie l\'elemento e la sua chiave: le altre chiavi non cambiano.' },
+    { c: "$a[] = 'fico';", q: 'Con quale chiave entra \'fico\'?', ops: ['1', '4', '3'], ok: '4', f: a => pzPush(a, 'fico'), y: 'Il «buco» lasciato da unset non viene riempito: si parte sempre dalla chiave intera più grande.' },
+    { c: "echo isset($a[1]) ? 'sì' : 'no';", q: 'Che cosa stampa?', ops: ['sì', 'no'], ok: 'no', f: a => a, y: 'La chiave 1 non esiste più.' },
+    { c: '$a = array_values($a);', q: 'Dopo array_values, che chiave ha \'fico\'?', ops: ['4', '3', '2'], ok: '3', f: a => a.map((x, i) => [i, x[1]]), y: 'array_values rinumera le chiavi da 0, senza buchi.' }] },
+  { nome: 'I voti', v: '$v', passi: [
+    { c: "$v = ['Anna' => 8, 'Luca' => 6];", f: () => [['Anna', 8], ['Luca', 6]] },
+    { c: "$v['Sara'] = 9;", q: 'Quanto vale count($v)?', ops: ['3', '2', '9'], ok: '3', f: a => pzSet(a, 'Sara', 9), y: 'Una chiave nuova aggiunge un elemento.' },
+    { c: "$v['Anna'] = 7;", q: 'Quanto vale count($v)?', ops: ['3', '4'], ok: '3', f: a => pzSet(a, 'Anna', 7), y: 'La chiave Anna esiste già: il valore viene sostituito, l\'elemento resta al suo posto.' },
+    { c: '$v[] = 10;', q: 'Con quale chiave entra 10?', ops: ['0', '3', "'Sara'", '4'], ok: '0', f: a => pzPush(a, 10), y: 'Non c\'erano chiavi intere: la prima chiave automatica è 0.' },
+    { c: 'foreach ($v as $k => $x) echo "$k ";', q: 'Che cosa stampa?', ops: ['Anna Luca Sara 0', 'Anna Sara Luca 0', '0 Anna Luca Sara'], ok: 'Anna Luca Sara 0', f: a => a, y: 'foreach segue l\'ordine di inserimento: Anna è stata modificata ma resta prima.' }] },
+  { nome: 'Chiavi strane', v: '$c', passi: [
+    { c: '$c = [];', f: () => [] },
+    { c: "$c[5] = 'a';", q: 'Quanto vale count($c)?', ops: ['1', '6', '5'], ok: '1', f: a => pzSet(a, 5, 'a'), y: 'Un array PHP non è una sequenza continua: c\'è un solo elemento, con chiave 5.' },
+    { c: "$c[] = 'b';", q: 'Con quale chiave entra \'b\'?', ops: ['6', '0', '1'], ok: '6', f: a => pzPush(a, 'b'), y: 'La chiave intera più grande è 5: la prossima è 6.' },
+    { c: "$c['8'] = 'c';", q: 'La chiave è l\'intero 8 o la stringa "8"?', ops: ['l\'intero 8', 'la stringa "8"'], ok: 'l\'intero 8', f: a => pzSet(a, 8, 'c'), y: 'PHP converte in intero le stringhe che sono numeri interi validi.' },
+    { c: "$c[] = 'd';", q: 'Con quale chiave entra \'d\'?', ops: ['9', '7', '0'], ok: '9', f: a => pzPush(a, 'd'), y: 'La chiave 8 è intera: la prossima è 9.' },
+    { c: 'echo count($c);', q: 'Che cosa stampa?', ops: ['4', '10', '9'], ok: '4', f: a => a, y: 'Gli elementi sono quattro, qualunque siano le chiavi.' }] }
+];
+function arrayLab(el, label = 'L\'array PHP dal vivo') {
+  const st = stat(label);
+  let n = 0, k, A, prima, errori, primo;
+  el.innerHTML = `<div class="card pzlab">${turn()}<div class="row"><select class="mt" aria-label="Programma">${PZ_PROGRAMMI.map((p, i) => `<option value="${i}">${i + 1}. ${p.nome}</option>`).join('')}</select></div>
+   <div class="pz-due"><ol class="pz-code"></ol><div><small class="pz-nome"></small><div class="pz-tab"></div></div></div>
+   <p class="q pz-q"></p><div class="row pz-ops"></div><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.pzlab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Previsioni giuste al primo colpo: ${st.ok} su ${st.tot}`;
+  const kh = x => typeof x === 'number' ? x : `'${escH(x)}'`, vh = x => typeof x === 'number' ? x : `'${escH(x)}'`;
+  function disegna() {
+    const P = PZ_PROGRAMMI[n];
+    $q('.pz-code').innerHTML = P.passi.map((p, i) => `<li class="${i < k ? 'fatto' : i === k ? 'ora' : ''}"><code>${escH(p.c)}</code></li>`).join('');
+    $q('.pz-nome').textContent = `${P.v}  (${A ? A.length : 0} elementi)`;
+    const via = prima ? prima.filter(x => !A.some(y => y[0] === x[0])) : [];
+    $q('.pz-tab').innerHTML = !A ? '<em>non esiste ancora</em>' : !A.length && !via.length ? '<em>array vuoto</em>' : [...A.map(x => { const p = prima && prima.find(y => y[0] === x[0]); return `<div class="pz-c${!p && prima ? ' nuovo' : p && p[1] !== x[1] ? ' cambia' : ''}"><span>${kh(x[0])}</span><b>${vh(x[1])}</b></div>`; }), ...via.map(x => `<div class="pz-c via"><span>${kh(x[0])}</span><b>${vh(x[1])}</b></div>`)].join('');
+  }
+  function mostra() {
+    const P = PZ_PROGRAMMI[n], p = P.passi[k], m = $q('.msg');
+    if (!p) { $q('.pz-q').textContent = errori ? `Programma finito, con ${errori} ${errori === 1 ? 'errore' : 'errori'}.` : 'Programma finito, senza errori!'; $q('.pz-ops').innerHTML = '<button class="btn" data-a="next">Prossimo programma ▶</button>'; return; }
+    primo = true;
+    if (!p.q) { $q('.pz-q').innerHTML = `Istruzione: <code>${escH(p.c)}</code>`; $q('.pz-ops').innerHTML = '<button class="btn" data-a="x">Esegui ▶</button>'; return; }
+    $q('.pz-q').innerHTML = `<code>${escH(p.c)}</code> ${escH(p.q)}`; $q('.pz-ops').innerHTML = p.ops.map(o => `<button class="btn sec" data-o="${escH(o)}">${escH(o)}</button>`).join('');
+  }
+  function esegui() { const p = PZ_PROGRAMMI[n].passi[k]; prima = A; A = p.f(A || []); k++; disegna(); mostra(); }
+  function carica(i) { n = i; $q('.mt').value = i; k = 0; A = null; prima = null; errori = 0; $q('.msg').textContent = ''; disegna(); mostra(); }
+  c.addEventListener('click', e => {
+    const a = e.target.closest('[data-a]'); if (a) { if (a.dataset.a === 'x') esegui(); else carica((n + 1) % PZ_PROGRAMMI.length); return; }
+    const b = e.target.closest('[data-o]'); if (!b) return; const p = PZ_PROGRAMMI[n].passi[k], m = $q('.msg'), ok = b.dataset.o === p.ok;
+    if (primo) { st.tot++; if (ok) st.ok++; else errori++; primo = false; up(); }
+    if (!ok) { b.classList.add('no'); b.disabled = true; m.textContent = 'No, riprovate.'; m.style.color = 'var(--ko)'; return; }
+    m.textContent = `Esatto. ${p.y}`; m.style.color = 'var(--ok)'; esegui();
+  });
+  $q('.mt').onchange = () => carica(+$q('.mt').value);
+  up(); carica(0);
 }
