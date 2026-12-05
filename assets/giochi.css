@@ -1597,3 +1597,17 @@ svg.gu { width: 100%; max-width: 640px; display: block; margin: 8px auto; }
 .ya-k { color: #7c3aed; font-weight: 700; } .ya-s { color: #15803d; } .ya-n { color: #c2410c; } .ya-b { color: #be185d; font-weight: 700; }
 :root:not([data-theme="light"]) .ya-k { color: #c4b5fd; } :root:not([data-theme="light"]) .ya-s { color: #86efac; } :root:not([data-theme="light"]) .ya-n { color: #fdba74; } :root:not([data-theme="light"]) .ya-b { color: #f9a8d4; }
 @media (max-width: 760px) { .yalab textarea, .ya-out { min-height: 120px; } }
+/* php: che cosa arriva al browser? */
+.ar-flusso { display: grid; grid-template-columns: 1.3fr auto 1fr; gap: 10px; align-items: stretch; margin: 10px 0; }
+.ar-srv, .ar-br { border: 2px solid var(--tg-line); border-radius: 12px; padding: 10px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.ar-srv { border-color: var(--tg-hl); } .ar-br { border-color: var(--tg-acc); } .ar-f { font: 600 12px var(--tg-mono); color: var(--tg-mute); }
+.ar-code { margin: 0; padding: 8px; border-radius: 8px; background: #0f172a; color: #e2e8f0; font: 12px/1.5 var(--tg-mono); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ar-mezzo { display: grid; justify-items: center; align-content: center; gap: 4px; max-width: 150px; } .ar-req { font: 600 11px var(--tg-mono); text-align: center; color: var(--tg-mute); overflow-wrap: anywhere; }
+.ar-gear { font-size: 30px; display: inline-block; } .arlab.gira .ar-gear { animation: ar-gira 1s linear 2; } .ar-fr { font-size: 22px; color: var(--tg-acc); }
+.ar-vista { min-height: 70px; border-radius: 8px; padding: 8px; background: #fff; color: #111; } .ar-vista em { color: #888; } .ar-pag h1 { font-size: 20px; margin: 0; } .ar-pag p { margin: 4px 0; } .ar-pag small { color: #666; }
+.ar-pag form { display: flex; gap: 4px; } .ar-pag input { border: 1px solid #999; padding: 2px 4px; width: 100px; } .ar-js { font-style: italic; }
+.ar-ops { display: grid; gap: 8px; } .ar-op { text-align: left; border: 2px solid var(--tg-line); border-radius: 10px; background: var(--tg-paper); color: var(--tg-ink); padding: 8px 10px; cursor: pointer; font: inherit; }
+.ar-op pre { margin: 0; font: 12px/1.5 var(--tg-mono); white-space: pre-wrap; overflow-wrap: anywhere; } .ar-op:hover { border-color: var(--tg-acc); }
+.ar-op.ok { border-color: var(--tg-ok); background: var(--tg-ok-soft); } .ar-op.no { border-color: var(--tg-ko); background: var(--tg-ko-soft); }
+@keyframes ar-gira { to { transform: rotate(360deg); } } @media (prefers-reduced-motion: reduce) { .arlab.gira .ar-gear { animation: none; } }
+@media (max-width: 640px) { .ar-flusso { grid-template-columns: 1fr; } .ar-mezzo { max-width: none; grid-auto-flow: column; } .ar-fr { transform: rotate(90deg); } }
