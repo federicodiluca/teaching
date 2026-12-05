@@ -75,10 +75,10 @@ const tabella = page => page.evaluate(() => { go("res"); return document.getElem
     if (await page.$("#n1")) ok((await page.inputValue("#n1")) === "Ada", p + ": nome 1 non ripristinato");
     if (await page.$("#n2")) ok((await page.inputValue("#n2")) === "Bruno", p + ": nome 2 non ripristinato");
     ok(!!(await page.$(".tg-ripresi")), p + ": manca l'avviso di ripristino");
-    // copertina: una scheda per gruppo di sezioni, con la spunta su quelle giocate
+    // copertina: una scheda per gruppo di sezioni (e una per ogni gioco dal vivo), con la spunta su quelle giocate
     if (await page.$("#inizio .tg-cop")) {
       const c = await page.evaluate(() => ({ schede: document.querySelectorAll(".tg-att").length, fatte: document.querySelectorAll(".tg-att.fatto").length,
-        gruppi: new Set([...document.querySelectorAll("main section[id][data-t]")].filter(x => x.id !== "inizio" && x.id !== "res").map(x => x.dataset.g || x.id)).size }));
+        gruppi: new Set([...document.querySelectorAll("main section[id][data-t]")].filter(x => x.id !== "inizio" && x.id !== "res").map(x => x.hasAttribute("data-vivo") ? "#" + x.id : x.dataset.g || x.id)).size }));
       ok(c.schede === c.gruppi, `${p}: copertina con ${c.schede} schede per ${c.gruppi} gruppi`);
       ok(c.fatte > 0, p + ": copertina senza spunte dopo aver giocato");
     }

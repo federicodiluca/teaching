@@ -790,10 +790,10 @@
       TIPI[t[0].id] = { tipo: v && t.length === 1 ? "vivo" : "gioco", conVivo: v, ids: t.map(function (s) { return s.id; }) };
     });
     document.body.classList.add("tg-con-cop");
-    var pulito = function (t) { return (t || "").replace(/^\d+\s+/, "").replace(/[?:.]\s*$/, "").trim(); };
+    var pulito = function (t) { return (t || "").replace(/^\d+[a-z]?\s+/, "").replace(/[?:.]\s*$/, "").trim(); };
     var html = { vivo: "", giochi: "", prove: "" };
     gruppi.forEach(function (x) {
-      var s = x.secs[0], vivo = !!x.vivo, titolo = vivo ? s.dataset.t : s.dataset.g || s.dataset.t, h2 = s.querySelector("h2");
+      var s = x.secs[0], vivo = !!x.vivo, titolo = vivo ? s.dataset.t.replace(/^\d+[a-z]?\s+/, "") : s.dataset.g || s.dataset.t, h2 = s.querySelector("h2");
       var quiz = /^qz/.test(s.id) || x.g === "Quiz", sfida = s.id === "fin";
       var sotto = x.secs.length > 3 ? x.secs.length + " giochi" : x.secs.length > 1 ? x.secs.map(function (y) { return pulito(y.dataset.t); }).join(" · ")
         : h2 && pulito(h2.textContent).toLowerCase() !== pulito(titolo).toLowerCase() ? pulito(h2.textContent) : "";
@@ -809,13 +809,16 @@
       var fig = quiz || sfida ? '<span class="tg-att-ico">' + ico(tipoScheda(s)) + "</span>" : '<span class="tg-mini" data-mini="' + esc(s.id) + '"></span>';
       var h = '<button type="button" class="tg-att' + (vivo ? " vivo" : "") + " t-" + tipo.replace(" ", "-") + '" data-s="' + esc(s.id) + '" data-ids="' +
         esc(x.secs.map(function (y) { return y.id; }).join(" ")) + '">' + fig +
-        '<span class="tg-att-txt"><span class="tg-att-tipo">' + (vivo ? "<i></i>" : "") + tipo + '</span><b>' + esc(titolo) + "</b>" +
+        '<span class="tg-att-txt"><span class="tg-att-tipo">' + (vivo ? "<i></i>" : "") + tipo +
+          /* dal vivo dentro un gruppo: il nome del gruppo accanto, per dare contesto («Sul grafico» in Equilibrio) */
+          (vivo && s.dataset.g && s.dataset.g !== titolo ? " · " + esc(s.dataset.g) : "") + '</span><b>' + esc(titolo) + "</b>" +
         (sotto ? "<small>" + esc(sotto) + "</small>" : "") + '</span><span class="tg-att-ok" title="Già provato">' + ico("check") + "</span></button>";
       html[vivo ? "vivo" : quiz || sfida ? "prove" : "giochi"] += h;
     });
     cop.innerHTML = ["vivo", "grid", "prove"].map(function (k, i) {
       var h = html[["vivo", "giochi", "prove"][i]];
-      return h ? '<div class="tg-cop-' + k + '">' + h + "</div>" : "";
+      var n = k === "vivo" ? (h.match(/class="tg-att /g) || []).length : 0;
+      return h ? '<div class="tg-cop-' + k + (n > 1 ? " tanti" : "") + '">' + h + "</div>" : "";
     }).join("");
     [].forEach.call(cop.querySelectorAll("[data-mini]"), function (m) {
       var s = document.getElementById(m.dataset.mini), a = s && anteprima(s);

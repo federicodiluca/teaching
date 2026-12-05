@@ -581,3 +581,9 @@ body.tg-con-cop #nv1 button.t-gioco:not(.on) .tg-ico, body.tg-con-cop #nv1 butto
 .tg-nv-ok .tg-ico .f { display: none; } .tg-nv-ok .tg-ico .a { stroke: currentColor; stroke-width: 2.6; } .tg-nv-ok .tg-ico circle { stroke: none; }
 #nv1 button.fatto .tg-nv-ok { display: inline-grid; }
 @media (prefers-reduced-motion: reduce) { .tg-nv-vivo { animation: none; } }
+/* più giochi dal vivo nella stessa pagina: affiancati, in schede medie */
+.tg-cop-vivo.tanti { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.tg-cop-vivo.tanti .tg-att.vivo { flex-direction: column; align-items: stretch; gap: 10px; }
+.tg-cop-vivo.tanti .tg-att.vivo .tg-mini { flex: none; width: 100%; }
+.tg-cop-vivo.tanti .tg-att.vivo .tg-att-txt b { font-size: 20px; }
+.tg-cop-vivo.tanti .tg-att.vivo .tg-att-txt::after { display: none; }
