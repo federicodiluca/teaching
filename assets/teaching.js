@@ -54,6 +54,8 @@
     form: '<rect class="f" x="4" y="3" width="16" height="18" rx="2"/><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M7.5 7.5h5M7.5 12.5h5"/><rect x="7.5" y="9" width="9" height="2" rx=".6"/><rect x="7.5" y="14" width="9" height="2" rx=".6"/><path class="a" d="M12.5 18h4"/>',
     database: '<ellipse class="f" cx="12" cy="6" rx="7" ry="2.8"/><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6"/><path class="a" d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',
     api: '<path class="f" d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5a4.5 4.5 0 0 1 .5 9.5z"/><path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5a4.5 4.5 0 0 1 .5 9.5H7z"/><path class="a" d="M10 12.5l-1.5 1.5 1.5 1.5M14 12.5l1.5 1.5-1.5 1.5"/>',
+    grid: '<rect class="f" x="4" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect class="a" x="13" y="13" width="7" height="7" rx="1.5"/>',
+    tree: '<rect class="f" x="9" y="3" width="6" height="4.5" rx="1"/><rect x="9" y="3" width="6" height="4.5" rx="1"/><rect x="3" y="16.5" width="6" height="4.5" rx="1"/><rect x="15" y="16.5" width="6" height="4.5" rx="1"/><path d="M12 7.5V12M6 16.5V12h12v4.5"/><path class="a" d="M12 12v4.5"/>',
     window: '<rect class="f" x="3" y="4" width="18" height="16" rx="2"/><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18"/><path class="a" d="M7 13h6M7 16h4"/>',
     /* giochi */
     home: '<path class="f" d="M5 10.5 12 4l7 6.5V20H5z"/><path d="M3 12l9-8.5 9 8.5M5 10.5V20h14v-9.5"/><path class="a" d="M10 20v-5h4v5"/>',
@@ -477,7 +479,7 @@
         if (!t) return;
         if (!b.classList.contains("t-" + t.tipo)) {
           b.classList.add("t-" + t.tipo);
-          if (t.tipo === "vivo") b.insertAdjacentHTML("beforeend", '<i class="tg-nv-vivo" title="Dal vivo"></i>');
+          if (t.conVivo) b.insertAdjacentHTML("beforeend", '<i class="tg-nv-vivo" title="Dal vivo"></i>');
           b.insertAdjacentHTML("beforeend", '<span class="tg-nv-ok" title="Già provato">' + ico("check") + "</span>");
         }
         b.classList.toggle("fatto", !!v && t.ids.some(function (x) { return v.has(x); }));
@@ -772,28 +774,38 @@
     if (!cop || typeof window.go !== "function") return;
     var secs = [].slice.call(document.querySelectorAll("main section[id][data-t]"));
     var gruppi = [];
+    /* un gioco dal vivo dentro un gruppo di sottoschede esce dal gruppo e va in evidenza da solo */
+    var nav = {};   // gruppo della nav (data-g) -> tutte le sue sezioni, per la spunta e il pallino
     secs.forEach(function (s) {
       if (s.id === "inizio" || s.id === "res") return;
-      var g = s.dataset.g || s.id, x = gruppi.filter(function (y) { return y.g === g; })[0];
+      var g = s.dataset.g || s.id;
+      (nav[g] = nav[g] || []).push(s);
+      if (s.hasAttribute("data-vivo")) { gruppi.push({ g: "#" + s.id, secs: [s], vivo: true }); return; }
+      var x = gruppi.filter(function (y) { return y.g === g; })[0];
       if (x) x.secs.push(s); else gruppi.push({ g: g, secs: [s] });
     });
     TIPI = { inizio: { tipo: "inizio", ids: [] }, res: { tipo: "res", ids: [] } };
+    Object.keys(nav).forEach(function (g) {
+      var t = nav[g], v = t.some(function (s) { return s.hasAttribute("data-vivo"); });
+      TIPI[t[0].id] = { tipo: v && t.length === 1 ? "vivo" : "gioco", conVivo: v, ids: t.map(function (s) { return s.id; }) };
+    });
     document.body.classList.add("tg-con-cop");
     var pulito = function (t) { return (t || "").replace(/^\d+\s+/, "").replace(/[?:.]\s*$/, "").trim(); };
     var html = { vivo: "", giochi: "", prove: "" };
     gruppi.forEach(function (x) {
-      var s = x.secs[0], titolo = s.dataset.g || s.dataset.t, h2 = s.querySelector("h2");
-      var vivo = s.hasAttribute("data-vivo"), quiz = /^qz/.test(s.id) || x.g === "Quiz", sfida = s.id === "fin";
-      var sotto = x.secs.length > 1 ? x.secs.map(function (y) { return pulito(y.dataset.t); }).join(" · ")
+      var s = x.secs[0], vivo = !!x.vivo, titolo = vivo ? s.dataset.t : s.dataset.g || s.dataset.t, h2 = s.querySelector("h2");
+      var quiz = /^qz/.test(s.id) || x.g === "Quiz", sfida = s.id === "fin";
+      var sotto = x.secs.length > 3 ? x.secs.length + " giochi" : x.secs.length > 1 ? x.secs.map(function (y) { return pulito(y.dataset.t); }).join(" · ")
         : h2 && pulito(h2.textContent).toLowerCase() !== pulito(titolo).toLowerCase() ? pulito(h2.textContent) : "";
       /* niente sottotitolo che ripete solo le parole del titolo (SOAP o REST / SOAP e REST) */
       var parole = function (t) { return t.toLowerCase().split(/[^a-zà-ù0-9$]+/).filter(function (w) { return w.length > 2; }); };
-      if (sotto && parole(sotto).every(function (w) { return parole(titolo).indexOf(w) >= 0; })) sotto = "";
+      var dopo = sotto.split(": ").pop();   // «Laboratorio: branch e merge» sotto «Branch e merge»
+      if (sotto && parole(dopo).every(function (w) { return parole(titolo).indexOf(w) >= 0; })) sotto = "";
       /* il gioco in evidenza ha spazio: se il titolo non dice altro, la prima frase della consegna (fino a «:» o «.») */
       var lead = s.querySelector("p.lead");
       if (vivo && !sotto && lead) sotto = pulito(lead.textContent.split(/[:.](\s|$)/)[0]);
       var tipo = vivo ? "dal vivo" : quiz ? "quiz" : sfida ? "sfida" : "gioco";
-      TIPI[s.id] = { tipo: tipo === "dal vivo" ? "vivo" : tipo, ids: x.secs.map(function (y) { return y.id; }) };
+      if (quiz || sfida) TIPI[s.id].tipo = tipo;
       var fig = quiz || sfida ? '<span class="tg-att-ico">' + ico(tipoScheda(s)) + "</span>" : '<span class="tg-mini" data-mini="' + esc(s.id) + '"></span>';
       var h = '<button type="button" class="tg-att' + (vivo ? " vivo" : "") + " t-" + tipo.replace(" ", "-") + '" data-s="' + esc(s.id) + '" data-ids="' +
         esc(x.secs.map(function (y) { return y.id; }).join(" ")) + '">' + fig +
