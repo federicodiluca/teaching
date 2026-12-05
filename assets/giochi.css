@@ -1625,3 +1625,15 @@ svg.gu { width: 100%; max-width: 640px; display: block; margin: 8px auto; }
 .pz-q code { font: 600 13px var(--tg-mono); } .pz-ops .btn { font-family: var(--tg-mono); } .pz-ops .btn.no { border-color: var(--tg-ko); color: var(--tg-ko); }
 @media (prefers-reduced-motion: reduce) { .pz-c.nuovo { animation: none; } }
 @media (max-width: 640px) { .pz-due { grid-template-columns: 1fr; } }
+/* php: il viaggio del form */
+.fv-tre { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 10px; align-items: start; margin-top: 8px; }
+.fv-tre > div { border: 2px solid var(--tg-line); border-radius: 12px; padding: 10px; display: grid; gap: 6px; min-width: 0; }
+.fv-br { border-color: var(--tg-acc) !important; } .fv-srv { border-color: var(--tg-hl) !important; } .fv-req { border-style: dashed !important; }
+.fv-url { font: 12px var(--tg-mono); padding: 4px 8px; border-radius: 14px; background: color-mix(in srgb, var(--tg-line) 40%, var(--tg-paper)); overflow-wrap: anywhere; }
+.fv-nav { display: flex; flex-wrap: wrap; gap: 4px; } .fv-nav .btn { padding: 3px 8px; font-size: 12px; min-height: 0; }
+.fv-pag { min-height: 90px; padding: 8px; border-radius: 8px; background: #fff; color: #111; font-size: 13px; } .fv-pag form { display: grid; gap: 6px; } .fv-pag label { display: grid; gap: 2px; }
+.fv-pag input { border: 1px solid #999; border-radius: 4px; padding: 3px 6px; font: inherit; } .fv-pag small { color: #666; font: 11px var(--tg-mono); } .fv-pag .btn { justify-self: start; }
+.fv-jar { font-size: 12px; color: var(--tg-mute); overflow-wrap: anywhere; } .fv-jar code { font: 11px var(--tg-mono); }
+.fv-tre pre { margin: 0; padding: 8px; border-radius: 8px; background: #0f172a; color: #e2e8f0; font: 11.5px/1.5 var(--tg-mono); white-space: pre-wrap; overflow-wrap: anywhere; min-height: 2.5em; }
+.fv-tre mark { background: #854d0e; color: #fef9c3; border-radius: 3px; padding: 0 2px; }
+@media (max-width: 860px) { .fv-tre { grid-template-columns: 1fr; } }

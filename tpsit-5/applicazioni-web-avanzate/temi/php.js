@@ -2,6 +2,7 @@
    - arrivaLab(el, etichetta): un file sul server e una richiesta HTTP; si sceglie che cosa arriva al browser
      (il PHP non arriva mai: arriva l'HTML che produce), poi si vede la pagina.
    - arrayLab(el, etichetta): l'array PHP dal vivo, chiavi automatiche, unset, chiavi stringa e foreach.
+   - formLab(el, etichetta): il viaggio del form, GET e POST, il cookie di sessione e $_SESSION fino al logout.
    Gli stili sono in assets/giochi.css (sezione "php"). */
 
 /* ---------- che cosa arriva al browser? ---------- */
@@ -107,4 +108,64 @@ function arrayLab(el, label = 'L\'array PHP dal vivo') {
   });
   $q('.mt').onchange = () => carica(+$q('.mt').value);
   up(); carica(0);
+}
+
+/* ---------- il viaggio del form ----------
+   formLab(el, etichetta): browser, richiesta HTTP e server affiancati. Si compilano i form (ricerca con GET, login
+   con POST), si visita l'area riservata, si esce: si vede dove viaggiano i dati, il cookie di sessione e $_SESSION. */
+const FV_OB = [['get', 'Cercate un prodotto: il form usa GET (guardate la barra dell\'indirizzo)'], ['login', 'Fate il login (utente anna, password segreta): il form usa POST'], ['area', 'Aprite l\'area riservata dopo il login: il browser rimanda il cookie'], ['logout', 'Uscite e provate di nuovo l\'area riservata']];
+function formLab(el, label = 'Il viaggio del form') {
+  const st = stat(label);
+  let S;
+  el.innerHTML = `<div class="card fvlab">${turn()}<ul class="sk-ob fv-ob"></ul>
+   <div class="fv-tre"><div class="fv-br"><b>💻 Browser</b><div class="fv-url"></div><div class="fv-nav"><button class="btn sec" data-v="cerca">Ricerca</button><button class="btn sec" data-v="login">Login</button><button class="btn sec" data-v="area">Area riservata</button><button class="btn sec" data-v="logout">Esci</button></div><div class="fv-pag"></div><div class="fv-jar"></div></div>
+   <div class="fv-req"><b>📨 Richiesta HTTP</b><pre></pre><b>📩 Risposta</b><pre class="fv-risp"></pre></div>
+   <div class="fv-srv"><b>🖥️ Server PHP</b><pre></pre></div></div><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.fvlab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Percorsi completati: ${st.ok} su ${st.tot}`;
+  const arr = o => { const k = Object.keys(o); return k.length ? `[${k.map(x => `'${x}' => '${o[x]}'`).join(', ')}]` : '[]'; };
+  function pagina(p, testo) {
+    S.pag = p;
+    const html = { cerca: '<form data-f="cerca"><label>Cerca <input name="q" value="scarpe"></label> <button class="btn">Cerca</button></form><small>&lt;form action="cerca.php" method="get"&gt;</small>',
+      login: '<form data-f="login"><label>Utente <input name="utente" value="anna"></label><label>Password <input name="password" type="password" value="segreta"></label> <button class="btn">Entra</button></form><small>&lt;form action="login.php" method="post"&gt;</small>' }[p];
+    $q('.fv-pag').innerHTML = html || `<div class="fv-txt">${testo}</div>`;
+  }
+  function richiesta(met, path, q = {}, body = {}) {
+    const qs = new URLSearchParams(q).toString(), bs = new URLSearchParams(body).toString(), url = path + (qs ? '?' + qs : '');
+    $q('.fv-url').innerHTML = `🔒 negozio.example${escH(url)}`;
+    $q('.fv-req pre').innerHTML = `<b>${met} ${escH(url)} HTTP/1.1</b>\nHost: negozio.example${S.cookie ? `\n<mark>Cookie: PHPSESSID=${S.cookie}</mark>` : ''}${bs ? `\nContent-Type: application/x-www-form-urlencoded\n\n<mark>${escH(bs)}</mark>` : ''}`;
+    const sess = S.cookie && S.sessioni[S.cookie] ? S.sessioni[S.cookie] : null;
+    let risp = '', txt = '', setc = '', sessione = sess ? { ...sess } : {}, msg = '';
+    if (path === '/cerca.php') { risp = '200 OK'; txt = `Risultati per «${escH(q.q)}»: 12 prodotti.`; S.fatti.get = true; msg = 'Con GET i dati del form finiscono nell\'URL, dopo il punto interrogativo: si vedono, restano nella cronologia e si possono salvare nei preferiti.'; }
+    else if (path === '/login.php' && met === 'POST') {
+      if (body.utente === 'anna' && body.password === 'segreta') { const id = S.cookie || Math.random().toString(16).slice(2, 10); if (!S.cookie) setc = `Set-Cookie: PHPSESSID=${id}`; S.cookie = id; S.sessioni[id] = { utente: 'anna' }; sessione = { utente: 'anna' };
+        risp = '302 Found → /area.php'; txt = 'Login riuscito.'; S.fatti.login = true; msg = 'Con POST i dati viaggiano nel corpo della richiesta, non nell\'URL. Il server salva l\'utente in $_SESSION e manda al browser il cookie con l\'identificativo della sessione.'; }
+      else { risp = '200 OK'; txt = 'Utente o password sbagliati.'; msg = 'Credenziali sbagliate: niente sessione. (Utente anna, password segreta.)'; } }
+    else if (path === '/area.php') {
+      if (sess && sess.utente) { risp = '200 OK'; txt = `Benvenuta, ${sess.utente}! Questa è l'area riservata.`; if (S.fatti.login) S.fatti.area = true; msg = 'Il browser ha rimandato da solo il cookie PHPSESSID: con quello il server ritrova la sessione e sa chi siete. HTTP da solo non ricorda niente.'; }
+      else { risp = '302 Found → /login.php'; txt = 'Accesso negato: prima fate il login.'; if (S.fatti.uscito) S.fatti.logout = true; msg = S.fatti.uscito ? 'Dopo session_destroy() la sessione non esiste più: il cookie non basta, l\'area riservata vi rimanda al login.' : 'Nessuna sessione con un utente: il server vi rimanda al login.'; } }
+    else if (path === '/logout.php') { if (S.cookie) delete S.sessioni[S.cookie]; sessione = {}; risp = '302 Found → /login.php'; txt = 'Siete usciti.'; S.fatti.uscito = !!S.fatti.login; msg = 'session_destroy() cancella i dati della sessione sul server. Ora riprovate ad aprire l\'area riservata.'; }
+    else { risp = '200 OK'; txt = ''; }
+    $q('.fv-risp').innerHTML = `<b>HTTP/1.1 ${risp}</b>${setc ? `\n<mark>${setc}</mark>` : ''}`;
+    $q('.fv-srv pre').innerHTML = `$_GET     = ${escH(arr(q))}\n$_POST    = ${escH(arr(body))}\n$_COOKIE  = ${escH(arr(S.cookie && met ? { PHPSESSID: S.cookie } : {}))}\n$_SESSION = ${escH(arr(sessione))}`;
+    if (path === '/login.php' && met === 'GET') pagina('login'); else if (path === '/cerca.php' && !qs) pagina('cerca'); else pagina('ris', txt);
+    if (path === '/cerca.php' && !qs) msg = '';
+    return msg;
+  }
+  function controlla(msg) {
+    const m = $q('.msg'); $q('.fv-ob').innerHTML = FV_OB.map(([k, t]) => `<li class="${S.fatti[k] ? 'ok' : ''}">${S.fatti[k] ? '✓' : '○'} ${t}</li>`).join('');
+    $q('.fv-jar').innerHTML = `🍪 Cookie salvati: ${S.cookie ? `<code>PHPSESSID=${S.cookie}</code>` : 'nessuno'}`;
+    if (FV_OB.every(([k]) => S.fatti[k]) && !S.finito) { S.finito = true; st.tot++; st.ok++; up(); m.textContent = (msg ? msg + ' ' : '') + 'Percorso completato!'; m.style.color = 'var(--ok)'; return; }
+    if (msg) { m.textContent = msg; m.style.color = 'var(--ink)'; }
+  }
+  c.addEventListener('submit', e => {
+    e.preventDefault(); const f = e.target.closest('[data-f]'); if (!f) return; const d = Object.fromEntries(new FormData(f));
+    controlla(f.dataset.f === 'cerca' ? richiesta('GET', '/cerca.php', d) : richiesta('POST', '/login.php', {}, d));
+  });
+  c.addEventListener('click', e => {
+    const v = e.target.closest('[data-v]'); if (!v) return;
+    const p = { cerca: ['/cerca.php'], login: ['/login.php'], area: ['/area.php'], logout: ['/logout.php'] }[v.dataset.v];
+    controlla(richiesta('GET', p[0]));
+  });
+  S = { cookie: null, sessioni: {}, fatti: {}, finito: false };
+  up(); controlla(richiesta('GET', '/cerca.php')); $q('.msg').textContent = 'Seguite gli obiettivi: compilate i form e usate i link del browser.'; $q('.msg').style.color = 'var(--mute)';
 }
