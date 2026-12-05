@@ -3,6 +3,7 @@
      (il PHP non arriva mai: arriva l'HTML che produce), poi si vede la pagina.
    - arrayLab(el, etichetta): l'array PHP dal vivo, chiavi automatiche, unset, chiavi stringa e foreach.
    - formLab(el, etichetta): il viaggio del form, GET e POST, il cookie di sessione e $_SESSION fino al logout.
+   - injLab(el, etichetta): la SQL injection dal vivo, query concatenata contro query preparata.
    Gli stili sono in assets/giochi.css (sezione "php"). */
 
 /* ---------- che cosa arriva al browser? ---------- */
@@ -168,4 +169,63 @@ function formLab(el, label = 'Il viaggio del form') {
   });
   S = { cookie: null, sessioni: {}, fatti: {}, finito: false };
   up(); controlla(richiesta('GET', '/cerca.php')); $q('.msg').textContent = 'Seguite gli obiettivi: compilate i form e usate i link del browser.'; $q('.msg').style.color = 'var(--mute)';
+}
+
+/* ---------- la SQL injection dal vivo ----------
+   injLab(el, etichetta): un login su una tabella di utenti. Con la query concatenata l'input diventa codice SQL
+   (e si può entrare senza password); con la query preparata resta un dato. Si vedono l'SQL e le righe restituite. */
+const IN_UTENTI = [{ id: 1, utente: 'admin', password: 'Zx9!kQ2#lunga' }, { id: 2, utente: 'anna', password: 'segreta' }, { id: 3, utente: 'luca', password: 'pizza123' }];
+const IN_OB = [['ok', 'Entrate come anna con la sua password (segreta)'], ['admin', 'Con la query concatenata, entrate come admin senza conoscere la password'], ['tutti', 'Con la query concatenata, fatevi restituire tutte le righe della tabella'], ['difesa', 'Passate alla query preparata e riprovate un attacco: non funziona più']];
+function inSql(where, riga) {
+  // tokenizzatore e valutatore per WHERE con =, <>, AND, OR, NOT, parentesi e commenti (# e "-- ")
+  const T = []; let i = 0;
+  while (i < where.length) { const ch = where[i];
+    if (/\s/.test(ch)) { i++; continue; }
+    if (ch === '#' || (where.startsWith('--', i) && (i + 2 >= where.length || /\s/.test(where[i + 2])))) break;
+    if (ch === "'") { let s = ''; i++; for (;;) { if (i >= where.length) throw 'stringa non chiusa'; if (where[i] === "'" && where[i + 1] === "'") { s += "'"; i += 2; continue; } if (where[i] === "'") { i++; break; } s += where[i++]; } T.push({ t: 's', v: s }); continue; }
+    if (/\d/.test(ch)) { let s = ''; while (i < where.length && /\d/.test(where[i])) s += where[i++]; T.push({ t: 'n', v: +s }); continue; }
+    if (/[A-Za-z_]/.test(ch)) { let s = ''; while (i < where.length && /\w/.test(where[i])) s += where[i++]; const u = s.toUpperCase(); T.push(['AND', 'OR', 'NOT'].includes(u) ? { t: u } : { t: 'id', v: s.toLowerCase() }); continue; }
+    if (where.startsWith('<>', i) || where.startsWith('!=', i)) { T.push({ t: '<>' }); i += 2; continue; }
+    if ('=()'.includes(ch)) { T.push({ t: ch }); i++; continue; }
+    throw ch === '-' ? 'simbolo inatteso «-» (in MySQL il commento -- vuole uno spazio dopo)' : `simbolo inatteso «${ch}»`; }
+  let p = 0; const pk = () => T[p] || { t: 'fine' };
+  const val = () => { const x = T[p++]; if (!x) throw 'query incompleta'; if (x.t === 's' || x.t === 'n') return x.v; if (x.t === 'id') { if (!(x.v in riga)) throw `colonna sconosciuta «${x.v}»`; return riga[x.v]; } throw 'query non valida'; };
+  const fattore = () => { if (pk().t === 'NOT') { p++; return !fattore(); } if (pk().t === '(') { p++; const v = expr(); if (pk().t !== ')') throw 'parentesi non chiusa'; p++; return v; }
+    const a = val(), op = T[p++]; if (!op || (op.t !== '=' && op.t !== '<>')) throw 'manca un confronto'; const b = val(); const eq = String(a) === String(b); return op.t === '=' ? eq : !eq; };
+  const termine = () => { let v = fattore(); while (pk().t === 'AND') { p++; const w = fattore(); v = v && w; } return v; };
+  const expr = () => { let v = termine(); while (pk().t === 'OR') { p++; const w = termine(); v = v || w; } return v; };
+  const r = expr(); if (p < T.length) throw 'query non valida'; return r;
+}
+function injLab(el, label = 'La SQL injection dal vivo') {
+  const st = stat(label);
+  let prep = false, fatti = {}, finito = false;
+  el.innerHTML = `<div class="card inlab">${turn()}<ul class="sk-ob in-ob"></ul>
+   <div class="row"><button class="btn sec" data-m="0">Query concatenata</button><button class="btn sec" data-m="1">Query preparata (PDO)</button></div>
+   <div class="in-due"><form class="in-form"><b>🔐 Login</b><label>Utente <input name="u" autocomplete="off" spellcheck="false" value="anna"></label><label>Password <input name="p" autocomplete="off" spellcheck="false" value=""></label><button class="btn">Entra</button><small>La password si vede in chiaro solo per l'esercizio.</small></form>
+   <div><pre class="in-php"></pre><small class="in-tit">La query che arriva al database</small><pre class="in-sql"></pre></div></div>
+   <table class="in-tab"></table><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.inlab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Percorsi completati: ${st.ok} su ${st.tot}`;
+  function codice() {
+    c.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', +b.dataset.m === +prep));
+    $q('.in-php').textContent = prep ? '$st = $pdo->prepare(\n  "SELECT * FROM utenti WHERE utente = ? AND password = ?");\n$st->execute([$_POST[\'u\'], $_POST[\'p\']]);' : '$sql = "SELECT * FROM utenti WHERE utente = \'" . $_POST[\'u\']\n     . "\' AND password = \'" . $_POST[\'p\'] . "\'";\n$ris = $pdo->query($sql);';
+  }
+  function tabella(righe) { $q('.in-tab').innerHTML = `<caption>Tabella utenti (le righe restituite sono evidenziate; le password sono nascoste)</caption><tr><th>id</th><th>utente</th><th>password</th></tr>${IN_UTENTI.map(r => `<tr class="${righe && righe.includes(r) ? 'si' : ''}"><td>${r.id}</td><td>${r.utente}</td><td>••••••</td></tr>`).join('')}`; }
+  function obiettivi() { $q('.in-ob').innerHTML = IN_OB.map(([k, t]) => `<li class="${fatti[k] ? 'ok' : ''}">${fatti[k] ? '✓' : '○'} ${t}</li>`).join(''); }
+  function prova(u, pw) {
+    const m = $q('.msg'), att = /['#]|--/.test(u + pw); let righe, err = '';
+    if (prep) { $q('.in-sql').innerHTML = `SELECT * FROM utenti WHERE utente = ? AND password = ?\n<span class="in-dato">? = ${escH(JSON.stringify(u))}</span>  <span class="in-dato">? = ${escH(JSON.stringify(pw))}</span>`; righe = IN_UTENTI.filter(r => r.utente === u && r.password === pw); }
+    else { const where = `utente = '${u}' AND password = '${pw}'`;
+      $q('.in-sql').innerHTML = `SELECT * FROM utenti WHERE utente = '<mark>${escH(u)}</mark>' AND password = '<mark>${escH(pw)}</mark>'`;
+      try { righe = IN_UTENTI.filter(r => inSql(where, r)); } catch (e) { err = e; righe = []; } }
+    tabella(righe);
+    if (err) { m.textContent = `Errore SQL: ${err}. Un errore così con un apice è il primo segnale che l'input finisce dentro la query.`; m.style.color = 'var(--ko)'; }
+    else if (!righe.length) { m.textContent = prep && att ? 'Nessuna riga: con la query preparata l\'input è solo un dato, si cerca un utente che si chiama proprio così. Attacco fallito.' : 'Nessuna riga: accesso negato.'; m.style.color = 'var(--ko)'; if (prep && att) fatti.difesa = true; }
+    else { const chi = righe[0].utente; m.textContent = `Accesso come ${chi}${righe.length > 1 ? ` (la query ha restituito ${righe.length} righe: il codice prende la prima)` : ''}.` + (att && !prep ? ' L\'input ha cambiato la struttura della query: questa è la SQL injection.' : ''); m.style.color = att && !prep ? 'var(--ko)' : 'var(--ok)';
+      if (!att && chi === 'anna') fatti.ok = true; if (!prep && att && chi === 'admin' && pw !== IN_UTENTI[0].password) fatti.admin = true; if (!prep && righe.length === IN_UTENTI.length) fatti.tutti = true; }
+    obiettivi();
+    if (IN_OB.every(([k]) => fatti[k]) && !finito) { finito = true; st.tot++; st.ok++; up(); m.textContent += ' Percorso completato: per i dati che arrivano dagli utenti si usano sempre le query preparate.'; m.style.color = 'var(--ok)'; }
+  }
+  c.addEventListener('submit', e => { e.preventDefault(); const d = new FormData($q('.in-form')); prova(d.get('u'), d.get('p')); });
+  c.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; prep = b.dataset.m === '1'; codice(); $q('.in-sql').textContent = ''; tabella(null); $q('.msg').textContent = ''; });
+  up(); codice(); tabella(null); obiettivi();
 }
