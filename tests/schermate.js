@@ -40,7 +40,7 @@ async function provini(browser, files, nome, cols, w) {
   await page.goto(base + "informatica-1/sistemi-operativi/storia-e-licenze/#st1"); await page.waitForTimeout(200);
   await page.click("#ov"); await snap("riordino");
   await page.goto(base + "informatica-1/reti/la-rete-e-i-suoi-pezzi/#c2"); await page.waitForTimeout(200);
-  await page.click(".pool .chip >> nth=0"); await snap("smistamento");
+  await page.click("section.on .pool .chip >> nth=0"); await snap("smistamento");   // section.on: in copertina ci sono le copie inerti dei giochi
   await page.goto(base + "informatica-1/reti/la-rete-e-i-suoi-pezzi/#res"); await page.waitForTimeout(200); await snap("risultato");
   await page.goto(base + "informatica-1/computer-e-codici/immagini-e-video/#s1"); await page.waitForTimeout(200); await snap("pixel");
   await page.goto(base + "informatica-1/computer-e-codici/logica-e-tavole-di-verita/#s1"); await page.waitForTimeout(200); await snap("tavole");

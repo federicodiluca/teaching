@@ -790,11 +790,12 @@
       TIPI[t[0].id] = { tipo: v && t.length === 1 ? "vivo" : "gioco", conVivo: v, ids: t.map(function (s) { return s.id; }) };
     });
     document.body.classList.add("tg-con-cop");
-    var pulito = function (t) { return (t || "").replace(/^\d+[a-z]?\s+/, "").replace(/[?:.]\s*$/, "").trim(); };
+    var senzaNumero = function (t) { return (t || "").replace(/^\d+[a-z]?[.\s]\s*/, ""); };   // «2b Sul grafico», «2. Allenatore»
+    var pulito = function (t) { return senzaNumero(t).replace(/[?:.]\s*$/, "").trim(); };
     var html = { vivo: "", giochi: "", prove: "" };
     gruppi.forEach(function (x) {
-      var s = x.secs[0], vivo = !!x.vivo, titolo = vivo ? s.dataset.t.replace(/^\d+[a-z]?\s+/, "") : s.dataset.g || s.dataset.t, h2 = s.querySelector("h2");
-      var quiz = /^qz/.test(s.id) || x.g === "Quiz", sfida = s.id === "fin";
+      var s = x.secs[0], vivo = !!x.vivo, titolo = senzaNumero(vivo ? s.dataset.t : s.dataset.g || s.dataset.t), h2 = s.querySelector("h2");
+      var quiz = /^qz/.test(s.id) || x.g === "Quiz", sfida = s.id === "fin" || x.secs.length === 1 && tipoScheda(s) === "stopwatch";   // anche la «Missione finale» delle pagine più vecchie
       var sotto = x.secs.length > 3 ? x.secs.length + " giochi" : x.secs.length > 1 ? x.secs.map(function (y) { return pulito(y.dataset.t); }).join(" · ")
         : h2 && pulito(h2.textContent).toLowerCase() !== pulito(titolo).toLowerCase() ? pulito(h2.textContent) : "";
       /* niente sottotitolo che ripete solo le parole del titolo (SOAP o REST / SOAP e REST) */

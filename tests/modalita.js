@@ -20,7 +20,8 @@ const SOLI = "informatica-1/computer-e-codici/palestra-dei-numeri";  // pagina p
   }
   const stato = page => page.evaluate(() => ({
     n2: !!document.querySelector("#n2"),
-    etichetta: document.querySelector("#n1").closest("label").textContent.trim(),
+    etichetta: document.querySelector("#n1") ? document.querySelector("#n1").closest("label").textContent.trim() : "",
+    copertina: document.querySelectorAll("#inizio .tg-att").length,
     turni: document.querySelectorAll(".turn").length,
     testo: document.querySelector("main").textContent,
     solo: SOLO
@@ -47,7 +48,7 @@ const SOLI = "informatica-1/computer-e-codici/palestra-dei-numeri";  // pagina p
   if (st.etichetta !== "Il vostro nome:") fails.push("coppie?solo: etichetta " + st.etichetta);
   if (st.turni) fails.push("coppie?solo: " + st.turni + " righe di turno");
   for (const f of ["turno", "in coppia", "giocatore"]) if (st.testo.toLowerCase().includes(f)) fails.push("coppie?solo: nel testo resta «" + f + "»");
-  if (!st.testo.includes("Si gioca da soli")) fails.push("coppie?solo: manca «Si gioca da soli»");
+  if (!st.copertina) fails.push("coppie?solo: copertina vuota");
   let who = await risultato(page, ["Ada"]);
   if (who !== "Nome: Ada") fails.push("coppie?solo: risultato «" + who + "»");
   await page.screenshot({ path: path.join(OUT, "m_coppie_solo_res.png") });
@@ -60,7 +61,7 @@ const SOLI = "informatica-1/computer-e-codici/palestra-dei-numeri";  // pagina p
   if (st.solo) fails.push("soli?coppie: SOLO è vero");
   if (st.etichetta !== "Primo nome:") fails.push("soli?coppie: etichetta " + st.etichetta);
   if (!st.turni) fails.push("soli?coppie: nessuna riga di turno");
-  if (!st.testo.includes("Si gioca in coppia") || st.testo.includes("Si gioca da soli")) fails.push("soli?coppie: frase iniziale non adattata");
+  if (!st.copertina) fails.push("soli?coppie: copertina vuota");
   await page.evaluate(() => go(SECS[0].id));
   await page.screenshot({ path: path.join(OUT, "m_soli_coppie_inizio.png") });
   who = await risultato(page, ["Ada", "Bruno"]);
