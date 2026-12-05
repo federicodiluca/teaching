@@ -10,6 +10,7 @@
 <section id="d1" data-g="Operatori" data-t="1 Calcoli"><h2>Operatori aritmetici e abbreviazioni</h2><p class="lead">Eseguite a mano: premete «Altro esercizio» per cambiare.</p><div id="ope"></div></section>
 <section id="e1" data-g="Input e output" data-t="1 Che cosa stampa"><h2>Stampare testo e valori</h2><p class="lead">Scegliete l'output giusto.</p><div id="out"></div></section>
 <section id="e2" data-g="Input e output" data-t="2 Ore e minuti"><h2>Un programma completo</h2><p class="lead">Calcolate come fa il programma con / e %: premete «Altro esercizio» per cambiare.</p><div id="orm"></div></section>
+<section id="cn" data-vivo data-g="La console dal vivo" data-t="La console dal vivo"><h2>La console dal vivo</h2><p class="lead">Eseguite il programma una riga alla volta: al cin scrivete voi nella console e guardate le variabili riempirsi nella RAM. Con «Prevedi» dovete anticipare che cosa scrive ogni cout.</p><div id="cns"></div></section>
 <section id="f1" data-g="Errori tipici" data-t="1 Caccia all'errore"><h2>Gli errori più frequenti</h2><p class="lead">Fate clic sulla riga sbagliata.</p><div id="hun"></div></section>
 <section id="f2" data-g="Errori tipici" data-t="2 Messaggi del compilatore"><h2>Leggere i messaggi di errore</h2><p class="lead">Che cosa significa il messaggio?</p><div id="msg"></div></section>
 <section id="qz1" data-g="Quiz" data-t="1 Vero o falso"><h2>Vero o falso?</h2><p class="lead">Scegliete e premete «Controlla». Dopo ogni risposta potete leggere la spiegazione.</p><div id="vf"></div></section>
@@ -34,5 +35,6 @@ mount($('#orm'),oreMin,'Ore e minuti');
 hunt($('#hun'),huntBase,'Gli errori più frequenti');
 mount($('#msg'),scGen(D.MSG,D.MSG_OPTS,'Messaggio del compilatore:','Significato'),'Leggere i messaggi di errore');
 quiz();
+consoleLab($('#cns'), 'La console dal vivo');
 mission($('#tot'),[...mcAll(),...vfAll(),divInt,divInt,compostoGen,compostoGen,oreMin,...Array(2).fill(scGen(D.TIP,D.TIP_OPTS,'Tipo C++ del valore','Tipo'))],'Sfida finale',12);
 </script></body></html>

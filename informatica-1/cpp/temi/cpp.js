@@ -1,7 +1,9 @@
 /* Generatori di esercizi per le attività su C++ (primi passi, selezione, iterazione).
    Solo definizioni: va caricato dopo assets/giochi.js, che fornisce rnd, pick, shuffle, fmt, P...
    Ogni generatore restituisce {q, fields, sol, sl} come richiesto da mount() in giochi.js;
-   le funzioni huntXxx() restituiscono {t, lines, bad, why} come richiesto da hunt(). */
+   le funzioni huntXxx() restituiscono {t, lines, bad, why} come richiesto da hunt().
+   Giochi dal vivo: catenaLab (preprocessore, compilatore, linker, esecuzione) e consoleLab (cin e cout con la RAM);
+   gli stili sono in assets/giochi.css (sezione "cpp"). */
 
 const COD = s => `<code>${s}</code>`;
 
@@ -260,4 +262,125 @@ function ppElseIf() {
       S(3, { voto: v }, '', `${v} &gt;= 6 è falso: resta l'else.`); S(6, { voto: v }, 'Insufficiente');
     }
   };
+}
+
+/* ---------- dal sorgente all'eseguibile ----------
+   catenaLab(el, etichetta): main.cpp passa per preprocessore, compilatore, linker ed esecuzione. Si prevede dove si
+   ferma; se arriva in fondo, si vede l'output e se c'è un errore logico. Messaggi come quelli di g++ (Code::Blocks). */
+const CT_CASI = [
+  { code: ['#include <iostrem>', 'using namespace std;', 'int main() {', '    cout << "Ciao";', '    return 0;', '}'], stop: 'pre', msg: 'main.cpp:1:10: fatal error: iostrem: No such file or directory', y: 'Il preprocessore esegue le righe con # e cerca il file iostrem: non esiste (si scrive iostream). Si ferma subito.' },
+  { code: ['#include <iostream>', 'using namespace std;', 'int main() {', '    int n = 5', '    cout << n * 2;', '    return 0;', '}'], stop: 'comp', msg: 'main.cpp:4:14: error: expected \',\' or \';\' before \'cout\'', y: 'Manca il punto e virgola: è un errore di sintassi e lo trova il compilatore, con il numero di riga.' },
+  { code: ['#include <iostream>', 'using namespace std;', 'int main() {', '    Cout << "Ciao";', '    return 0;', '}'], stop: 'comp', msg: 'main.cpp:4:5: error: \'Cout\' was not declared in this scope', y: 'Il C++ distingue maiuscole e minuscole: Cout non esiste. Errore di sintassi, lo trova il compilatore.' },
+  { code: ['using namespace std;', 'int main() {', '    cout << "Ciao";', '    return 0;', '}'], stop: 'comp', msg: 'main.cpp:3:5: error: \'cout\' was not declared in this scope', y: 'Senza #include <iostream> il compilatore non sa che cosa sia cout.' },
+  { code: ['#include <iostream>', 'using namespace std;', 'void saluta();', 'int main() {', '    saluta();', '    return 0;', '}'], stop: 'link', msg: 'main.o: undefined reference to `saluta()\'\ncollect2.exe: error: ld returned 1 exit status', y: 'La funzione è dichiarata, quindi il compilatore è contento; ma il suo codice non c\'è da nessuna parte e il linker non sa che cosa collegare.' },
+  { code: ['#include <iostream>', 'using namespace std;', 'int Main() {', '    cout << "Ciao";', '    return 0;', '}'], stop: 'link', msg: 'undefined reference to `WinMain\'\ncollect2.exe: error: ld returned 1 exit status', y: 'Main con la maiuscola è una funzione qualsiasi: compila. Ma per creare l\'eseguibile serve main, e il linker non lo trova.' },
+  { code: ['#include <iostream>', 'using namespace std;', 'int main() {', '    int a = 10, b = 0;', '    cout << a / b;', '    return 0;', '}'], stop: 'run', msg: 'Process returned -1073741676 (0xC0000094)', y: 'La sintassi è giusta e l\'eseguibile viene creato. La divisione intera per zero succede mentre il programma gira: si blocca (errore di esecuzione).' },
+  { code: ['#include <iostream>', 'using namespace std;', 'int main() {', '    int a = 6, b = 8;', '    cout << "Media: " << (a + b) / 3;', '    return 0;', '}'], stop: 'fine', out: 'Media: 4', logico: true, y: 'Arriva in fondo senza errori, ma la media di due numeri si divide per 2: è un errore logico. Il computer fa quello che scriviamo, non quello che intendiamo.' },
+  { code: ['#include <iostream>', 'using namespace std;', 'int main() {', '    int lato = 4;', '    cout << "Area: " << lato * lato;', '    return 0;', '}'], stop: 'fine', out: 'Area: 16', y: 'Tutto giusto: preprocessore, compilatore e linker producono main.exe, che stampa l\'area.' },
+  { code: ['#include <iostream>', 'using namespace std;', 'int main() {', '    int ore = 130 / 60, min = 130 % 60;', '    cout << ore << " h " << min << " min";', '    return 0;', '}'], stop: 'fine', out: '2 h 10 min', y: 'Tutto giusto: 130 / 60 tra interi fa 2, il resto 130 % 60 fa 10.' },
+  { code: ['#include <iostream>', 'using namespace std;', 'int main() {', '    double prezzo = 20;', '    cout << "Scontato: " << prezzo * 20 / 100;', '    return 0;', '}'], stop: 'fine', out: 'Scontato: 4', logico: true, y: 'Arriva in fondo, ma calcola lo sconto (4), non il prezzo scontato (16): errore logico. Si scopre provando con dati di cui si conosce il risultato.' }
+];
+function catenaLab(el, label = 'La catena di montaggio') {
+  const st = stat(label);
+  let caso, last = -1, timer;
+  const ST = [['📄', 'main.cpp', 'il sorgente', ''], ['#️⃣', 'Preprocessore', 'le righe con #', 'pre'], ['⚙️', 'Compilatore', 'controlla la sintassi', 'comp'], ['📦', 'main.o', 'codice oggetto', ''], ['🔗', 'Linker', 'unisce le librerie', 'link'], ['▶️', 'main.exe', 'l\'esecuzione', 'run']];
+  const OPZ = [['pre', '#️⃣ Si ferma il preprocessore'], ['comp', '⚙️ Si ferma il compilatore'], ['link', '🔗 Si ferma il linker'], ['run', '▶️ Parte, ma si blocca mentre gira'], ['fine', '✅ Arriva in fondo e stampa']];
+  el.innerHTML = `<div class="card ctlab">${turn()}<div class="ct-via">${ST.map(([i, b, s], k) => `<div class="ct-st" data-k="${k}"><i>${i}</i><b>${b}</b><small>${s}</small></div>`).join('')}</div>
+   <pre class="ct-code"></pre><p class="ct-dom">Dove si ferma?</p><div class="ct-opz">${OPZ.map(([k, t]) => `<button class="btn sec" data-o="${k}">${t}</button>`).join('')}</div>
+   <pre class="ct-term" hidden></pre><p class="msg"></p><div class="row"><button class="btn sec ct-alt">Altro programma</button></div><div class="stat"></div></div>`;
+  const c = el.querySelector('.ctlab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Previsioni giuste: ${st.ok} su ${st.tot}`;
+  function nuovo() {
+    clearTimeout(timer); let i; do { i = rnd(0, CT_CASI.length - 1); } while (i === last); last = i; caso = CT_CASI[i];
+    $q('.ct-code').textContent = caso.code.join('\n'); c.querySelectorAll('.ct-st').forEach(s => s.className = 'ct-st');
+    c.querySelectorAll('[data-o]').forEach(b => { b.disabled = false; b.className = 'btn sec'; }); $q('.ct-term').hidden = true; $q('.msg').textContent = '';
+  }
+  function viaggio(o) {
+    const ok = o === caso.stop; st.tot++; if (ok) st.ok++; up();
+    c.querySelectorAll('[data-o]').forEach(b => { b.disabled = true; b.classList.toggle('ok', b.dataset.o === caso.stop); b.classList.toggle('ko', b.dataset.o === o && !ok); });
+    const fine = { pre: 1, comp: 2, link: 4, run: 5, fine: 5 }[caso.stop], s$ = [...c.querySelectorAll('.ct-st')]; let k = 0;
+    const passo = () => {
+      const errore = k === fine && caso.stop !== 'fine'; s$[k].classList.add(errore ? 'ko' : 'ok');
+      if (k < fine) { k++; timer = setTimeout(passo, 420); return; }
+      const t = $q('.ct-term'); t.hidden = false; t.className = 'ct-term' + (caso.stop !== 'fine' ? ' ko' : caso.logico ? ' log' : '');
+      t.textContent = caso.stop === 'fine' ? caso.out + (caso.logico ? '\n\n⚠ risultato sbagliato: errore logico' : '') : caso.msg;
+      const m = $q('.msg'); m.textContent = (ok ? 'Giusto! ' : 'No. ') + caso.y + (['pre', 'comp', 'link'].includes(caso.stop) ? ' L\'eseguibile non viene creato.' : ''); m.style.color = ok ? 'var(--ok)' : 'var(--ko)';
+    };
+    passo();
+  }
+  c.addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (b && !b.disabled) viaggio(b.dataset.o); if (e.target.closest('.ct-alt')) nuovo(); });
+  up(); nuovo();
+}
+
+/* ---------- la console dal vivo ----------
+   consoleLab(el, etichetta): un programma con cin e cout eseguito riga per riga. Al cin si scrive davvero nella console,
+   le variabili si riempiono nella RAM (con il loro tipo); in modalità «Prevedi», a ogni cout si scrive prima che cosa
+   comparirà. Ogni passo è {l: riga, f: funzione sulle variabili} oppure {l, cin: nome} oppure {l, out: funzione}. */
+const CN_PROG = [
+  { t: 'Ore e minuti', v: [['int', 'minutiTotali'], ['int', 'ore'], ['int', 'minuti']],
+    code: ['int minutiTotali, ore, minuti;', 'cout << "Minuti: ";', 'cin >> minutiTotali;', 'ore = minutiTotali / 60;', 'minuti = minutiTotali % 60;', 'cout << ore << " h " << minuti << " min";'],
+    p: [{ l: 0 }, { l: 1, out: () => 'Minuti: ' }, { l: 2, cin: 'minutiTotali' }, { l: 3, f: V => { V.ore = Math.trunc(V.minutiTotali / 60); } }, { l: 4, f: V => { V.minuti = V.minutiTotali % 60; } }, { l: 5, out: V => `${V.ore} h ${V.minuti} min` }] },
+  { t: 'La media di due voti', v: [['int', 'a'], ['int', 'b'], ['double', 'media']],
+    code: ['int a, b;', 'cout << "Primo voto: ";', 'cin >> a;', 'cout << "Secondo voto: ";', 'cin >> b;', 'double media = (a + b) / 2;', 'cout << "Media: " << media;'],
+    p: [{ l: 0 }, { l: 1, out: () => 'Primo voto: ' }, { l: 2, cin: 'a' }, { l: 3, out: () => 'Secondo voto: ' }, { l: 4, cin: 'b' }, { l: 5, f: V => { V.media = Math.trunc((V.a + V.b) / 2); }, nota: V => (V.a + V.b) % 2 ? `(a + b) / 2 è una divisione tra int: ${V.a + V.b} / 2 fa ${Math.trunc((V.a + V.b) / 2)}, e solo dopo diventa double. Per avere i decimali: (a + b) / 2.0` : '' }, { l: 6, out: V => `Media: ${V.media}` }] },
+  { t: 'L\'area del rettangolo', v: [['double', 'base'], ['double', 'altezza'], ['double', 'area']],
+    code: ['double base, altezza, area;', 'cout << "Base: ";', 'cin >> base;', 'cout << "Altezza: ";', 'cin >> altezza;', 'area = base * altezza;', 'cout << "Area: " << area;'],
+    p: [{ l: 0 }, { l: 1, out: () => 'Base: ' }, { l: 2, cin: 'base' }, { l: 3, out: () => 'Altezza: ' }, { l: 4, cin: 'altezza' }, { l: 5, f: V => { V.area = +(V.base * V.altezza).toFixed(6); } }, { l: 6, out: V => `Area: ${V.area}` }] },
+  { t: 'Lo scambio', v: [['int', 'x'], ['int', 'y'], ['int', 'tmp']],
+    code: ['int x, y, tmp;', 'cin >> x >> y;', 'tmp = x;', 'x = y;', 'y = tmp;', 'cout << x << " " << y;'],
+    p: [{ l: 0 }, { l: 1, cin: 'x' }, { l: 1, cin: 'y' }, { l: 2, f: V => { V.tmp = V.x; } }, { l: 3, f: V => { V.x = V.y; } }, { l: 4, f: V => { V.y = V.tmp; } }, { l: 5, out: V => `${V.x} ${V.y}` }] }
+];
+function consoleLab(el, label = 'La console dal vivo') {
+  const st = stat(label);
+  let P = CN_PROG[0], V, T, k, prevedi = false, attesa = null;
+  el.innerHTML = `<div class="card cnlab">${turn()}<div class="row cn-menu">${CN_PROG.map((p, i) => `<button class="btn sec" data-p="${i}">${p.t}</button>`).join('')}</div>
+   <div class="row cn-modo"><button class="btn sec" data-m="0">Guarda</button><button class="btn sec" data-m="1">Prevedi</button></div>
+   <div class="cn-tre"><ol class="cn-cod"></ol><div class="cn-ram"><b>RAM</b><div class="cn-var"></div></div></div>
+   <div class="cn-con"><pre></pre><form class="cn-in" hidden><span class="cn-pr"></span><input autocomplete="off" spellcheck="false"><button class="btn">Invio</button></form></div>
+   <p class="msg"></p><div class="row"><button class="btn cn-av">Avanti ▶</button><button class="btn sec cn-rip">Da capo</button></div><div class="stat"></div></div>`;
+  const c = el.querySelector('.cnlab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Previsioni giuste: ${st.ok} su ${st.tot}`;
+  const tipo = n => P.v.find(x => x[1] === n)[0];
+  const mostra = (n, v) => v === undefined ? '??' : tipo(n) === 'double' ? String(v) : String(v);
+  function disegna(cambiata) {
+    const riga = k < P.p.length ? P.p[k].l : -1;
+    $q('.cn-cod').innerHTML = P.code.map((r, i) => `<li class="${i === riga ? 'cur' : ''}"><code>${escH(r)}</code></li>`).join('');
+    $q('.cn-var').innerHTML = k === 0 ? '<small>Le variabili nascono alla prima riga.</small>' : P.v.map(([t, n]) => `<div class="cn-v${n === cambiata ? ' cambia' : ''}"><small>${t}</small><span>${n}</span><b class="${V[n] === undefined ? 'boh' : ''}">${mostra(n, V[n])}</b></div>`).join('');
+    $q('.cn-con pre').textContent = T; $q('.cn-av').disabled = !!attesa || k >= P.p.length;
+    c.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('on', CN_PROG[+b.dataset.p] === P)); c.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', +b.dataset.m === +prevedi));
+  }
+  function ricomincia() { V = {}; T = ''; k = 0; attesa = null; $q('.cn-in').hidden = true; $q('.msg').textContent = 'Premete «Avanti» per eseguire la prima riga.'; $q('.msg').style.color = 'var(--mute)'; disegna(); }
+  function chiedi(tipoAttesa, testo) { attesa = tipoAttesa; const f = $q('.cn-in'); f.hidden = false; $q('.cn-pr').textContent = testo; const i = f.querySelector('input'); i.value = ''; disegna(); i.focus(); }
+  function avanti() {
+    if (attesa || k >= P.p.length) return;
+    const s = P.p[k], m = $q('.msg');
+    if (s.cin) { chiedi('cin', `cin >> ${s.cin}  (${tipo(s.cin)}):`); m.textContent = `Il programma si ferma e aspetta: scrivete un valore per ${s.cin} e premete Invio.`; m.style.color = 'var(--ink)'; return; }
+    if (s.out && prevedi) { chiedi('prev', 'Che cosa compare?'); m.textContent = 'Prevedete che cosa scrive questo cout (senza le virgolette).'; m.style.color = 'var(--ink)'; return; }
+    if (s.out) T += s.out(V);
+    if (s.f) s.f(V);
+    const cambiata = s.f ? Object.keys(V).find(n => s.f.toString().includes(`V.${n} =`)) : null;
+    if (s.l === 0 && !s.f) { m.textContent = 'Le variabili ci sono, ma non sono inizializzate: dentro c\'è un valore a caso (??).'; m.style.color = 'var(--mute)'; }
+    else { const n = s.nota && s.nota(V); m.textContent = n || (s.out ? 'cout scrive nella console.' : 'Assegnamento: prima si calcola a destra, poi si mette il risultato nella variabile a sinistra.'); m.style.color = n ? 'var(--ko)' : 'var(--mute)'; }
+    k++; disegna(cambiata);
+    if (k >= P.p.length) { m.textContent += ' Programma terminato.'; }
+  }
+  c.addEventListener('submit', e => {
+    e.preventDefault(); const val = $q('.cn-in input').value, s = P.p[k], m = $q('.msg');
+    if (attesa === 'cin') {
+      const t = tipo(s.cin), num = t === 'int' ? parseInt(val, 10) : parseFloat(val.replace(',', '.'));
+      if (isNaN(num)) { m.textContent = `Serve un numero: con lettere cin fallisce e la variabile resta a 0.`; m.style.color = 'var(--ko)'; V[s.cin] = 0; }
+      else { V[s.cin] = num; m.textContent = t === 'int' && /[.,]/.test(val) ? `${s.cin} è int: cin legge solo la parte intera, ${num}.` : `${s.cin} ora vale ${num}.`; m.style.color = 'var(--ink)'; }
+      T += val + '\n'; attesa = null; $q('.cn-in').hidden = true; k++; disegna(s.cin);
+    } else if (attesa === 'prev') {
+      const giusto = s.out(V), ok = val.trim() === giusto.trim(); st.tot++; if (ok) st.ok++; up();
+      m.textContent = ok ? 'Giusto!' : `No: compare «${giusto}».`; m.style.color = ok ? 'var(--ok)' : 'var(--ko)';
+      T += giusto; attesa = null; $q('.cn-in').hidden = true; k++; disegna();
+    }
+  });
+  c.addEventListener('click', e => {
+    const p = e.target.closest('[data-p]'), mo = e.target.closest('[data-m]');
+    if (p) { P = CN_PROG[+p.dataset.p]; ricomincia(); }
+    if (mo) { prevedi = mo.dataset.m === '1'; ricomincia(); }
+    if (e.target.closest('.cn-av')) avanti();
+    if (e.target.closest('.cn-rip')) ricomincia();
+  });
+  up(); ricomincia();
 }
