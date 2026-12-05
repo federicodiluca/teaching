@@ -1,5 +1,6 @@
 /* Catalogo del sito: l'unico file da aggiornare quando si aggiunge un'attività.
-   percorso = cartella dell'attività (corso/unità/nome), senza barre iniziali o finali. */
+   percorso = cartella dell'attività (corso/unità/nome), senza barre iniziali o finali.
+   vivo = nome del gioco dal vivo della pagina (o elenco di nomi), mostrato in evidenza nell'indice dell'unità. */
 
 window.CORSI = [
   { id: "informatica-1", nome: "Informatica", anno: "1° anno", colore: "#2f5bea", icona: "terminal" },
@@ -347,19 +348,19 @@ window.CATALOGO = [
     modalita: "da soli" },
   { percorso: "tpsit-5/applicazioni-web-avanzate/le-applicazioni-lato-server", titolo: "Le applicazioni lato server", icona: "server",
     descrizione: "Pagine statiche e dinamiche, client-side e server-side, GET e POST, codici di stato e CGI.",
-    modalita: "da soli" },
-  { percorso: "tpsit-5/applicazioni-web-avanzate/php-il-linguaggio", titolo: "PHP: il linguaggio", icona: "server",
+    modalita: "da soli", vivo: "Che cosa arriva al browser?" },
+  { percorso: "tpsit-5/applicazioni-web-avanzate/php-il-linguaggio", titolo: "PHP: il linguaggio", icona: "code",
     descrizione: "Variabili, tipi, stringhe, operatori, array e strutture di controllo in PHP, con la caccia all'errore nel codice.",
-    modalita: "da soli" },
-  { percorso: "tpsit-5/applicazioni-web-avanzate/php-form-e-sessioni", titolo: "PHP: form e sessioni", icona: "server",
+    modalita: "da soli", vivo: "L'array PHP dal vivo" },
+  { percorso: "tpsit-5/applicazioni-web-avanzate/php-form-e-sessioni", titolo: "PHP: form e sessioni", icona: "form",
     descrizione: "Leggere i dati dei form con $_GET e $_POST, validarli, proteggere l'output e ricordare l'utente con cookie e sessioni.",
-    modalita: "da soli" },
-  { percorso: "tpsit-5/applicazioni-web-avanzate/php-e-mysql", titolo: "PHP e MySQL", icona: "server",
+    modalita: "da soli", vivo: "Il viaggio del form" },
+  { percorso: "tpsit-5/applicazioni-web-avanzate/php-e-mysql", titolo: "PHP e MySQL", icona: "database",
     descrizione: "Connessione con PDO, query preparate, lettura dei risultati e protezione dalla SQL injection.",
-    modalita: "da soli" },
-  { percorso: "tpsit-5/applicazioni-web-avanzate/web-service-e-rest", titolo: "Web service e REST", icona: "server",
+    modalita: "da soli", vivo: "La SQL injection dal vivo" },
+  { percorso: "tpsit-5/applicazioni-web-avanzate/web-service-e-rest", titolo: "Web service e REST", icona: "api",
     descrizione: "Che cos'è un web service, SOAP e REST a confronto, verbi HTTP, risorse e risposte in JSON.",
-    modalita: "da soli" },
+    modalita: "da soli", vivo: "Client REST" },
   { percorso: "gpoi/aziende-e-mercati/bep", titolo: "Il BEP vivo", icona: "bep",
     descrizione: "Ripasso del Break Even Point su un caso reale: si muovono costi e prezzi e si vede il punto di pareggio spostarsi.",
     modalita: "alla lavagna" },

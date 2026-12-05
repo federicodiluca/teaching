@@ -480,3 +480,104 @@ body.tg-lim.tg-tp .timer output.end, body.tg-lim.tg-tp .opt.right .letter { colo
 body.tg-lim.tg-tp .tg-titolo { margin-right: auto; }
 body.tg-lim.tg-che .tg-titolo { flex: 1 0 auto; }
 body.tg-lim.tg-che header .tg-badge, body.tg-lim.tg-tp .tg-badge { width: 40px; height: 40px; font-size: 23px; }
+
+/* ---------- copertina delle attività (tg-act, #inizio .tg-cop, disegnata da teaching.js) ---------- */
+.tg-cop { display: grid; gap: 14px; margin: 4px 0 8px; }
+.tg-cop-vivo { display: grid; gap: 14px; }
+.tg-cop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+/* quiz e sfida: schede basse, con l'icona di fianco */
+.tg-cop-prove { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.tg-cop-prove .tg-att { flex-direction: row; align-items: center; gap: 14px; padding: 10px; }
+.tg-cop-prove .tg-att-ico { width: 86px; flex: none; aspect-ratio: 1; font-size: 40px; }
+.tg-att {
+  --c: var(--tg-c);
+  position: relative; display: flex; flex-direction: column; gap: 10px; text-align: left; cursor: pointer;
+  background: var(--tg-paper); color: var(--tg-ink); font: inherit;
+  border: 1px solid var(--tg-line); border-radius: 16px; padding: 10px 10px 14px; box-shadow: var(--tg-shadow);
+  transition: transform .18s ease, border-color .18s ease;
+}
+.tg-att:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--tg-c) 55%, var(--tg-line)); }
+.tg-att:focus-visible { outline: 2px solid var(--tg-acc); outline-offset: 2px; }
+.tg-att-txt { display: grid; gap: 3px; padding: 0 4px; }
+.tg-att-txt b { font-size: 16.5px; line-height: 1.25; }
+.tg-att-txt small { color: var(--tg-mute); font-size: 13.5px; line-height: 1.35; }
+.tg-att-tipo { display: inline-flex; align-items: center; gap: 6px; font: 600 11px var(--tg-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--tg-cc); }
+.t-quiz .tg-att-tipo { color: var(--tg-acc); }
+.t-sfida .tg-att-tipo { color: var(--tg-hl); }
+/* anteprima: il gioco vero, disegnato largo MINI px e rimpicciolito con --k */
+.tg-mini, .tg-att-ico {
+  position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 11px;
+  background: var(--tg-bg); border: 1px solid var(--tg-line);
+}
+.tg-mini-in {
+  position: absolute; left: 0; top: 0; width: 900px; padding: 14px; pointer-events: none;
+  transform-origin: 0 0; scale: var(--k, .25); translate: 0 0; transition: translate 2.4s ease;
+}
+/* passandoci sopra, l'anteprima scorre un po' verso il basso del gioco */
+.tg-att:hover .tg-mini-in { translate: 0 calc(var(--k, .25) * -160px); }
+.tg-mini::after { content: ""; position: absolute; inset: auto 0 0; height: 32%; background: linear-gradient(transparent, var(--tg-bg)); pointer-events: none; }
+.tg-att-ico { display: grid; place-items: center; font-size: 56px; color: color-mix(in srgb, var(--c) 55%, var(--tg-ink));
+  background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--c) 30%, transparent), transparent 60%), linear-gradient(135deg, color-mix(in srgb, var(--tg-hl) 12%, var(--tg-bg)), var(--tg-bg)); }
+.t-quiz .tg-att-ico { --c: var(--tg-acc); }
+.t-sfida .tg-att-ico { --c: var(--tg-hl); }
+.tg-att-ico .tg-ico { width: 1em; height: 1em; transition: transform .25s ease; }
+.tg-att:hover .tg-att-ico .tg-ico { transform: rotate(-8deg) scale(1.08); }
+/* già provato */
+.tg-att-ok { position: absolute; top: 16px; right: 16px; display: none; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--tg-ok); color: var(--tg-on-acc); font-size: 20px; box-shadow: var(--tg-shadow-sm); }
+.tg-att-ok .tg-ico .f { display: none; } .tg-att-ok .tg-ico .a { stroke: currentColor; stroke-width: 2.4; } .tg-att-ok .tg-ico circle { stroke: none; }
+.tg-att.fatto .tg-att-ok { display: grid; }
+/* il gioco dal vivo, in evidenza */
+.tg-att.vivo { flex-direction: row; align-items: center; gap: 18px; padding: 12px;
+  border-color: color-mix(in srgb, var(--tg-c) 45%, var(--tg-line));
+  background: linear-gradient(120deg, color-mix(in srgb, var(--tg-c) 16%, var(--tg-paper)), var(--tg-paper) 65%); }
+.tg-att.vivo .tg-mini { flex: 0 0 58%; width: 58%; aspect-ratio: 16 / 9; }
+.tg-att.vivo:hover .tg-mini-in { translate: 0 calc(var(--k, .25) * -260px); }
+.tg-att.vivo .tg-att-txt { gap: 6px; padding-right: 30px; }
+.tg-att.vivo .tg-att-txt b { font-size: clamp(20px, 2.6vw, 26px); letter-spacing: -.01em; }
+.tg-att.vivo .tg-att-txt small { font-size: 15px; }
+.tg-att.vivo .tg-att-txt::after { content: "Gioca \2192"; justify-self: start; margin-top: 8px; padding: 7px 16px; border-radius: 999px;
+  background: var(--tg-c); color: #fff; font-weight: 600; font-size: 14px; }
+.tg-att-tipo i { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 0 rgba(239, 68, 68, .6); animation: tg-vivo 1.6s infinite; }
+@keyframes tg-vivo { 70% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+@media (max-width: 640px) {
+  .tg-att.vivo { flex-direction: column; align-items: stretch; gap: 10px; }
+  .tg-att.vivo .tg-mini { flex: none; width: 100%; }
+  .tg-cop-grid { grid-template-columns: 1fr; gap: 10px; }
+  .tg-cop-grid .tg-att { flex-direction: row; align-items: center; gap: 12px; }
+  .tg-cop-grid .tg-mini, .tg-cop-grid .tg-att-ico { flex: 0 0 44%; width: 44%; }
+  .tg-cop-prove { grid-template-columns: 1fr; gap: 10px; }
+  .tg-cop-prove .tg-att-ico { width: 64px; font-size: 32px; }
+  .tg-att { padding: 8px 8px 12px; gap: 8px; }
+  .tg-att-txt b { font-size: 15px; } .tg-att-txt small { font-size: 12.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .tg-att:hover .tg-mini-in { translate: 0 0; } .tg-mini-in, .tg-att, .tg-att-ico .tg-ico { transition: none; } .tg-att-tipo i { animation: none; } }
+body.tg-act .tg-nomi { margin-top: 14px; }
+
+/* indice dell'unità: il gioco dal vivo della pagina e le schede provate (dai progressi salvati) */
+.tg-card p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.tg-vivo { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; max-width: 100%;
+  padding: 5px 11px 5px 9px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--tg-ink); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); }
+.tg-vivo em { font: normal 600 10.5px var(--tg-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--cc); }
+.tg-vivo i { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; flex: none; animation: tg-vivo 1.6s infinite; }
+.tg-card.con-vivo { background: linear-gradient(160deg, color-mix(in srgb, var(--c) 10%, var(--tg-paper)), var(--tg-paper) 55%); }
+.tg-prog { display: block; height: 6px; border-radius: 3px; background: var(--tg-line); overflow: hidden; }
+.tg-prog span { display: block; height: 100%; border-radius: 3px; background: var(--tg-ok); }
+@media (prefers-reduced-motion: reduce) { .tg-vivo i { animation: none; } }
+
+/* nav delle pagine con la copertina: stesso ordine e stessi segni della copertina */
+body.tg-con-cop #nv1 button.t-vivo { order: 1; border-color: color-mix(in srgb, var(--tg-c) 60%, var(--tg-line)); }
+body.tg-con-cop #nv1 button.t-gioco { order: 2; }
+body.tg-con-cop #nv1 button.t-quiz { order: 3; }
+body.tg-con-cop #nv1 button.t-sfida { order: 4; }
+body.tg-con-cop #nv1 button.t-res { order: 5; }
+body.tg-con-cop #nv1 button.t-quiz:not(.on) .tg-ico { color: var(--tg-acc); }
+body.tg-con-cop #nv1 button.t-sfida:not(.on) .tg-ico { color: var(--tg-hl); }
+body.tg-con-cop #nv1 button.t-gioco:not(.on) .tg-ico, body.tg-con-cop #nv1 button.t-vivo:not(.on) .tg-ico { color: var(--tg-cc); }
+.tg-nv-vivo { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; flex: none; animation: tg-vivo 1.6s infinite; }
+.tg-nv-ok { display: none; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--tg-ok); color: var(--tg-on-acc); font-size: 13px; flex: none; }
+.tg-nv-ok .tg-ico { color: inherit !important; font-size: 13px !important; }
+.tg-nv-ok .tg-ico .f { display: none; } .tg-nv-ok .tg-ico .a { stroke: currentColor; stroke-width: 2.6; } .tg-nv-ok .tg-ico circle { stroke: none; }
+#nv1 button.fatto .tg-nv-ok { display: inline-grid; }
+@media (prefers-reduced-motion: reduce) { .tg-nv-vivo { animation: none; } }

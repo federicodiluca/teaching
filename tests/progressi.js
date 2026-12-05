@@ -52,11 +52,13 @@ const tabella = page => page.evaluate(() => { go("res"); return document.getElem
     await page.goto(url);
     ok(!(await page.$(".tg-ripresi")), p + ": avviso senza dati salvati");
     ok(await page.evaluate(k => localStorage.getItem(k) === null, "tg-progressi:" + p), p + ": salvato senza aver giocato");
-    await page.fill("#n1", "Ada");
+    if (await page.$("#n1")) await page.fill("#n1", "Ada");
     if (await page.$("#n2")) await page.fill("#n2", "Bruno");
     const ids = await page.$$eval("main section[id][data-t]", a => a.map(x => x.id).filter(x => x !== "inizio" && x !== "res"));
     const giocati = {};
     for (const id of ids) { const f = await gioca(page, id); if (f.length) giocati[id] = f; }
+    // gioca() fa clic dal codice, che non contano come «provato»: un clic vero su una scheda per la copertina
+    if (await page.$("#inizio .tg-cop")) { await page.evaluate(id => go(id), ids[0]); await page.click("#" + ids[0] + " h2"); }
     await page.waitForTimeout(50);
     const prima = await stato(page), tabPrima = await tabella(page);
     const salvato = await page.evaluate(k => localStorage.getItem(k), "tg-progressi:" + p);
@@ -70,9 +72,16 @@ const tabella = page => page.evaluate(() => { go("res"); return document.getElem
     await page.reload();
     const dopo = await stato(page);
     ok(dopo === prima, `${p}: ST diverso dopo il ricaricamento\n  prima ${prima}\n  dopo  ${dopo}`);
-    ok((await page.inputValue("#n1")) === "Ada", p + ": nome 1 non ripristinato");
+    if (await page.$("#n1")) ok((await page.inputValue("#n1")) === "Ada", p + ": nome 1 non ripristinato");
     if (await page.$("#n2")) ok((await page.inputValue("#n2")) === "Bruno", p + ": nome 2 non ripristinato");
     ok(!!(await page.$(".tg-ripresi")), p + ": manca l'avviso di ripristino");
+    // copertina: una scheda per gruppo di sezioni, con la spunta su quelle giocate
+    if (await page.$("#inizio .tg-cop")) {
+      const c = await page.evaluate(() => ({ schede: document.querySelectorAll(".tg-att").length, fatte: document.querySelectorAll(".tg-att.fatto").length,
+        gruppi: new Set([...document.querySelectorAll("main section[id][data-t]")].filter(x => x.id !== "inizio" && x.id !== "res").map(x => x.dataset.g || x.id)).size }));
+      ok(c.schede === c.gruppi, `${p}: copertina con ${c.schede} schede per ${c.gruppi} gruppi`);
+      ok(c.fatte > 0, p + ": copertina senza spunte dopo aver giocato");
+    }
     // il contatore dentro il gioco mostra già i valori ripristinati
     {
       const g = JSON.parse(prima).g;
@@ -121,7 +130,7 @@ const tabella = page => page.evaluate(() => { go("res"); return document.getElem
       const z = JSON.parse(await stato(page));
       ok(Object.values(z.g).every(v => v.ok === 0 && v.tot === 0) && !z.ms && !Object.keys(z.m || {}).length, p + ": ST non azzerato " + JSON.stringify(z));
     }
-    ok((await page.inputValue("#n1")) === "", p + ": nome rimasto dopo Ricomincia");
+    if (await page.$("#n1")) ok((await page.inputValue("#n1")) === "", p + ": nome rimasto dopo Ricomincia");
     ok(!(await page.$(".tg-ripresi")), p + ": avviso dopo Ricomincia");
     await page.reload();
     ok(!(await page.$(".tg-ripresi")), p + ": avviso dopo Ricomincia e ricarica");
@@ -140,7 +149,7 @@ const tabella = page => page.evaluate(() => { go("res"); return document.getElem
     watch(page, errs, "[bloccato] " + p);
     page.on("dialog", d => d.accept());
     await page.goto(base + p + "/");
-    await page.fill("#n1", "Ada");
+    if (await page.$("#n1")) await page.fill("#n1", "Ada");
     const ids = await page.$$eval("main section[id][data-t]", a => a.map(x => x.id).filter(x => x !== "inizio" && x !== "res"));
     for (const id of ids.slice(0, 3)) await gioca(page, id);
     await page.waitForTimeout(50);
@@ -158,7 +167,7 @@ const tabella = page => page.evaluate(() => { go("res"); return document.getElem
     const page = await ctx.newPage(); watch(page, errs, "[390]");
     const p = "informatica-1/reti/indirizzi-dns-e-url";
     await page.goto(base + p + "/");
-    await page.fill("#n1", "Ada");
+    if (await page.$("#n1")) await page.fill("#n1", "Ada");
     for (const id of ["i1", "i2", "qz1", "fin"]) await gioca(page, id);
     await page.waitForTimeout(50);
     await page.reload();

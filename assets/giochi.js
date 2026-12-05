@@ -7,7 +7,8 @@
    Contratto con la pagina:
    - schede: <section id="..." data-t="etichetta"> dentro <main>; data-g="gruppo" per le sottoschede.
      La nav (#nav) si costruisce da sola; go(id) cambia scheda; la scheda "res" mostra il risultato.
-   - nomi in #n1 e #n2 (#n2 assente se si gioca da soli); data-solo="1" sul body = da soli,
+   - nomi in #n1 e #n2, facoltativi (da soli di solito non ci sono; a coppie, se mancano, si aggiungono in #inizio);
+     data-solo="1" sul body = da soli,
      ma ?solo o ?coppie nell'indirizzo hanno la precedenza.
    - risultato in #who, #restab, #rmsg.
    - punteggi in ST: ST.g["gioco"] = {ok, tot}, ST.m["missione"] = {pts, t, count}.
@@ -42,6 +43,7 @@ const SOLO=(function(){
  const etichetta=t=>{const n=l1&&[...l1.childNodes].find(x=>x.nodeType===3);if(n)n.nodeValue=t};
  if(solo){const n2=$('#n2');if(n2)(n2.closest('label')||n2).remove();etichetta('Il vostro nome: ');if(n1)n1.placeholder='Scrivete qui il nome'}
  else if(l1){etichetta('Primo nome: ');n1.placeholder='Nome';l1.insertAdjacentHTML('afterend','<label>Secondo nome: <input type="text" id="n2" placeholder="Nome"></label>')}
+ else if(!n1&&$('#inizio'))$('#inizio').insertAdjacentHTML('beforeend','<div class="row tg-nomi"><label>Primo nome: <input type="text" id="n1" placeholder="Nome"></label><label>Secondo nome: <input type="text" id="n2" placeholder="Nome"></label></div>');
  const COPPIA='Si gioca in coppia: ad ogni esercizio tocca a uno dei due scrivere, mentre l\'altro controlla e discute.',
   SOLI='Si gioca da soli, quando e quanto volete.';
  const frasi=solo?[[COPPIA,SOLI],[' Dopo ogni esercizio il turno passa all\'altro giocatore.',''],['Dieci domande miste, a turno.','Dieci domande miste.'],[' Giocate a turno.','']]:[[SOLI,COPPIA]];
@@ -58,7 +60,7 @@ go(SECS[0].id);
 
 /* ---------- giocatori e punteggi ---------- */
 const PAIR={n:['Giocatore 1','Giocatore 2'],t:1},ST={g:{},m:{}},MISSIONI=[];
-function names(){PAIR.n=[$('#n1').value.trim()||'Giocatore 1',($('#n2')?$('#n2').value.trim():'')||'Giocatore 2']}
+function names(){PAIR.n=[($('#n1')?$('#n1').value.trim():'')||'Giocatore 1',($('#n2')?$('#n2').value.trim():'')||'Giocatore 2']}
 const escH=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function turn(){if(SOLO)return '';names();PAIR.t^=1;return `<div class="turn">Tocca a <b>${escH(PAIR.n[PAIR.t])}</b> (scrive) · <b>${escH(PAIR.n[PAIR.t^1])}</b> controlla</div>`}
 const stat=l=>ST.g[l]=ST.g[l]||{ok:0,tot:0};
@@ -74,18 +76,23 @@ const GIOCHI=(function(){
  const chiave='tg-progressi:'+((root&&qui.indexOf(root)===0?qui.slice(root.length).replace(/\/$/,''):'')||location.pathname);
  const campi=['n1','n2'].map(id=>document.getElementById(id)).filter(Boolean);
  const num=x=>typeof x==='number'&&isFinite(x)&&x>=0;
+ /* schede provate: quelle in cui si è fatto clic o scritto qualcosa (le usano la copertina e l'indice dell'unità);
+    solo eventi veri: alcuni giochi simulano un clic mentre si montano */
+ const GIOCABILI=SECS.map(x=>x.id).filter(id=>id!=='inizio'&&id!=='res'),VISTI=new Set();
+ ['click','input'].forEach(ev=>document.querySelector('main').addEventListener(ev,e=>{if(!e.isTrusted)return;const s=e.target.closest&&e.target.closest('main section');if(s&&GIOCABILI.includes(s.id))VISTI.add(s.id)},true));
  function istantanea(){const g={},m={};
   Object.keys(ST.g).forEach(k=>{const v=ST.g[k];if(v.tot)g[k]={ok:v.ok,tot:v.tot}});
   Object.keys(ST.m).forEach(k=>{m[k]=ST.m[k]});
-  const nomi=campi.map(c=>c.value);
-  if(!Object.keys(g).length&&!Object.keys(m).length&&!nomi.some(Boolean))return '';
-  return JSON.stringify({st:{g,m},nomi})}
+  const nomi=campi.map(c=>c.value),visti=[...VISTI];
+  if(!Object.keys(g).length&&!Object.keys(m).length&&!nomi.some(Boolean)&&!visti.length)return '';
+  return JSON.stringify({st:{g,m},nomi,visti,n:GIOCABILI.length})}
  let ripresi=false,azzerato=false;
  try{const d=JSON.parse(localStorage.getItem(chiave)||'null');
   if(d&&d.v===1&&d.d&&d.d.st){const s=d.d.st;
    Object.keys(s.g||{}).forEach(k=>{const v=s.g[k];if(v&&num(v.ok)&&num(v.tot)&&v.ok<=v.tot)ST.g[k]={ok:v.ok,tot:v.tot}});
    Object.keys(s.m||{}).forEach(k=>{const v=s.m[k];if(v&&num(v.pts)&&num(v.count)&&typeof v.t==='string')ST.m[k]={pts:v.pts,t:v.t,count:v.count}});
    if(s.ms&&num(s.ms.pts)&&typeof s.ms.t==='string')ST.m['Missione finale']={pts:s.ms.pts,t:s.ms.t,count:10};  // formato dei primi giorni
+   (d.d.visti||[]).forEach(id=>{if(GIOCABILI.includes(id))VISTI.add(id)});
    (d.d.nomi||[]).forEach((n,i)=>{if(campi[i]&&typeof n==='string'&&n)campi[i].value=n});
    ripresi=istantanea()!==''}}catch(e){}
  let ultimo=istantanea();
@@ -98,7 +105,7 @@ const GIOCHI=(function(){
  function ricomincia(){if(!window.confirm('Cancellare i risultati salvati su questo computer e ricominciare da capo?'))return;
   azzerato=true;try{localStorage.removeItem(chiave)}catch(e){}campi.forEach(c=>{c.value=''});
   location.replace(location.href.replace(/#.*$/,''))}
- return {chiave,ripresi,ricomincia,salva};
+ return {chiave,ripresi,ricomincia,salva,visti:VISTI};
 })();
 
 /* ---------- esercizio con campi da compilare ----------
@@ -219,7 +226,7 @@ const mcAll=()=>D.MC.map((_,i)=>()=>mcGen(i)),vfAll=()=>D.VF.map((_,i)=>()=>vfGe
 function quiz(){mount($('#vf'),()=>vfGen(rndIdx(D.VF.length)),'Vero o falso');mount($('#mc'),()=>mcGen(rndIdx(D.MC.length)),'Risposta multipla')}
 
 /* ---------- risultato ---------- */
-function showRes(){names();$('#who').textContent=SOLO?($('#n1').value.trim()?`Nome: ${$('#n1').value.trim()}`:''):`Coppia: ${PAIR.n[0]} e ${PAIR.n[1]}`;const r=[];
+function showRes(){names();const n1=$('#n1')?$('#n1').value.trim():'';$('#who').textContent=SOLO?(n1?`Nome: ${n1}`:''):`Coppia: ${PAIR.n[0]} e ${PAIR.n[1]}`;const r=[];
  Object.keys(ST.g).forEach(k=>{const v=ST.g[k];if(v.tot)r.push([k,`${v.ok} su ${v.tot} esatti`])});
  const ml=[...new Set([...MISSIONI,...Object.keys(ST.m)])];
  ml.forEach(k=>r.push([k,ST.m[k]?`${ST.m[k].pts} su ${ST.m[k].count} in ${ST.m[k].t}`:'non ancora fatta']));

@@ -75,6 +75,14 @@ senza installare nulla, senza account e senza raccogliere dati degli studenti.
   per i compiti a casa, o `.../palestra-dei-numeri/?coppie` in classe. Cambiano i campi dei nomi, le frasi sui
   turni, i turni nei giochi e l'intestazione del risultato. Nel QR ci sono i pulsanti **Da soli** e **A coppie**:
   il codice cambia subito e porta con sé la modalità scelta (e la scheda aperta).
+- **Copertina** (attività `tg-act` con `<div class="tg-cop"></div>` in `#inizio`): al posto dell'introduzione
+  una scheda per ogni gioco, costruita da teaching.js con quello che c'è già nella pagina (nome della scheda,
+  titolo della sezione). I giochi hanno l'anteprima: una copia rimpicciolita e inerte del gioco montato. Il gioco
+  segnato con `data-vivo` sulla sua sezione va in grande, con il pallino «dal vivo»; quiz e sfida finale hanno
+  un'icona. Le schede già provate (clic o testo dentro la sezione, salvati con i progressi) hanno la spunta,
+  anche nella nav, che segue lo stesso ordine. Da soli il campo del nome non c'è; a coppie i due nomi compaiono
+  in `#inizio`. Nell'indice dell'unità ogni attività mostra il gioco dal vivo (`vivo` in `catalogo.js`) e quante
+  schede sono state provate.
 - **Scheda da stampare** (attività `tg-act`, pulsante **Scheda** nella barra): un foglio di esercizi per la classe
   o per casa, preparato dagli stessi giochi della pagina. A sinistra si scelgono i giochi, quanti esercizi e il
   livello; a destra c'è l'anteprima del foglio, con nome, classe e data in alto. Smistamenti e riordini diventano

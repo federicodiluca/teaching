@@ -50,6 +50,10 @@
     server: '<rect class="f" x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path class="a" d="M7.5 7.5h3M7.5 16.5h3"/><path d="M16 7.5h.01M16 16.5h.01"/>',
     cup: '<path class="f" d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path class="a" d="M8.5 3.5c0 1.5 1.5 1.5 1.5 3M12.5 3.5c0 1.5 1.5 1.5 1.5 3"/>',
     box: '<path class="f" d="M12 3 20 7.5v9L12 21 4 16.5v-9z"/><path d="M12 3 20 7.5v9L12 21 4 16.5v-9zM4 7.5 12 12l8-4.5M12 12v9"/><path class="a" d="M8 5.2l8 4.5"/>',
+    code: '<rect class="f" x="3" y="4" width="18" height="16" rx="2.5"/><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 9.5 6.5 12 9 14.5M15 9.5l2.5 2.5-2.5 2.5"/><path class="a" d="M13 8.5l-2 7"/>',
+    form: '<rect class="f" x="4" y="3" width="16" height="18" rx="2"/><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M7.5 7.5h5M7.5 12.5h5"/><rect x="7.5" y="9" width="9" height="2" rx=".6"/><rect x="7.5" y="14" width="9" height="2" rx=".6"/><path class="a" d="M12.5 18h4"/>',
+    database: '<ellipse class="f" cx="12" cy="6" rx="7" ry="2.8"/><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6"/><path class="a" d="M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8"/>',
+    api: '<path class="f" d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5a4.5 4.5 0 0 1 .5 9.5z"/><path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5a4.5 4.5 0 0 1 .5 9.5H7z"/><path class="a" d="M10 12.5l-1.5 1.5 1.5 1.5M14 12.5l1.5 1.5-1.5 1.5"/>',
     window: '<rect class="f" x="3" y="4" width="18" height="16" rx="2"/><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18"/><path class="a" d="M7 13h6M7 16h4"/>',
     /* giochi */
     home: '<path class="f" d="M5 10.5 12 4l7 6.5V20H5z"/><path d="M3 12l9-8.5 9 8.5M5 10.5V20h14v-9.5"/><path class="a" d="M10 20v-5h4v5"/>',
@@ -110,6 +114,14 @@
     if (id && CORSI.some(function (c) { return c.id === id; })) document.documentElement.style.setProperty("--tg-c", corso(id).colore);
   }
   function voce(p) { return CAT.filter(function (a) { return a.percorso === p; })[0]; }
+
+  /* schede provate di un'attività, dai progressi salvati da giochi.js: [provate, totale] oppure null */
+  function provate(p) {
+    try {
+      var d = JSON.parse(localStorage.getItem("tg-progressi:" + p) || "null"), v = d && d.d && d.d.visti, n = d && d.d && d.d.n;
+      return v && v.length && n ? [Math.min(v.length, n), n] : null;
+    } catch (e) { return null; }
+  }
 
   /* ---------- elenco ---------- */
   function elenco() {
@@ -192,9 +204,13 @@
           html += '<div class="tg-grid">';
           lista.forEach(function (a) {
             if (a.percorso.indexOf(chiave + "/") !== 0) return;
-            html += '<a class="tg-card" href="' + link(a.percorso) + '"><span class="tg-head"><span class="tg-badge">' + ico(a.icona) +
-              "</span><h3>" + esc(a.titolo) + "</h3></span><p>" + esc(a.descrizione) +
-              '</p><span class="tg-meta"><b>' + esc(a.modalita || "") + "</b><span>Apri " + ico("arrow") + "</span></span></a>";
+            var pr = provate(a.percorso), vivi = [].concat(a.vivo || []);
+            html += '<a class="tg-card' + (vivi.length ? " con-vivo" : "") + '" href="' + link(a.percorso) + '"><span class="tg-head"><span class="tg-badge">' + ico(a.icona) +
+              "</span><h3>" + esc(a.titolo) + "</h3></span><p>" + esc(a.descrizione) + "</p>" +
+              vivi.map(function (v) { return '<span class="tg-vivo"><i></i><em>dal vivo</em>' + esc(v) + "</span>"; }).join("") +
+              (pr ? '<span class="tg-prog" title="Schede provate: ' + pr[0] + " su " + pr[1] + '"><span style="width:' + Math.round(100 * pr[0] / pr[1]) + '%"></span></span>' : "") +
+              '<span class="tg-meta"><b>' + (pr ? (pr[0] === pr[1] ? "tutte provate" : "provate " + pr[0] + " su " + pr[1]) : esc(a.modalita || "")) +
+              "</b><span>" + (pr ? "Riprendi " : "Apri ") + ico("arrow") + "</span></span></a>";
           });
           html += "</div>";
         });
@@ -441,21 +457,35 @@
     if (s.querySelector(".f select")) return "question";
     return "pencil";
   }
+  /* nelle pagine con la copertina: tipo di ogni gruppo ({tipo, ids} per la prima sezione), così la nav
+     segue la copertina (stesso ordine, pallino del gioco dal vivo, colori di quiz e sfida, spunta) */
+  var TIPI = null, ridecora = function () {};
   function iconeSchede() {
     var nav = document.getElementById("nav");
     if (!nav || !document.body.classList.contains("tg-act")) return;
     var cache = {};
     function decora() {
+      var v = prog && prog.visti;
       [].forEach.call(nav.querySelectorAll("#nv1 button[data-s]"), function (b) {
-        if (b.querySelector(".tg-ico")) return;
         var id = b.dataset.s, s = document.getElementById(id);
         if (!s) return;
-        if (!cache[id]) cache[id] = tipoScheda(s);
-        b.insertAdjacentHTML("afterbegin", ico(cache[id]));
+        if (!b.querySelector(".tg-ico")) {
+          if (!cache[id]) cache[id] = tipoScheda(s);
+          b.insertAdjacentHTML("afterbegin", ico(cache[id]));
+        }
+        var t = TIPI && TIPI[id];
+        if (!t) return;
+        if (!b.classList.contains("t-" + t.tipo)) {
+          b.classList.add("t-" + t.tipo);
+          if (t.tipo === "vivo") b.insertAdjacentHTML("beforeend", '<i class="tg-nv-vivo" title="Dal vivo"></i>');
+          b.insertAdjacentHTML("beforeend", '<span class="tg-nv-ok" title="Già provato">' + ico("check") + "</span>");
+        }
+        b.classList.toggle("fatto", !!v && t.ids.some(function (x) { return v.has(x); }));
       });
     }
+    ridecora = decora;
     decora();
-    new MutationObserver(decora).observe(nav, { childList: true, subtree: true });
+    new MutationObserver(decora).observe(nav, { childList: true, subtree: true });   // decora è idempotente
   }
 
   /* ---------- QR code della pagina, a tutto schermo ----------
@@ -717,8 +747,89 @@
     disegna();
   }
 
+  /* ---------- copertina della pagina (tg-act con <div class="tg-cop"> in #inizio) ----------
+     Una scheda per ogni gruppo di sezioni, costruita da quello che c'è già nella pagina: nome (data-g),
+     sottotitolo (h2 della sezione, se dice qualcosa di più), tipo e icona. I giochi hanno l'anteprima:
+     una copia rimpicciolita e inerte del gioco montato. Le sezioni con data-vivo vanno in evidenza, grandi.
+     Le schede provate (GIOCHI.visti) hanno la spunta. */
+  var MINI = 900;   // larghezza a cui si disegna l'anteprima prima di rimpicciolirla
+  function anteprima(s) {
+    var box = document.createElement("div");
+    box.className = "tg-mini-in";
+    box.setAttribute("inert", "");
+    box.setAttribute("aria-hidden", "true");
+    [].forEach.call(s.children, function (x, i) {
+      if (i < 3 && (x.tagName === "H2" || x.classList.contains("lead"))) return;
+      box.appendChild(x.cloneNode(true));
+    });
+    /* niente id doppi; niente name, altrimenti i radio copiati entrerebbero nei gruppi di quelli veri */
+    [].forEach.call(box.querySelectorAll("[id],[name]"), function (x) { x.removeAttribute("id"); x.removeAttribute("name"); });
+    [].forEach.call(box.querySelectorAll("canvas"), function (x) { x.remove(); });
+    return box;
+  }
+  function copertina() {
+    var cop = document.querySelector("#inizio .tg-cop");
+    if (!cop || typeof window.go !== "function") return;
+    var secs = [].slice.call(document.querySelectorAll("main section[id][data-t]"));
+    var gruppi = [];
+    secs.forEach(function (s) {
+      if (s.id === "inizio" || s.id === "res") return;
+      var g = s.dataset.g || s.id, x = gruppi.filter(function (y) { return y.g === g; })[0];
+      if (x) x.secs.push(s); else gruppi.push({ g: g, secs: [s] });
+    });
+    TIPI = { inizio: { tipo: "inizio", ids: [] }, res: { tipo: "res", ids: [] } };
+    document.body.classList.add("tg-con-cop");
+    var pulito = function (t) { return (t || "").replace(/^\d+\s+/, "").replace(/[?:.]\s*$/, "").trim(); };
+    var html = { vivo: "", giochi: "", prove: "" };
+    gruppi.forEach(function (x) {
+      var s = x.secs[0], titolo = s.dataset.g || s.dataset.t, h2 = s.querySelector("h2");
+      var vivo = s.hasAttribute("data-vivo"), quiz = /^qz/.test(s.id) || x.g === "Quiz", sfida = s.id === "fin";
+      var sotto = x.secs.length > 1 ? x.secs.map(function (y) { return pulito(y.dataset.t); }).join(" · ")
+        : h2 && pulito(h2.textContent).toLowerCase() !== pulito(titolo).toLowerCase() ? pulito(h2.textContent) : "";
+      /* niente sottotitolo che ripete solo le parole del titolo (SOAP o REST / SOAP e REST) */
+      var parole = function (t) { return t.toLowerCase().split(/[^a-zà-ù0-9$]+/).filter(function (w) { return w.length > 2; }); };
+      if (sotto && parole(sotto).every(function (w) { return parole(titolo).indexOf(w) >= 0; })) sotto = "";
+      /* il gioco in evidenza ha spazio: se il titolo non dice altro, la prima frase della consegna (fino a «:» o «.») */
+      var lead = s.querySelector("p.lead");
+      if (vivo && !sotto && lead) sotto = pulito(lead.textContent.split(/[:.](\s|$)/)[0]);
+      var tipo = vivo ? "dal vivo" : quiz ? "quiz" : sfida ? "sfida" : "gioco";
+      TIPI[s.id] = { tipo: tipo === "dal vivo" ? "vivo" : tipo, ids: x.secs.map(function (y) { return y.id; }) };
+      var fig = quiz || sfida ? '<span class="tg-att-ico">' + ico(tipoScheda(s)) + "</span>" : '<span class="tg-mini" data-mini="' + esc(s.id) + '"></span>';
+      var h = '<button type="button" class="tg-att' + (vivo ? " vivo" : "") + " t-" + tipo.replace(" ", "-") + '" data-s="' + esc(s.id) + '" data-ids="' +
+        esc(x.secs.map(function (y) { return y.id; }).join(" ")) + '">' + fig +
+        '<span class="tg-att-txt"><span class="tg-att-tipo">' + (vivo ? "<i></i>" : "") + tipo + '</span><b>' + esc(titolo) + "</b>" +
+        (sotto ? "<small>" + esc(sotto) + "</small>" : "") + '</span><span class="tg-att-ok" title="Già provato">' + ico("check") + "</span></button>";
+      html[vivo ? "vivo" : quiz || sfida ? "prove" : "giochi"] += h;
+    });
+    cop.innerHTML = ["vivo", "grid", "prove"].map(function (k, i) {
+      var h = html[["vivo", "giochi", "prove"][i]];
+      return h ? '<div class="tg-cop-' + k + '">' + h + "</div>" : "";
+    }).join("");
+    [].forEach.call(cop.querySelectorAll("[data-mini]"), function (m) {
+      var s = document.getElementById(m.dataset.mini), a = s && anteprima(s);
+      if (!a || !a.textContent.trim() && !a.querySelector("svg")) { m.outerHTML = '<span class="tg-att-ico">' + ico(tipoScheda(s)) + "</span>"; return; }
+      m.appendChild(a);
+    });
+    var scala = function () {
+      [].forEach.call(cop.querySelectorAll(".tg-mini"), function (m) { m.style.setProperty("--k", (m.clientWidth / MINI).toFixed(4)); });
+    };
+    scala();
+    if (window.ResizeObserver) { var ro = new ResizeObserver(scala); [].forEach.call(cop.querySelectorAll(".tg-mini"), function (m) { ro.observe(m); }); }
+    cop.addEventListener("click", function (e) { var b = e.target.closest(".tg-att"); if (b) window.go(b.dataset.s); });
+    ridecora();
+    var spunte = function () {
+      ridecora();
+      var v = prog && prog.visti;
+      [].forEach.call(cop.querySelectorAll(".tg-att"), function (b) {
+        b.classList.toggle("fatto", !!v && b.dataset.ids.split(" ").some(function (id) { return v.has(id); }));
+      });
+    };
+    spunte();
+    new MutationObserver(spunte).observe(document.getElementById("inizio"), { attributes: true, attributeFilter: ["class"] });
+  }
+
   function avvia() {
-    if (document.body.dataset.tg === "elenco") { tema(); elenco(); } else { barra(); progressi(); risultato(); schede(); iconeSchede(); }
+    if (document.body.dataset.tg === "elenco") { tema(); elenco(); } else { barra(); progressi(); risultato(); schede(); iconeSchede(); copertina(); }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", avvia); else avvia();
 })();

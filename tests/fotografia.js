@@ -57,7 +57,7 @@ async function gioca(page, id) {
       f.sez[id] = await page.evaluate(id => { go(id); return { nav: document.querySelector("nav").innerText, testo: document.getElementById(id).innerText }; }, id);
     }
     await page.evaluate(id => go(id), ids[0]);
-    await page.fill("#n1", "Ada"); if (await page.$("#n2")) await page.fill("#n2", "Bruno");
+    if (await page.$("#n1")) await page.fill("#n1", "Ada"); if (await page.$("#n2")) await page.fill("#n2", "Bruno");
     for (const id of ids) if (id !== "inizio" && id !== "res") f.giocati[id] = await gioca(page, id);
     for (const id of ids) f.dopo[id] = await page.evaluate(id => { go(id); return document.getElementById(id).innerText; }, id);
     f.st = await page.evaluate(() => JSON.stringify(ST, (k, v) => k === "done" ? undefined : v));
