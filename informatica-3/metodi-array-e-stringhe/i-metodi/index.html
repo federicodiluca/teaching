@@ -4,6 +4,7 @@
 <section id="m1" data-g="Come si scrive" data-t="1 void o return?"><h2>void o valore restituito?</h2><p class="lead">Fate clic su una carta e poi sulla categoria giusta.</p><div id="voi"></div></section>
 <section id="m2" data-g="Come si scrive" data-t="2 La firma"><h2>Leggere la firma</h2><p class="lead">Scegliete la risposta giusta: «Altro esercizio» ne propone un'altra.</p><div id="fir"></div></section>
 <section id="p1" data-vivo data-g="Chiamate passo passo" data-t="Chiamate passo passo"><h2>Chiamate passo passo</h2><p class="lead">Con «Guarda» si esegue una riga alla volta; con «Prevedi» prima di alcune righe dovete dire voi che cosa succederà. Funzionano anche le frecce della tastiera.</p><div id="tra"></div></section>
+<section id="cr" data-vivo data-g="Copia o riferimento?" data-t="Copia o riferimento?"><h2>Copia o riferimento?</h2><p class="lead">Prevedete che cosa stampa il main, poi guardate lo stack e lo heap in tre momenti: la chiamata, la fine del metodo, il ritorno nel main.</p><div id="cor"></div></section>
 <section id="e1" data-g="Errori tipici" data-t="1 Che cosa scrive"><h2>Che cosa scrive?</h2><p class="lead">Seguite la chiamata e scrivete l'output: «Altro esercizio» ne propone un altro.</p><div id="out"></div></section>
 <section id="e2" data-g="Errori tipici" data-t="2 Caccia all'errore"><h2>Caccia all'errore</h2><p class="lead">In ogni esercizio una sola riga è sbagliata: fate clic su quella.</p><div id="hun"></div></section>
 <section id="qz1" data-g="Quiz" data-t="1 Vero o falso"><h2>Vero o falso?</h2><p class="lead">Scegliete e premete «Controlla». Dopo ogni risposta potete leggere la spiegazione.</p><div id="vf"></div></section>
@@ -184,6 +185,7 @@ mount($('#fir'), scGen(D.FIR, D.FIR_OPTS, 'Firma:', 'Significato'), 'Leggere la 
 traccia($('#tra'), [['Un metodo con return', ppMetodo], ['Passaggio per valore', ppPerValore], ['Ricorsione: il fattoriale', ppRicorsione]], 'Chiamate passo passo');
 mount($('#out'), metodoGen, 'Che cosa scrive la chiamata');
 hunt($('#hun'), huntMetodi, 'Errori nei metodi');
+valoreLab($('#cor'), 'Copia o riferimento?');
 quiz();
 mission($('#tot'), [...mcAll(), ...vfAll(), metodoGen, metodoGen, metodoGen, huntMetodi, huntMetodi, scGen(D.FIR, D.FIR_OPTS, 'Firma:', 'Significato')], 'Sfida finale', 12);
 </script></body></html>

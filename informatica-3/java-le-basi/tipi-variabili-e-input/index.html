@@ -7,6 +7,7 @@
 <section id="o1" data-g="Operatori e cast" data-t="1 Divisione e cast"><h2>Divisione, resto e cast</h2><p class="lead">Calcolate come farebbe Java: «Altro esercizio» ne propone un altro.</p><div id="div"></div></section>
 <section id="o2" data-g="Operatori e cast" data-t="2 Operatori composti"><h2>Operatori composti</h2><p class="lead">Seguite le istruzioni una dopo l'altra e scrivete il valore finale.</p><div id="ope"></div></section>
 <section id="o3" data-g="Operatori e cast" data-t="3 Testo e numeri"><h2>Testo + numeri</h2><p class="lead">Il + somma i numeri ma attacca il testo, e si valuta da sinistra a destra.</p><div id="con"></div></section>
+<section id="sc" data-vivo data-g="Le scatole dei tipi" data-t="Le scatole dei tipi"><h2>Le scatole dei tipi</h2><p class="lead">Ogni variabile è una scatola larga quanto i suoi bit. Eseguite le istruzioni con un clic e seguite gli obiettivi: il byte che trabocca, javac che rifiuta, il cast che tronca.</p><div id="scj"></div></section>
 <section id="l1" data-vivo data-g="Leggere i dati" data-t="1 Passo passo"><h2>Scanner passo passo</h2><p class="lead">Con «Guarda» si esegue una riga alla volta; con «Prevedi» dovete dire voi che cosa succede.</p><div id="tra"></div></section>
 <section id="l2" data-g="Leggere i dati" data-t="2 Quale metodo?"><h2>Quale metodo dello Scanner?</h2><p class="lead">Scegliete il metodo giusto per leggere il dato.</p><div id="sca"></div></section>
 <section id="qz1" data-g="Quiz" data-t="1 Vero o falso"><h2>Vero o falso?</h2><p class="lead">Scegliete e premete «Controlla». Dopo ogni risposta potete leggere la spiegazione.</p><div id="vf"></div></section>
@@ -60,6 +61,7 @@ mount($('#ope'), opGen, 'Operatori composti');
 mount($('#con'), concatGen, 'Testo e numeri');
 traccia($('#tra'), [['Leggere con Scanner', ppJavaScanner], ['Testo e numeri', ppJavaCiao]], 'Scanner passo passo');
 mount($('#sca'), scGen(D.SCA, D.SCA_OPTS, 'Per leggere', 'Metodo'), 'Quale metodo dello Scanner');
+tipiLab($('#scj'), 'Le scatole dei tipi');
 quiz();
 mission($('#tot'), [...mcAll(), ...vfAll(), divJavaGen, divJavaGen, opGen, opGen, concatGen, huntJavaTipi, scGen(D.TIP, D.TIP_OPTS, 'Che tipo ha il valore', 'Tipo')], 'Sfida finale', 12);
 </script></body></html>

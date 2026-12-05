@@ -144,6 +144,8 @@ informatica-1/problem-solving/temi/robot.js  robot da programmare a blocchi (Ava
 informatica-1/reti/temi/reti.js  viaggio del pacchetto, risoluzione DNS, parti di un URL, caccia al phishing, la password giusta (tempo per indovinarla e sfida), la rete di casa da collegare
 informatica-1/office-automation/temi/fogli.js  un piccolo foglio di calcolo vero (formule all'italiana, funzioni ed errori di Excel): la formula giusta, i $ al posto giusto, che cosa mostra la cella
 informatica-1/office-automation/temi/documenti.js  formatta come il modello, sommario con gli stili dei titoli, stampa unione con la regola SE, schema diapositiva
+informatica-3/java-le-basi/temi/java.js  passo passo in Java, e dal vivo: il viaggio da .java alla JVM (dove si ferma o che cosa stampa), le scatole dei tipi (overflow, cast, errori di javac), il ciclo su misura sulla retta dei numeri
+informatica-3/metodi-array-e-stringhe/temi/java.js  passo passo con lo heap, e dal vivo: copia o riferimento (stack e heap in tre momenti), dentro l'array (indici e cicli, con l'eccezione), il nastro dei caratteri (charAt, substring, indexOf)
 informatica-4/programmazione-a-oggetti/temi/oggetti.js  lo heap dal vivo: istruzioni Java sulla classe Studente con stack, heap, frecce, missioni ed errori veri di Java
 informatica-4/programmazione-a-oggetti/temi/eredita.js  quale metodo parte? sul diagramma UML di Persona, Studente e Docente (tipo statico e dinamico), output del polimorfismo
 informatica-4/programmazione-a-oggetti/temi/liste.js  l'ArrayList dal vivo con missioni ed eccezioni vere, il percorso di un'eccezione tra try, catch e finally (output verificato con Java)

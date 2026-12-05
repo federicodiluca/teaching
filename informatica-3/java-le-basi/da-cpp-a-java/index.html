@@ -3,6 +3,7 @@
 <section id="inizio" data-g="Inizio" data-t="Inizio"><div class="tg-cop"></div></section>
 <section id="p1" data-g="La piattaforma" data-t="1 Chi fa che cosa"><h2>javac, JVM o file?</h2><p class="lead">Fate clic su una carta e poi sulla categoria giusta.</p><div id="pia"></div></section>
 <section id="p2" data-g="La piattaforma" data-t="2 Dal sorgente all'output"><h2>Dal sorgente all'output</h2><p class="lead">Mettete in ordine i passi, dal file scritto nell'editor fino alla scritta sullo schermo. Trascinate le righe (oppure usate le frecce), poi premete «Verifica».</p><div id="ord"></div></section>
+<section id="jv" data-vivo data-g="Dal .java alla JVM" data-t="Dal .java alla JVM"><h2>Dal .java alla JVM</h2><p class="lead">Un programma fa il viaggio dal file sorgente fino alla console. Prima prevedete se si ferma javac, se si ferma la JVM o che cosa stampa, poi guardate il viaggio.</p><div id="cjv"></div></section>
 <section id="c1" data-vivo data-g="Il primo programma" data-t="1 Passo passo"><h2>Il primo programma, passo passo</h2><p class="lead">Con «Guarda» si esegue una riga alla volta; con «Prevedi» prima di alcune righe dovete dire voi che cosa succederà. Funzionano anche le frecce della tastiera.</p><div id="tra"></div></section>
 <section id="c2" data-g="Il primo programma" data-t="2 print e println"><h2>print o println?</h2><p class="lead">Scrivete che cosa compare sullo schermo: «Altro esercizio» ne propone un altro.</p><div id="pri"></div></section>
 <section id="c3" data-g="Il primo programma" data-t="3 Testo e numeri"><h2>Testo + numeri</h2><p class="lead">Il + somma i numeri ma attacca il testo, e si valuta da sinistra a destra.</p><div id="con"></div></section>
@@ -71,6 +72,7 @@ mount($('#pri'), printGen, 'print o println');
 mount($('#con'), concatGen, 'Testo e numeri');
 hunt($('#hun'), huntJavaBase, 'Gli errori del primo programma');
 SG('#dif', D.DIF, D.DIF_BK, 'C++ o Java');
+compilaLab($('#cjv'), 'Dal .java alla JVM');
 quiz();
 mission($('#tot'), [...mcAll(), ...vfAll(), printGen, printGen, concatGen, concatGen, huntJavaBase, huntJavaBase], 'Sfida finale', 12);
 </script></body></html>

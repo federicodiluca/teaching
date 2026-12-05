@@ -2,7 +2,9 @@
    Solo definizioni: va caricato dopo assets/giochi.js e assets/codice.js.
    - pp...: programmi per l'esecuzione passo passo (traccia), {t, lang, code, run}
    - ...Gen: esercizi con campi per mount() e mission(), {q, fields, sol, sl}
-   - hunt...: caccia all'errore, {t, lines, bad, why} */
+   - hunt...: caccia all'errore, {t, lines, bad, why}
+   - compilaLab, tipiLab, cicloLab: giochi dal vivo (il viaggio da .java alla JVM, le scatole dei tipi, il ciclo su misura).
+     Gli stili sono in assets/giochi.css (sezioni "java"). */
 
 const J = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const PJ = righe => `<pre>${J(righe.join('\n'))}</pre>`;
@@ -228,4 +230,167 @@ function huntJavaTipi() {
     { t: 'Quale riga non compila?', lines: ['String saluto = \'ciao\';', 'int n = 4;', 'boolean pari = n % 2 == 0;'], bad: 0, why: 'Le stringhe vanno tra virgolette doppie: "ciao".' },
     { t: 'Quale riga non compila?', lines: ['int a = 7;', 'int b = 2;', 'int media = (a + b) / 2.0;'], bad: 2, why: 'Dividendo per 2.0 il risultato è double: non entra in un int senza cast.' }
   ]);
+}
+
+/* ---------- dal .java alla JVM ----------
+   compilaLab(el, etichetta): un programma fa il viaggio file .java, javac, file .class, JVM, output.
+   Prima si prevede dove si ferma (o che cosa stampa), poi si guarda il viaggio. Il .class gira uguale
+   su Windows, Linux e macOS. */
+const CJ_CASI = [
+  { f: 'Ciao.java', code: ['public class Ciao {', '    public static void main(String[] args) {', '        System.out.println("Ciao!");', '    }', '}'], out: 'Ciao!', alt: 'println("Ciao!")', y: 'Il nome del file coincide con la classe pubblica e il main è scritto giusto: javac crea Ciao.class e la JVM lo esegue.' },
+  { f: 'Saluto.java', code: ['public class Ciao {', '    public static void main(String[] args) {', '        System.out.println("Ciao!");', '    }', '}'], err: 'javac', msg: 'Saluto.java:1: error: class Ciao is public, should be declared in a file named Ciao.java', alt: 'Ciao!', y: 'Una classe public deve stare in un file con lo stesso nome: javac si rifiuta di compilare.' },
+  { f: 'Conto.java', code: ['public class Conto {', '    public static void main(String[] args) {', '        int n = 3', '        System.out.println(n * 2);', '    }', '}'], err: 'javac', msg: 'Conto.java:3: error: \';\' expected', alt: '6', y: 'Manca il punto e virgola: è un errore di sintassi e lo trova il compilatore, prima che il programma parta.' },
+  { f: 'Prova.java', code: ['public class Prova {', '    public static void main(String args) {', '        System.out.println("Parto");', '    }', '}'], err: 'jvm', msg: 'Errore: il metodo main non è stato trovato nella classe Prova. Definire il metodo main come:\n   public static void main(String[] args)', alt: 'Parto', y: 'Per javac è un metodo qualsiasi e compila. È la JVM che, al momento di partire, cerca main(String[] args) e non lo trova.' },
+  { f: 'Divisione.java', code: ['public class Divisione {', '    public static void main(String[] args) {', '        int zero = 0;', '        System.out.println(10 / zero);', '    }', '}'], err: 'jvm', msg: 'Exception in thread "main" java.lang.ArithmeticException: / by zero\n\tat Divisione.main(Divisione.java:4)', alt: '0', y: 'La sintassi è corretta, quindi compila. La divisione per zero tra interi succede solo mentre il programma gira: è un\'eccezione della JVM.' },
+  { f: 'Stampa.java', code: ['public class Stampa {', '    public static void main(String[] args) {', '        system.out.println("Ciao");', '    }', '}'], err: 'javac', msg: 'Stampa.java:3: error: package system does not exist', alt: 'Ciao', y: 'Java distingue maiuscole e minuscole: System con la S maiuscola. javac non trova system e si ferma.' },
+  { f: 'Testo.java', code: ['public class Testo {', '    public static void main(String[] args) {', '        String s = "Java";', '        System.out.println(s.length());', '    }', '}'], out: '4', alt: '3', y: 'length() conta i caratteri: J, a, v, a. Sono 4.' },
+  { f: 'Tipi.java', code: ['public class Tipi {', '    public static void main(String[] args) {', '        int n = "5";', '        System.out.println(n + 1);', '    }', '}'], err: 'javac', msg: 'Tipi.java:3: error: incompatible types: String cannot be converted to int', alt: '6', y: 'Java controlla i tipi quando compila: un testo tra virgolette non si mette in una variabile int.' },
+  { f: 'Righe.java', code: ['public class Righe {', '    public static void main(String[] args) {', '        System.out.print("A");', '        System.out.println("B");', '        System.out.print("C");', '    }', '}'], out: 'AB\nC', alt: 'A\nB\nC', y: 'print non va a capo, println sì: A e B sulla stessa riga, C sotto.' },
+  { f: 'Somma.java', code: ['public class Somma {', '    public static void main(String[] args) {', '        System.out.println("Totale: " + 2 + 3);', '    }', '}'], out: 'Totale: 23', alt: 'Totale: 5', y: 'Si valuta da sinistra: "Totale: " + 2 è già testo, poi si attacca il 3.' },
+  { f: 'Numero.java', code: ['public class Numero {', '    public static void main(String[] args) {', '        int n = Integer.parseInt("ciao");', '        System.out.println(n);', '    }', '}'], err: 'jvm', msg: 'Exception in thread "main" java.lang.NumberFormatException: For input string: "ciao"\n\tat Numero.main(Numero.java:3)', alt: '0', y: 'parseInt riceve una String, quindi per javac va bene. Solo eseguendo si scopre che "ciao" non è un numero.' },
+  { f: 'Media.java', code: ['public class Media {', '    public static void main(String[] args) {', '        System.out.println(7 / 2);', '    }', '}'], out: '3', alt: '3.5', y: 'Tra due int la divisione è intera: 7 / 2 fa 3.' }
+];
+function compilaLab(el, label = 'Dal .java alla JVM') {
+  const st = stat(label);
+  let caso, last = -1, timer = null;
+  el.innerHTML = `<div class="card cjlab">${turn()}
+   <div class="cj-via"><div class="cj-st" data-k="0"><i>📄</i><b class="cj-f"></b><small>il sorgente</small></div><span class="cj-fr">→</span>
+   <div class="cj-st" data-k="1"><i>⚙️</i><b>javac</b><small>il compilatore</small></div><span class="cj-fr">→</span>
+   <div class="cj-st" data-k="2"><i>📦</i><b class="cj-c"></b><small>il bytecode</small></div><span class="cj-fr">→</span>
+   <div class="cj-st" data-k="3"><i>☕</i><b>JVM</b><small class="cj-os"><span>Windows</span><span>Linux</span><span>macOS</span></small></div><span class="cj-fr">→</span>
+   <div class="cj-st" data-k="4"><i>🖥️</i><b>Output</b><small>la console</small></div></div>
+   <pre class="cj-code"></pre><p class="cj-dom">Dove si ferma il programma, o che cosa stampa?</p><div class="cj-opz"></div>
+   <pre class="cj-term" hidden></pre><p class="msg"></p><div class="row"><button class="btn sec cj-alt">Altro programma</button></div><div class="stat"></div></div>`;
+  const c = el.querySelector('.cjlab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Previsioni giuste: ${st.ok} su ${st.tot}`;
+  const nome = o => o === 'javac' ? '⚙️ Si ferma javac (errore di compilazione)' : o === 'jvm' ? '☕ Si ferma la JVM (errore durante l\'esecuzione)' : '🖥️ Stampa: ' + o.replace(/\n/g, ' ⏎ ');
+  function nuovo() {
+    clearTimeout(timer); let i; do { i = rnd(0, CJ_CASI.length - 1); } while (i === last); last = i; caso = CJ_CASI[i];
+    $q('.cj-f').textContent = caso.f; $q('.cj-c').textContent = caso.f.replace('.java', '.class');
+    $q('.cj-code').textContent = caso.code.join('\n');
+    c.querySelectorAll('.cj-st').forEach(s => s.className = 'cj-st');
+    const giusta = caso.err || caso.out, opz = shuffle(['javac', 'jvm', caso.err ? caso.alt : caso.out, ...(caso.err ? [] : [caso.alt])].filter((x, k, a) => a.indexOf(x) === k));
+    $q('.cj-opz').innerHTML = opz.map(o => `<button class="btn sec" data-o="${escH(o)}">${escH(nome(o))}</button>`).join('');
+    caso.giusta = giusta; $q('.cj-term').hidden = true; $q('.msg').textContent = '';
+  }
+  function viaggio(scelta) {
+    const ok = scelta === caso.giusta; st.tot++; if (ok) st.ok++; up();
+    c.querySelectorAll('[data-o]').forEach(b => { b.disabled = true; b.classList.toggle('ok', b.dataset.o === caso.giusta); b.classList.toggle('ko', b.dataset.o === scelta && !ok); });
+    const stop = caso.err === 'javac' ? 1 : caso.err === 'jvm' ? 3 : 4, st$ = [...c.querySelectorAll('.cj-st')];
+    let k = 0;
+    const passo = () => {
+      st$[k].classList.add(k === stop && caso.err ? 'ko' : 'ok', 'cur'); if (k > 0) st$[k - 1].classList.remove('cur');
+      if (k === 3 && !caso.err) st$[3].classList.add('os');
+      if (k < stop) { k++; timer = setTimeout(passo, 450); return; }
+      const t = $q('.cj-term'); t.hidden = false; t.className = 'cj-term' + (caso.err ? ' ko' : '');
+      t.textContent = caso.err ? caso.msg : caso.out;
+      const m = $q('.msg'); m.textContent = (ok ? 'Giusto! ' : 'No. ') + caso.y + (caso.err === 'javac' ? ' Il file .class non viene nemmeno creato.' : ''); m.style.color = ok ? 'var(--ok)' : 'var(--ko)';
+    };
+    passo();
+  }
+  c.addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (b && !b.disabled) viaggio(b.dataset.o); if (e.target.closest('.cj-alt')) nuovo(); });
+  up(); nuovo();
+}
+
+/* ---------- le scatole dei tipi ----------
+   tipiLab(el, etichetta): cinque variabili disegnate come scatole larghe quanto i loro bit. Si eseguono
+   istruzioni con un clic: javac rifiuta quelle che perdono informazione, il byte trabocca, il cast tronca. */
+const TJ_IST = [
+  ['b = 100;', V => { V.b = 100; }], ['b = 127;', V => { V.b = 127; }], ['b++;', V => { V.b = TJ_B(V.b + 1); }], ['b = 200;', null, 'incompatible types: possible lossy conversion from int to byte'],
+  ['i = b;', V => { V.i = V.b; }], ['b = i;', null, 'incompatible types: possible lossy conversion from int to byte'], ['b = (byte) i;', V => { V.b = TJ_B(V.i); }],
+  ['i = 300;', V => { V.i = 300; }], ['i = i * 1000000;', V => { V.i = Math.imul(V.i, 1000000); }], ['d = 7 / 2;', V => { V.d = 3; }], ['d = 7 / 2.0;', V => { V.d = 3.5; }],
+  ['i = d;', null, 'incompatible types: possible lossy conversion from double to int'], ['i = (int) d;', V => { V.i = Math.trunc(V.d); }], ['d = i;', V => { V.d = V.i; }],
+  ['c++;', V => { V.c = (V.c + 1) & 0xffff; }], ['i = c;', V => { V.i = V.c; }], ['f = i > 5;', V => { V.f = V.i > 5; }], ['f = 1;', null, 'incompatible types: int cannot be converted to boolean'], ['i = 17 % 5;', V => { V.i = 2; }]
+];
+const TJ_B = v => ((v + 128) % 256 + 256) % 256 - 128;
+const TJ_OB = [['over', 'Fate traboccare il byte: oltre 127 si ricomincia da -128'], ['cast', 'Fatevi rifiutare un\'istruzione da javac, poi usate il cast che la fa compilare'], ['mezzo', 'Mettete 3.5 nella variabile double'], ['tronca', 'Copiate un double con la virgola in un int: che fine fanno i decimali?'], ['char', 'Scoprite il codice numerico di un carattere']];
+function tipiLab(el, label = 'Le scatole dei tipi') {
+  const st = stat(label);
+  let V, fatti, rifiuto, finito = false;
+  el.innerHTML = `<div class="card tjlab">${turn()}<ul class="sk-ob tj-ob"></ul><div class="tj-box"></div>
+   <p class="tj-tit">Istruzioni (fate clic per eseguirle)</p><div class="tj-ist">${TJ_IST.map((x, k) => `<button class="btn sec" data-i="${k}"><code>${escH(x[0])}</code></button>`).join('')}</div>
+   <pre class="tj-log"></pre><p class="msg"></p><div class="row"><button class="btn sec tj-rip">Ricomincia</button></div><div class="stat"></div></div>`;
+  const c = el.querySelector('.tjlab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Percorsi completati: ${st.ok} su ${st.tot}`;
+  const fd = x => Number.isInteger(x) ? x.toFixed(1) : String(x);
+  const bit8 = v => (v & 255).toString(2).padStart(8, '0');
+  function disegna(cambiata) {
+    const S = [['byte', 'b', 8, String(V.b), `<span class="tj-bit">${[...bit8(V.b)].map((x, k) => `<i class="${k ? '' : 'seg'}">${x}</i>`).join('')}</span>`],
+      ['char', 'c', 16, `'${String.fromCharCode(V.c)}'`, `<span class="tj-sub">codice ${V.c}</span>`], ['int', 'i', 32, String(V.i), ''],
+      ['double', 'd', 64, fd(V.d), ''], ['boolean', 'f', 1, String(V.f), '']];
+    $q('.tj-box').innerHTML = S.map(([t, n, bit, val, extra]) => `<div class="tj-v${n === cambiata ? ' cambia' : ''}" style="--w:${bit === 1 ? 12 : Math.max(18, bit / 64 * 100)}%"><span class="tj-t">${t} <b>${n}</b> <small>${bit === 1 ? 'vero/falso' : bit + ' bit'}</small></span><span class="tj-val">${escH(val)}</span>${extra}</div>`).join('');
+    $q('.tj-ob').innerHTML = TJ_OB.map(([k, t]) => `<li class="${fatti[k] ? 'ok' : ''}">${fatti[k] ? '✓' : '○'} ${t}</li>`).join('');
+  }
+  function esegui(k) {
+    const [s, f, err] = TJ_IST[k], m = $q('.msg'), log = $q('.tj-log');
+    if (!f) { log.textContent = `> ${s}\nerror: ${err}` + '\n' + log.textContent; m.textContent = 'javac rifiuta l\'istruzione: il valore potrebbe non starci, o il tipo non c\'entra. Il programma non parte proprio.'; m.style.color = 'var(--ko)'; rifiuto = true; disegna(); return; }
+    const prima = { ...V }; f(V); const n = Object.keys(V).find(x => V[x] !== prima[x]);
+    let nota = '';
+    if (s === 'b++;' && prima.b === 127) { fatti.over = true; nota = 'Il byte ha solo 8 bit: dopo 127 (01111111) viene 10000000, che vale -128. Il primo bit è il segno.'; }
+    else if (s === 'b = (byte) i;' && (prima.i > 127 || prima.i < -128)) nota = `Con il cast si tengono solo gli 8 bit più bassi: ${prima.i} diventa ${V.b}. Il cast compila, ma i dati possono cambiare.`;
+    else if (s === 'i = i * 1000000;' && Math.abs(prima.i * 1000000) > 2147483647) nota = 'Il risultato supera 2.147.483.647, il massimo di un int: trabocca anche l\'int.';
+    else if (s === 'd = 7 / 2;') nota = '7 / 2 è una divisione tra int e fa 3; solo dopo diventa 3.0. Ne basta uno con la virgola per avere 3.5.';
+    else if (s === 'd = 7 / 2.0;') { fatti.mezzo = true; nota = 'Con 2.0 la divisione è tra double: 3.5.'; }
+    else if (s === 'i = (int) d;' && !Number.isInteger(prima.d)) { fatti.tronca = true; nota = `Il cast a int tronca, non arrotonda: ${fd(prima.d)} diventa ${V.i}.`; }
+    else if (s === 'i = c;') { fatti.char = true; nota = `Un char è un numero a 16 bit: '${String.fromCharCode(V.c)}' vale ${V.c}.`; }
+    if (/\(byte\)|\(int\)/.test(s) && rifiuto) fatti.cast = true;
+    log.textContent = `> ${s}${n ? `   ${n} vale ${n === 'd' ? fd(V[n]) : n === 'c' ? `'${String.fromCharCode(V.c)}'` : V[n]}` : '   (nessun cambiamento)'}\n` + log.textContent;
+    m.textContent = nota || 'Eseguita.'; m.style.color = nota ? 'var(--ink)' : 'var(--mute)';
+    disegna(n);
+    if (TJ_OB.every(([x]) => fatti[x]) && !finito) { finito = true; st.tot++; st.ok++; up(); m.textContent += ' Percorso completato!'; m.style.color = 'var(--ok)'; }
+  }
+  function ricomincia() { V = { b: 0, c: 65, i: 0, d: 0, f: false }; fatti = {}; rifiuto = false; finito = false; $q('.tj-log').textContent = 'byte b = 0; char c = \'A\'; int i = 0; double d = 0.0; boolean f = false;'; $q('.msg').textContent = ''; disegna(); }
+  c.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) esegui(+b.dataset.i); if (e.target.closest('.tj-rip')) ricomincia(); });
+  up(); ricomincia();
+}
+
+/* ---------- il ciclo su misura ----------
+   cicloLab(el, etichetta): una sequenza da ottenere. Si scelgono inizio, condizione e aggiornamento del for;
+   «Esegui» fa saltare i sulla retta dei numeri e scrive l'output. Oltre 30 giri il ciclo viene fermato. */
+function cicloLab(el, label = 'Il ciclo su misura') {
+  const st = stat(label);
+  let bersaglio = [], gen = 0, risolto = false;
+  const INC = ['i++', 'i--', 'i += 2', 'i += 3', 'i -= 2', 'i -= 3'], OP = ['<', '<=', '>', '>=', '!='];
+  el.innerHTML = `<div class="card ljlab">${turn()}<p class="lj-tar">Fate stampare: <b></b></p>
+   <div class="lj-for"><code>for (int i =</code> <input type="number" class="lj-a" value="0" min="-5" max="25"><code>; i</code> <select class="lj-op">${OP.map(o => `<option>${escH(o)}</option>`).join('')}</select> <input type="number" class="lj-b" value="5" min="-5" max="25"><code>;</code> <select class="lj-inc">${INC.map(o => `<option>${o}</option>`).join('')}</select><code>)</code><br><code class="lj-corpo">System.out.print(i + " ");</code></div>
+   <div class="row"><button class="btn lj-go">Esegui</button><button class="btn sec lj-alt">Altra sequenza</button></div>
+   <svg class="lj-retta" viewBox="0 0 640 80" role="img" aria-label="La retta dei numeri da -2 a 22"></svg>
+   <pre class="lj-out"></pre><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.ljlab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Sequenze ottenute: ${st.ok} su ${st.tot}`;
+  const X = v => 20 + (Math.max(-2, Math.min(22, v)) + 2) * 25;
+  function retta(punti, fermato) {
+    let s = `<line x1="10" y1="50" x2="630" y2="50" class="lj-asse"/>`;
+    for (let v = -2; v <= 22; v++) s += `<line x1="${X(v)}" y1="45" x2="${X(v)}" y2="55" class="lj-tac"/>${v % 2 === 0 ? `<text x="${X(v)}" y="72">${v}</text>` : ''}`;
+    bersaglio.forEach(v => s += `<circle cx="${X(v)}" cy="50" r="9" class="lj-ber"/>`);
+    punti.forEach((v, k) => { if (k) s += `<path d="M${X(punti[k - 1])} 42 Q${(X(punti[k - 1]) + X(v)) / 2} ${8} ${X(v)} 42" class="lj-salto"/>`; s += `<circle cx="${X(v)}" cy="50" r="6" class="lj-pt${bersaglio.includes(v) ? '' : ' fuori'}"/>`; });
+    if (fermato) s += `<text x="320" y="20" class="lj-inf">ciclo infinito: fermato dopo 30 giri</text>`;
+    $q('.lj-retta').innerHTML = s;
+  }
+  function nuovo() {
+    gen++; risolto = false; const giu = Math.random() < .4, passo = pick([1, 1, 2, 2, 3]), n = rnd(3, 6), a = giu ? rnd(passo * (n - 1), 20) : rnd(0, 20 - passo * (n - 1));
+    bersaglio = Array.from({ length: n }, (_, k) => a + (giu ? -1 : 1) * passo * k);
+    $q('.lj-tar b').textContent = bersaglio.join(' '); $q('.lj-out').textContent = ''; $q('.msg').textContent = ''; retta([]);
+  }
+  function esegui() {
+    const a = +$q('.lj-a').value, op = $q('.lj-op').value, b = +$q('.lj-b').value, inc = $q('.lj-inc').value;
+    const d = { 'i++': 1, 'i--': -1, 'i += 2': 2, 'i += 3': 3, 'i -= 2': -2, 'i -= 3': -3 }[inc];
+    const cond = i => op === '<' ? i < b : op === '<=' ? i <= b : op === '>' ? i > b : op === '>=' ? i >= b : i !== b;
+    const val = []; let i = a; while (cond(i) && val.length < 31) { val.push(i); i += d; }
+    const inf = val.length > 30; if (inf) val.length = 30;
+    const g = ++gen, m = $q('.msg'), out = $q('.lj-out'); out.textContent = ''; m.textContent = '';
+    let k = 0;
+    const passo = () => {
+      if (g !== gen) return;
+      if (k < val.length && k < 30) { retta(val.slice(0, k + 1)); out.textContent += val[k] + ' '; k++; setTimeout(passo, val.length > 12 ? 60 : 280); return; }
+      retta(val, inf);
+      const ok = !inf && val.length === bersaglio.length && val.every((v, j) => v === bersaglio[j]);
+      if (!risolto) { st.tot++; if (ok) { st.ok++; risolto = true; } up(); }
+      if (ok) { m.textContent = `Giusto! ${val.length} giri; all'uscita i vale ${i} e la condizione ${a} ... ${op} ${b} è falsa.`; m.style.color = 'var(--ok)'; }
+      else if (inf) { m.textContent = 'La condizione resta sempre vera: controllate la direzione dell\'aggiornamento rispetto al confronto.'; m.style.color = 'var(--ko)'; }
+      else if (!val.length) { m.textContent = `Zero giri: la condizione ${a} ${op} ${b} è falsa già all'inizio.`; m.style.color = 'var(--ko)'; }
+      else if (val.length === bersaglio.length) { m.textContent = `Il numero di giri è giusto (${val.length}), ma i valori no: controllate da dove parte i e di quanto cambia. I cerchi grandi sono i numeri da ottenere.`; m.style.color = 'var(--ko)'; }
+      else { m.textContent = `Stampa ${val.length} numeri invece di ${bersaglio.length}. I cerchi grandi sono i numeri da ottenere; i punti rossi sono quelli che non c'entrano.`; m.style.color = 'var(--ko)'; }
+    };
+    passo();
+  }
+  c.addEventListener('click', e => { if (e.target.closest('.lj-go')) esegui(); if (e.target.closest('.lj-alt')) nuovo(); });
+  up(); nuovo();
 }

@@ -3,6 +3,7 @@
 <section id="inizio" data-g="Inizio" data-t="Inizio"><div class="tg-cop"></div></section>
 <section id="s1" data-g="I metodi di String" data-t="1 Quanto vale?"><h2>Quanto vale?</h2><p class="lead">Calcolate il risultato del metodo: «Altro esercizio» ne propone un altro.</p><div id="str"></div></section>
 <section id="s2" data-g="I metodi di String" data-t="2 Che tipo restituisce?"><h2>Che tipo restituisce?</h2><p class="lead">Fate clic su un metodo e poi sul tipo che restituisce.</p><div id="tip"></div></section>
+<section id="na" data-vivo data-g="Il nastro dei caratteri" data-t="Il nastro dei caratteri"><h2>Il nastro dei caratteri</h2><p class="lead">Rispondete sul nastro: un clic sul carattere per charAt e indexOf, un clic sul primo e uno sull'ultimo carattere per substring.</p><div id="nas"></div></section>
 <section id="p1" data-vivo data-g="Passo passo" data-t="Passo passo"><h2>Contare le vocali</h2><p class="lead">Con «Guarda» si esegue una riga alla volta; con «Prevedi» prima di alcune righe dovete dire voi che cosa succederà. Funzionano anche le frecce della tastiera.</p><div id="tra"></div></section>
 <section id="e1" data-g="Errori tipici" data-t="Caccia all'errore"><h2>Caccia all'errore</h2><p class="lead">In ogni esercizio una sola riga è sbagliata: fate clic su quella.</p><div id="hun"></div></section>
 <section id="qz1" data-g="Quiz" data-t="1 Vero o falso"><h2>Vero o falso?</h2><p class="lead">Scegliete e premete «Controlla». Dopo ogni risposta potete leggere la spiegazione.</p><div id="vf"></div></section>
@@ -166,6 +167,7 @@ mount($('#str'), stringGen, 'Quanto vale il metodo di String');
 SG('#tip', D.TIP, D.TIP_BK, 'Che tipo restituisce');
 traccia($('#tra'), [['Contare le vocali', ppVocali]], 'Stringhe passo passo');
 hunt($('#hun'), huntStringhe, 'Errori con le stringhe');
+strLab($('#nas'), 'Il nastro dei caratteri');
 quiz();
 mission($('#tot'), [...mcAll(), ...vfAll(), stringGen, stringGen, stringGen, stringGen, huntStringhe, huntStringhe], 'Sfida finale', 12);
 </script></body></html>
