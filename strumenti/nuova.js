@@ -142,23 +142,19 @@ function paginaUnita(c, uSlug, uNome) {
       `Le attività dell'unità ${uNome} (${c.nome}, ${c.anno}).`);
 }
 
-const COPPIA = "Si gioca in coppia: ad ogni esercizio tocca a uno dei due scrivere, mentre l'altro controlla e discute.";
-const SOLI = "Si gioca da soli, quando e quanto volete.";
 function paginaGiochi(a) {
   const solo = a.modalita !== "a coppie";
-  const nomi = solo
-    ? `<label>Il vostro nome: <input type="text" id="n1" placeholder="Scrivete qui il nome"></label>`
-    : `<label>Primo nome: <input type="text" id="n1" placeholder="Nome"></label><label>Secondo nome: <input type="text" id="n2" placeholder="Nome"></label>`;
+  /* l'introduzione è la copertina, disegnata da teaching.js dalle sezioni: niente testi da scrivere;
+     da soli niente campo del nome, a coppie i due nomi */
+  const nomi = solo ? "" : `
+<div class="row"><label>Primo nome: <input type="text" id="n1" placeholder="Nome"></label><label>Secondo nome: <input type="text" id="n2" placeholder="Nome"></label></div>`;
   const t = esc(a.titolo);
   return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t}</title><meta name="description" content="${esc(a.descrizione)}"><link rel="stylesheet" href="../../../assets/giochi.css"><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/teaching.css"><script src="../../../assets/catalogo.js" defer></script><script src="../../../assets/teaching.js" defer></script></head>
 <body class="tg-act"${solo ? ' data-solo="1"' : ""}><header><h1>${t}</h1></header><nav id="nav"></nav><main>
 
-<!-- DA SCRIVERE: testi e sezioni. Gli id delle sezioni finiscono negli indirizzi (#g1): una volta pubblicati non si rinominano. -->
-<section id="inizio" data-g="Inizio" data-t="Inizio"><h2>${t}</h2>
-<p class="lead">${esc(a.descrizione)}</p>
-<ol><li><b>Smistamento</b> e <b>In ordine</b>: i giochi sull'argomento.</li><li><b>Quiz</b> e <b>Sfida finale</b>.</li></ol>
-<p>${solo ? SOLI : COPPIA} Ogni gioco vi dice subito se avete sbagliato: tenete aperte le slide per consultarle.</p>
-<div class="row">${nomi}</div></section>
+<!-- DA SCRIVERE: sezioni dei giochi. Gli id delle sezioni finiscono negli indirizzi (#g1): una volta pubblicati non si rinominano.
+     Il gioco dal vivo della pagina va segnato con data-vivo sulla sua sezione (e con vivo: "nome" nel catalogo). -->
+<section id="inizio" data-g="Inizio" data-t="Inizio"><div class="tg-cop"></div>${nomi}</section>
 
 <section id="g1" data-g="Giochi" data-t="1 Smistamento"><h2>Smistamento</h2><p class="lead">Fate clic su una carta e poi sulla categoria giusta.</p><div id="srt"></div></section>
 <section id="g2" data-g="Giochi" data-t="2 In ordine"><h2>In ordine</h2><p class="lead">Trascinate le righe (oppure usate le frecce) per metterle in ordine, poi premete «Verifica».</p><div id="ord"></div></section>

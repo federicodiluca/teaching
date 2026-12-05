@@ -587,3 +587,4 @@ body.tg-con-cop #nv1 button.t-gioco:not(.on) .tg-ico, body.tg-con-cop #nv1 butto
 .tg-cop-vivo.tanti .tg-att.vivo .tg-mini { flex: none; width: 100%; }
 .tg-cop-vivo.tanti .tg-att.vivo .tg-att-txt b { font-size: 20px; }
 .tg-cop-vivo.tanti .tg-att.vivo .tg-att-txt::after { display: none; }
+@media (min-width: 641px) { .tg-cop-grid[style] { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); } }

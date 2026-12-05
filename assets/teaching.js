@@ -818,7 +818,9 @@
     cop.innerHTML = ["vivo", "grid", "prove"].map(function (k, i) {
       var h = html[["vivo", "giochi", "prove"][i]];
       var n = k === "vivo" ? (h.match(/class="tg-att /g) || []).length : 0;
-      return h ? '<div class="tg-cop-' + k + (n > 1 ? " tanti" : "") + '">' + h + "</div>" : "";
+      /* giochi: colonne scelte per non lasciare una scheda da sola sull'ultima riga (5 = 3 + 2, 6 = 3 + 3, 7 = 4 + 3) */
+      var g = k === "grid" ? (h.match(/class="tg-att /g) || []).length : 0, col = g <= 4 ? g : g % 3 === 0 ? 3 : g % 4 === 0 ? 4 : g % 4 >= g % 3 ? 4 : 3;
+      return h ? '<div class="tg-cop-' + k + (n > 1 ? " tanti" : "") + '"' + (g ? ' style="--cols:' + col + '"' : "") + ">" + h + "</div>" : "";
     }).join("");
     [].forEach.call(cop.querySelectorAll("[data-mini]"), function (m) {
       var s = document.getElementById(m.dataset.mini), a = s && anteprima(s);
