@@ -11,13 +11,14 @@
 <section id="p5" data-g="Il processo" data-t="5 Modalità di conduzione"><h2>Chiavi in mano, responsabilità condivisa, body rental</h2><p class="lead">Fate clic su una carta e poi sulla categoria giusta.</p><div id="x_p5"></div></section>
 <section id="c1" data-g="Ciclo di vita" data-t="1 Le sette fasi"><h2>Le sette fasi del ciclo di vita del software</h2><p class="lead">Mettete in ordine le fasi del ciclo di vita del software. Trascinate le righe (oppure usate le frecce) per metterle in ordine, poi premete «Verifica».</p><div id="x_c1"></div></section>
 <section id="c2" data-g="Ciclo di vita" data-t="2 Quale modello?"><h2>Quale modello di sviluppo?</h2><p class="lead">Leggete come lavora il team e scegliete il modello di sviluppo.</p><div id="x_c2"></div></section>
+<section id="md" data-vivo data-g="Il modello giusto" data-t="Il modello giusto"><h2>Il modello giusto</h2><p class="lead">Leggete le caratteristiche del progetto e scegliete il modello di sviluppo: poi guardate quanti mesi ci vogliono con ogni modello.</p><div id="mdl"></div></section>
 <section id="c3" data-g="Ciclo di vita" data-t="3 La spirale"><h2>Le quattro fasi del modello a spirale</h2><p class="lead">Mettete in ordine le fasi di un giro della spirale di Boehm. Trascinate le righe (oppure usate le frecce) per metterle in ordine, poi premete «Verifica».</p><div id="x_c3"></div></section>
 <section id="c4" data-g="Ciclo di vita" data-t="4 Agile o tradizionale"><h2>Modelli agili e modelli tradizionali</h2><p class="lead">Fate clic su una carta e poi sulla categoria giusta.</p><div id="x_c4"></div></section>
 <section id="qz1" data-g="Quiz" data-t="1 Vero o falso"><h2>Vero o falso?</h2><p class="lead">Scegliete e premete «Controlla». Dopo ogni risposta potete leggere la spiegazione.</p><div id="vf"></div></section>
 <section id="qz2" data-g="Quiz" data-t="2 Risposta multipla"><h2>Risposta multipla</h2><p class="lead">Scegliete una risposta e premete «Controlla».</p><div id="mc"></div></section>
 <section id="fin" data-g="Sfida finale" data-t="Sfida finale"><h2>Sfida finale</h2><p class="lead">Quindici domande miste su tutto l'argomento, a tempo. Ogni domanda vale 1 punto se giusta al primo controllo.</p><div id="tot"></div></section>
 <section id="res" data-g="Risultato" data-t="Risultato"><h2>Risultato</h2><p id="who" class="lead"></p><table class="res" id="restab"></table><p class="msg" id="rmsg"></p></section>
-</main><script src="../../../assets/giochi.js"></script><script>
+</main><script src="../../../assets/giochi.js"></script><script src="../temi/progetti.js"></script><script>
 const D = {
  "i1": [
   [
@@ -718,5 +719,6 @@ orderGame($('#x_c3'), asOrder(D['c3']), "Modello a spirale", false);
 SG('#x_c4', D['c4'], D['c4_BK'], "Agile o tradizionale");
 quiz();
 const SFIDA = [...mcAll(), ...vfAll(), g_i2, g_i2, g_p2, g_p2, g_c2, g_c2];
+modelLab($('#mdl'), 'Il modello giusto');
 mission($('#tot'), SFIDA, 'Sfida finale', 15);
 </script></body></html>

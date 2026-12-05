@@ -2,7 +2,9 @@
    - earnedValue(el, etichetta): la curva a S del pianificato (BCWS) con il valore realizzato (BCWP) e il costo reale (ACWP)
      fino alla data di controllo; si leggono i valori, si calcolano CV e SV e si interpreta lo stato del progetto.
    - ganttLab(el, progetti, etichetta): il diagramma di Gantt da costruire, con percorso critico e margini.
-   Gli stili sono in assets/giochi.css (sezione "simulatori"). */
+   - canaliLab(el, etichetta): i canali di comunicazione di un gruppo, tutti con tutti o attraverso il project manager.
+   - smartLab(el, etichetta): un obiettivo da comporre pezzo per pezzo finché è SMART.
+   Gli stili sono in assets/giochi.css (sezioni "simulatori" e "pm"). */
 function earnedValue(el, label = 'L\'earned value sul grafico') {
   const st = stat(label);
   let BAC, N, T, f, g, val, primo;
@@ -99,3 +101,86 @@ const PROGETTI_GANTT = [
   { nome: 'Una app per la mensa', t: 'Una app per prenotare i pasti in mensa.', att: [['Studio di fattibilità', 1, []], ['Analisi dei requisiti', 2, [0]], ['Progetto dell\'interfaccia', 2, [1]], ['Server e database', 4, [1]], ['Sviluppo dell\'app', 3, [2]], ['Integrazione e collaudo', 2, [3, 4]], ['Formazione del personale', 1, [5]]] },
   { nome: 'Il nuovo laboratorio', t: 'Rinnovare il laboratorio di informatica.', att: [['Inventario e richieste', 1, []], ['Acquisto dei PC', 3, [0]], ['Cablaggio della rete', 2, [0]], ['Installazione dei PC', 2, [1, 2]], ['Configurazione del server', 2, [2]], ['Prove con una classe', 1, [3, 4]]] }
 ];
+
+/* ---------- i canali di comunicazione ----------
+   canaliLab(el, etichetta): le persone del gruppo su un cerchio. Tutti con tutti i canali sono n(n-1)/2;
+   se tutto passa dal project manager sono n-1. Si prevede il numero, poi si vede la rete; si può anche giocare liberi. */
+function canaliLab(el, label = 'I canali di comunicazione') {
+  const st = stat(label);
+  let n = 5, stella = false, dom = null;
+  el.innerHTML = `<div class="card cclab">${turn()}<p class="cc-dom"></p><div class="row cc-in"><input type="number" min="0" inputmode="numeric" class="cc-r"><button class="btn cc-ok">Controlla</button></div>
+   <svg class="cc-svg" viewBox="0 0 300 300" role="img" aria-label="Le persone del gruppo e i canali di comunicazione"></svg>
+   <div class="row cc-com"><button class="btn sec" data-n="-1">− persona</button><button class="btn sec" data-n="1">+ persona</button><button class="btn sec" data-s="0">Tutti con tutti</button><button class="btn sec" data-s="1">Tutto passa dal PM</button></div>
+   <p class="cc-conto"></p><p class="msg"></p><div class="row"><button class="btn sec cc-alt">Nuova domanda</button></div><div class="stat"></div></div>`;
+  const c = el.querySelector('.cclab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Previsioni giuste: ${st.ok} su ${st.tot}`;
+  const canali = () => stella ? n - 1 : n * (n - 1) / 2;
+  function disegna(nasc) {
+    const P = Array.from({ length: n }, (_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [150 + 115 * Math.cos(a), 150 + 115 * Math.sin(a)]; });
+    let s = '';
+    if (!nasc) for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (!stella || i === 0) s += `<line x1="${P[i][0]}" y1="${P[i][1]}" x2="${P[j][0]}" y2="${P[j][1]}" class="cc-l" style="animation-delay:${(i * n + j) * 12}ms"/>`;
+    s += P.map(([x, y], i) => `<g class="cc-p${i === 0 ? ' pm' : ''}"><circle cx="${x}" cy="${y}" r="17"/><text x="${x}" y="${y + 5}">${i === 0 ? 'PM' : i}</text></g>`).join('');
+    $q('.cc-svg').innerHTML = s;
+    $q('.cc-conto').innerHTML = nasc ? `${n} persone: quanti canali?` : `${n} persone, ${stella ? 'tutto passa dal PM' : 'tutti con tutti'}: <b>${canali()} canali</b> ${stella ? `(n - 1 = ${n} - 1)` : `(n × (n - 1) / 2 = ${n} × ${n - 1} / 2)`}`;
+    c.querySelectorAll('[data-s]').forEach(b => b.classList.toggle('on', (b.dataset.s === '1') === stella));
+  }
+  function nuovo() {
+    n = rnd(3, 11); stella = Math.random() < .3; dom = canali();
+    $q('.cc-dom').innerHTML = `Nel gruppo ci sono <b>${n} persone</b> (project manager compreso) e ${stella ? '<b>tutte le comunicazioni passano dal project manager</b>' : '<b>ognuno parla direttamente con tutti gli altri</b>'}. Quanti canali di comunicazione ci sono?`;
+    $q('.cc-in').hidden = false; $q('.cc-r').value = ''; $q('.msg').textContent = ''; disegna(true);
+  }
+  function controlla() {
+    if (dom === null) return; const v = +$q('.cc-r').value, m = $q('.msg'); if ($q('.cc-r').value === '') return;
+    const ok = v === dom; st.tot++; if (ok) st.ok++; up(); dom = null; disegna();
+    m.textContent = ok ? 'Giusto! ' + (stella ? 'Con il PM al centro i canali crescono come le persone, ma lui diventa un collo di bottiglia.' : 'Ogni persona in più aggiunge un canale verso ciascuno degli altri: i canali crescono molto più in fretta delle persone.') : `No, sono ${canali()}. Contate le linee: ` + (stella ? 'una per ogni persona tranne il PM.' : 'ogni coppia di persone ha la sua linea.');
+    m.style.color = ok ? 'var(--ok)' : 'var(--ko)'; m.textContent += ' Ora provate ad aggiungere e togliere persone.';
+  }
+  c.addEventListener('click', e => {
+    const b = e.target.closest('[data-n]'), s = e.target.closest('[data-s]');
+    if (b && dom === null) { n = Math.max(2, Math.min(14, n + +b.dataset.n)); disegna(); }
+    if (s && dom === null) { stella = s.dataset.s === '1'; disegna(); }
+    if ((b || s) && dom !== null) { $q('.msg').textContent = 'Prima rispondete alla domanda.'; $q('.msg').style.color = 'var(--mute)'; }
+    if (e.target.closest('.cc-ok')) controlla();
+    if (e.target.closest('.cc-alt')) nuovo();
+  });
+  c.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('cc-r')) controlla(); });
+  up(); nuovo();
+}
+
+/* ---------- l'obiettivo SMART ----------
+   smartLab(el, etichetta): un obiettivo si compone scegliendo i pezzi (che cosa, di quanto, chi lo ha concordato,
+   entro quando). Cinque spie per Specifici, Misurabili, Accordati, Realistici, Temporalmente definiti. */
+const SM_CASI = [
+  { ctx: '🛒 Un negozio online vuole un sito più veloce.', cosa: [['Migliorare il sito', { S: 0 }], ['Ridurre il tempo di caricamento della pagina dei prodotti', {}]],
+    quanto: [['un po\'', { M: 0 }], ['da 6 a 3 secondi', {}], ['da 6 a 0,1 secondi', { R: 0 }]], chi: [['come ha deciso il programmatore', { A: 0 }], ['come concordato con il titolare e il team', {}]], quando: [['appena possibile', { T: 0 }], ['entro il 30 giugno', {}], ['entro domani', { R: 0 }]] },
+  { ctx: '🏫 La scuola vuole che più famiglie usino il registro elettronico.', cosa: [['Fare qualcosa per il registro', { S: 0 }], ['Aumentare le famiglie che leggono le comunicazioni sul registro', {}]],
+    quanto: [['in modo significativo', { M: 0 }], ['dal 50% al 75%', {}], ['dal 50% al 100%, nessuno escluso', { R: 0 }]], chi: [['come ha stabilito da solo il tecnico', { A: 0 }], ['come concordato con la dirigenza e i rappresentanti dei genitori', {}]], quando: [['prima o poi', { T: 0 }], ['entro la fine del primo quadrimestre', {}], ['entro lunedì', { R: 0 }]] },
+  { ctx: '🎧 Un\'azienda vuole un servizio clienti migliore.', cosa: [['Rendere i clienti più contenti', { S: 0 }], ['Ridurre il tempo di attesa al telefono del servizio clienti', {}]],
+    quanto: [['il più possibile', { M: 0 }], ['da 10 a 4 minuti in media', {}], ['a zero secondi per tutti', { R: 0 }]], chi: [['come ha deciso il project manager senza sentire nessuno', { A: 0 }], ['come concordato con il responsabile del servizio e gli operatori', {}]], quando: [['quando si riesce', { T: 0 }], ['entro sei mesi', {}], ['entro un\'ora', { R: 0 }]] }
+];
+const SM_L = [['S', 'Specifico', 'dice esattamente che cosa'], ['M', 'Misurabile', 'c\'è un numero per verificarlo'], ['A', 'Accordato', 'concordato con le parti in causa'], ['R', 'Realistico', 'raggiungibile con tempo e risorse'], ['T', 'Temporalmente definito', 'ha una scadenza']];
+function smartLab(el, label = 'L\'obiettivo SMART') {
+  const st = stat(label);
+  let C, sc, last = -1, risolto;
+  el.innerHTML = `<div class="card smlab">${turn()}<p class="sm-ctx"></p><div class="sm-pezzi"></div><blockquote class="sm-frase"></blockquote>
+   <div class="sm-spie">${SM_L.map(([k, t, s]) => `<div class="sm-sp" data-l="${k}"><b>${k}</b><span>${t}</span><small>${s}</small></div>`).join('')}</div>
+   <div class="row"><button class="btn sm-ok">Valuta l'obiettivo</button><button class="btn sec sm-alt">Un altro caso</button></div><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.smlab'), $q = x => c.querySelector(x), up = () => $q('.stat').textContent = `Obiettivi SMART al primo colpo: ${st.ok} su ${st.tot}`;
+  const PZ = [['cosa', 'Che cosa'], ['quanto', 'Di quanto'], ['chi', 'Deciso'], ['quando', 'Entro quando']];
+  function frase() { $q('.sm-frase').textContent = '«' + (C.cosa[sc.cosa][0] + ' ' + C.quanto[sc.quanto][0] + ', ' + C.chi[sc.chi][0] + ', ' + C.quando[sc.quando][0]) + '.»'; c.querySelectorAll('.sm-sp').forEach(s => s.className = 'sm-sp'); }
+  function nuovo() {
+    let i; do { i = rnd(0, SM_CASI.length - 1); } while (i === last); last = i; C = SM_CASI[i]; risolto = false; let t = 0;
+    sc = Object.fromEntries(PZ.map(([k]) => [k, rnd(0, C[k].length - 1)])); while (PZ.every(([k]) => !Object.keys(C[k][sc[k]][1]).length) && t++ < 20) sc.cosa = 0;
+    $q('.sm-ctx').textContent = C.ctx;
+    $q('.sm-pezzi').innerHTML = PZ.map(([k, t2]) => `<label>${t2}<select data-p="${k}">${C[k].map((o, j) => `<option value="${j}"${j === sc[k] ? ' selected' : ''}>${escH(o[0])}</option>`).join('')}</select></label>`).join('');
+    $q('.msg').textContent = ''; frase();
+  }
+  function valuta() {
+    const ko = Object.assign({}, ...PZ.map(([k]) => C[k][sc[k]][1])), ok = SM_L.every(([l]) => ko[l] !== 0);
+    c.querySelectorAll('.sm-sp').forEach(s => s.className = 'sm-sp ' + (ko[s.dataset.l] === 0 ? 'ko' : 'ok'));
+    if (!risolto) { st.tot++; if (ok) st.ok++; up(); risolto = true; }
+    const m = $q('.msg'); m.textContent = ok ? 'È un obiettivo SMART: chiaro, verificabile, condiviso, raggiungibile e con una scadenza.' : 'Mancano: ' + SM_L.filter(([l]) => ko[l] === 0).map(([, t, s]) => `${t} (${s})`).join('; ') + '. Cambiate i pezzi e valutate di nuovo.'; m.style.color = ok ? 'var(--ok)' : 'var(--ko)';
+  }
+  c.addEventListener('change', e => { const p = e.target.dataset.p; if (p) { sc[p] = +e.target.value; frase(); } });
+  c.addEventListener('click', e => { if (e.target.closest('.sm-ok')) valuta(); if (e.target.closest('.sm-alt')) nuovo(); });
+  up(); nuovo();
+}

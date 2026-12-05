@@ -5,6 +5,7 @@
 <section id="f3" data-g="Fattibilità" data-t="3 Ingegneria dei requisiti"><h2>Le quattro attività dell&#x27;ingegneria dei requisiti</h2><p class="lead">Mettete in ordine le attività dell&#x27;ingegneria dei requisiti. Trascinate le righe (oppure usate le frecce) per metterle in ordine, poi premete «Verifica».</p><div id="x_f3"></div></section>
 <section id="k1" data-g="Classificazione" data-t="1 Utente o sistema"><h2>Requisiti utente e di sistema</h2><p class="lead">Fate clic su una carta e poi sulla categoria giusta.</p><div id="x_k1"></div></section>
 <section id="k2" data-g="Classificazione" data-t="2 Che tipo di requisito?"><h2>Funzionali, non funzionali, di dominio</h2><p class="lead">Si parla di un sito di e-commerce e del sistema di una carta di credito. Fate clic su una carta e poi sul tipo di requisito.</p><div id="x_k2"></div></section>
+<section id="rq" data-vivo data-g="Il colloquio con il cliente" data-t="Il colloquio con il cliente"><h2>Il colloquio con il cliente</h2><p class="lead">Il cliente racconta che cosa vuole. Classificate ogni frase: requisito funzionale, non funzionale, di dominio, oppure non è un requisito.</p><div id="req"></div></section>
 <section id="k3" data-g="Classificazione" data-t="3 Sommerville"><h2>Requisiti non funzionali secondo Sommerville</h2><p class="lead">Fate clic su una carta e poi sulla categoria giusta.</p><div id="x_k3"></div></section>
 <section id="r1" data-g="Raccolta" data-t="1 Tipo di raccolta"><h2>Greenfield, re-engineering, interface engineering</h2><p class="lead">Leggete il progetto e scegliete il tipo di raccolta dei requisiti.</p><div id="x_r1"></div></section>
 <section id="r2" data-g="Raccolta" data-t="2 Coinvolgere davvero"><h2>Che cosa significa coinvolgere gli stakeholder</h2><p class="lead">Fate clic su una carta e poi sulla categoria giusta.</p><div id="x_r2"></div></section>
@@ -15,7 +16,7 @@
 <section id="qz2" data-g="Quiz" data-t="2 Risposta multipla"><h2>Risposta multipla</h2><p class="lead">Scegliete una risposta e premete «Controlla».</p><div id="mc"></div></section>
 <section id="fin" data-g="Sfida finale" data-t="Sfida finale"><h2>Sfida finale</h2><p class="lead">Quindici domande miste su tutto l'argomento, a tempo. Ogni domanda vale 1 punto se giusta al primo controllo.</p><div id="tot"></div></section>
 <section id="res" data-g="Risultato" data-t="Risultato"><h2>Risultato</h2><p id="who" class="lead"></p><table class="res" id="restab"></table><p class="msg" id="rmsg"></p></section>
-</main><script src="../../../assets/giochi.js"></script><script>
+</main><script src="../../../assets/giochi.js"></script><script src="../temi/progetti.js"></script><script>
 const D = {
  "f1": [
   [
@@ -615,5 +616,6 @@ SG('#x_r4', D['r4'], D['r4_BK'], "Tipi di intervista");
 const g_r5 = scGen(D['r5'], D['r5_OPTS'], "Che difficolt\u00e0 \u00e8?", "Difficolt\u00e0"); mount($('#x_r5'), g_r5, "Difficolt\u00e0");
 quiz();
 const SFIDA = [...mcAll(), ...vfAll(), g_f1, g_f1, g_r1, g_r1, g_r3, g_r3, g_r5, g_r5];
+reqLab($('#req'), 'Il colloquio con il cliente');
 mission($('#tot'), SFIDA, 'Sfida finale', 15);
 </script></body></html>

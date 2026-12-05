@@ -5,6 +5,7 @@
 <section id="s3" data-g="Strutture" data-t="3 Il peso del PM"><h2>I tre livelli di peso del project manager</h2><p class="lead">Fate clic su una carta e poi sulla categoria giusta.</p><div id="x_s3"></div></section>
 <section id="m1" data-g="Project manager" data-t="1 Autorevolezza"><h2>Autorevolezza di merito e di diritto</h2><p class="lead">Fate clic su una carta e poi sulla categoria giusta.</p><div id="x_m1"></div></section>
 <section id="m2" data-g="Project manager" data-t="2 Flussi informativi"><h2>Con chi comunica il project manager</h2><p class="lead">Fate clic su una carta e poi sulla categoria giusta.</p><div id="x_m2"></div></section>
+<section id="cn" data-vivo data-g="I canali di comunicazione" data-t="I canali di comunicazione"><h2>I canali di comunicazione</h2><p class="lead">Quanti canali di comunicazione ha un gruppo di lavoro? Prevedete, poi guardate la rete e provate ad aggiungere persone.</p><div id="can"></div></section>
 <section id="c1" data-g="Conflitti" data-t="1 Come si gestisce?"><h2>Compromesso, pressione o confronto</h2><p class="lead">Leggete come viene gestito il conflitto e scegliete la modalità.</p><div id="x_c1"></div></section>
 <section id="c2" data-g="Conflitti" data-t="2 Le fasi"><h2>Le fasi dinamiche del conflitto</h2><p class="lead">Mettete in ordine le fasi del conflitto. Trascinate le righe (oppure usate le frecce) per metterle in ordine, poi premete «Verifica».</p><div id="x_c2"></div></section>
 <section id="c3" data-g="Conflitti" data-t="3 Matrice delle responsabilità"><h2>La matrice delle responsabilità e dei rapporti</h2><p class="lead">Abbinate ogni lettera al tipo di responsabilità. Girate due tessere alla volta.</p><div id="x_c3"></div></section>
@@ -17,7 +18,7 @@
 <section id="qz2" data-g="Quiz" data-t="2 Risposta multipla"><h2>Risposta multipla</h2><p class="lead">Scegliete una risposta e premete «Controlla».</p><div id="mc"></div></section>
 <section id="fin" data-g="Sfida finale" data-t="Sfida finale"><h2>Sfida finale</h2><p class="lead">Quindici domande miste su tutto l'argomento, a tempo. Ogni domanda vale 1 punto se giusta al primo controllo.</p><div id="tot"></div></section>
 <section id="res" data-g="Risultato" data-t="Risultato"><h2>Risultato</h2><p id="who" class="lead"></p><table class="res" id="restab"></table><p class="msg" id="rmsg"></p></section>
-</main><script src="../../../assets/giochi.js"></script><script>
+</main><script src="../../../assets/giochi.js"></script><script src="../temi/pm.js"></script><script>
 const D = {
  "s1": [
   [
@@ -714,5 +715,6 @@ SG('#x_k1', D['k1'], D['k1_BK'], "Fattori della comunicazione");
 SG('#x_k2', D['k2'], D['k2_BK'], "Il report");
 quiz();
 const SFIDA = [...mcAll(), ...vfAll(), g_s2, g_s2, g_c1, g_c1, g_g2, g_g2];
+canaliLab($('#can'), 'I canali di comunicazione');
 mission($('#tot'), SFIDA, 'Sfida finale', 15);
 </script></body></html>

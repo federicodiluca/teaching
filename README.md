@@ -147,6 +147,8 @@ informatica-1/office-automation/temi/documenti.js  formatta come il modello, som
 informatica-1/sistemi-operativi/temi/licenze.js  la carta dei diritti: che cosa permette una licenza (GPL, MIT, EULA, freeware, shareware, freemium), diritto per diritto
 informatica-1/architettura-e-ai/temi/ergonomia.js  la postazione giusta: persona alla scrivania in SVG con sedia, monitor e lampada da regolare finché le regole dell'ergonomia sono verdi
 informatica-1/cpp/temi/cpp.js  generatori sul C++ e, dal vivo, la catena di montaggio (preprocessore, compilatore, linker, esecuzione, errore logico) e la console dal vivo (cin e cout con la RAM, Guarda e Prevedi)
+gpoi/aziende-e-mercati/temi/costi.js  il conto dei costi: pizzeria, forno, stamperia e app con costi fissi, variabili, costo medio e profitto sul grafico, con gli obiettivi
+gpoi/pm-nei-progetti-informatici/temi/progetti.js  il colloquio con il cliente (requisiti funzionali, non funzionali, di dominio) e il modello giusto (cascata, incrementale, spirale, agile mese per mese)
 informatica-3/java-le-basi/temi/java.js  passo passo in Java, e dal vivo: il viaggio da .java alla JVM (dove si ferma o che cosa stampa), le scatole dei tipi (overflow, cast, errori di javac), il ciclo su misura sulla retta dei numeri
 informatica-3/metodi-array-e-stringhe/temi/java.js  passo passo con lo heap, e dal vivo: copia o riferimento (stack e heap in tre momenti), dentro l'array (indici e cicli, con l'eccezione), il nastro dei caratteri (charAt, substring, indexOf)
 informatica-4/programmazione-a-oggetti/temi/oggetti.js  lo heap dal vivo: istruzioni Java sulla classe Studente con stack, heap, frecce, missioni ed errori veri di Java
@@ -157,7 +159,7 @@ informatica-4/interfacce-grafiche-con-javafx/temi/fxml.js  l'app degli studenti 
 gpoi/organizzazione-d-impresa/temi/organizzazione.js  organigramma da costruire, catena del valore di Porter, piramide di Anthony,
                                       processo a corsie, viaggio di un ordine con i programmi a isole e con l'ERP, il cuore dell'ERP evento per evento, dai dati all'informazione
 gpoi/aziende-e-mercati/temi/mercato.js  domanda e offerta sul grafico: prezzo da trascinare fino all'equilibrio, curve che si spostano
-gpoi/project-management/temi/pm.js  earned value sulla curva a S (BCWS, BCWP, ACWP, CV, SV) e diagramma di Gantt da costruire
+gpoi/project-management/temi/pm.js  earned value sulla curva a S (BCWS, BCWP, ACWP, CV, SV) e diagramma di Gantt da costruire, i canali di comunicazione del gruppo (tutti con tutti o attraverso il PM), l'obiettivo SMART da comporre
                                       con percorso critico e margini
 strumenti/nuova.js         npm run nuova: prepara una nuova attività (non fa parte del sito)
 tests/                     controlli automatici (Playwright), non fanno parte del sito

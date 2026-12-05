@@ -23,13 +23,14 @@
 <section id="c4" data-g="Costi" data-t="4 Direct o full costing"><h2>Direct costing e full costing</h2><p class="lead">Fate clic su una carta e poi sul metodo giusto.</p><div id="dfc"></div></section>
 <section id="c5" data-g="Costi" data-t="5 Storici o standard"><h2>Costi storici, standard e normalizzati</h2><p class="lead">Fate clic su una carta e poi sul sistema giusto.</p><div id="sts"></div></section>
 <section id="c6" data-g="Costi" data-t="6 Calcoli"><h2>Calcoli su ricavi, costi e profitto</h2><p class="lead">Scegliete il tipo di esercizio dal menu, scrivete il risultato e premete «Controlla». I numeri cambiano a ogni esercizio.</p><div id="cal"></div></section>
+<section id="co" data-vivo data-g="Il conto dei costi" data-t="Il conto dei costi"><h2>Il conto dei costi</h2><p class="lead">Scegliete con il cursore quante unità produce l'attività: il grafico mostra costi fissi, costo totale e ricavi. Seguite gli obiettivi.</p><div id="cos"></div></section>
 <section id="c7" data-g="Costi" data-t="7 Life Cycle Cost"><h2>Le fasi del ciclo di vita del prodotto</h2><p class="lead">Mettete in ordine le cinque fasi del Life Cycle Cost. Trascinate le righe (oppure usate le frecce) per metterle in ordine, poi premete «Verifica».</p><div id="lcc"></div></section>
 
 <section id="qz1" data-g="Quiz" data-t="1 Vero o falso"><h2>Vero o falso?</h2><p class="lead">Scegliete e premete «Controlla». Dopo ogni risposta potete leggere la spiegazione.</p><div id="vf"></div></section>
 <section id="qz2" data-g="Quiz" data-t="2 Risposta multipla"><h2>Risposta multipla</h2><p class="lead">Scegliete una risposta e premete «Controlla».</p><div id="mc"></div></section>
 <section id="fin" data-g="Sfida finale" data-t="Sfida finale"><h2>Sfida finale</h2><p class="lead">Quindici domande miste su tutto l'argomento, calcoli compresi, a tempo. Ogni domanda vale 1 punto se giusta al primo controllo.</p><div id="tot"></div></section>
 <section id="res" data-g="Risultato" data-t="Risultato"><h2>Risultato</h2><p id="who" class="lead"></p><table class="res" id="restab"></table><p class="msg" id="rmsg"></p></section>
-</main><script src="../../../assets/giochi.js"></script><script>
+</main><script src="../../../assets/giochi.js"></script><script src="../temi/costi.js"></script><script>
 const D = {
   PNP: [
     ["L'obiettivo principale è il profitto", "p"],
@@ -258,5 +259,6 @@ mountMenu($('#cal'), [["Ricavo", GEN.ricavo], ["Costo totale", GEN.costo], ["Pro
 orderGame($('#lcc'), asOrder(D.LCC), 'Life Cycle Cost', false);
 quiz();
 const SFIDA = [...mcAll(), ...vfAll(), GEN.ricavo, GEN.costo, GEN.profitto, GEN.efficacia, GEN.economicita];
+costiLab($('#cos'), 'Il conto dei costi');
 mission($('#tot'), SFIDA, 'Sfida finale', 15);
 </script></body></html>

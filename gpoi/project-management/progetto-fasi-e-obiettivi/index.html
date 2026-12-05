@@ -10,13 +10,14 @@
 <section id="o1" data-g="Obiettivi" data-t="1 Continuità o specifici"><h2>Obiettivi di continuità e obiettivi specifici</h2><p class="lead">Fate clic su una carta e poi sulla categoria giusta.</p><div id="x_o1"></div></section>
 <section id="o2" data-g="Obiettivi" data-t="2 SMART"><h2>Obiettivi SMART</h2><p class="lead">Abbinate ogni lettera al suo significato. Girate due tessere alla volta.</p><div id="x_o2"></div></section>
 <section id="o3" data-g="Obiettivi" data-t="3 Che cosa manca?"><h2>Che cosa manca a questo obiettivo?</h2><p class="lead">Leggete l&#x27;obiettivo e scegliete quale caratteristica SMART gli manca di più.</p><div id="x_o3"></div></section>
+<section id="sm" data-vivo data-g="L'obiettivo SMART" data-t="L'obiettivo SMART"><h2>L'obiettivo SMART</h2><p class="lead">Componete l'obiettivo scegliendo i pezzi, poi valutatelo: le cinque spie dicono se è Specifico, Misurabile, Accordato, Realistico e Temporalmente definito.</p><div id="sma"></div></section>
 <section id="b1" data-g="Benefici" data-t="1 Tangibili o intangibili"><h2>Benefici tangibili e intangibili</h2><p class="lead">Fate clic su una carta e poi sulla categoria giusta.</p><div id="x_b1"></div></section>
 <section id="b2" data-g="Benefici" data-t="2 Che beneficio è?"><h2>Che beneficio intangibile è?</h2><p class="lead">Leggete l&#x27;esempio e scegliete il tipo di beneficio intangibile.</p><div id="x_b2"></div></section>
 <section id="qz1" data-g="Quiz" data-t="1 Vero o falso"><h2>Vero o falso?</h2><p class="lead">Scegliete e premete «Controlla». Dopo ogni risposta potete leggere la spiegazione.</p><div id="vf"></div></section>
 <section id="qz2" data-g="Quiz" data-t="2 Risposta multipla"><h2>Risposta multipla</h2><p class="lead">Scegliete una risposta e premete «Controlla».</p><div id="mc"></div></section>
 <section id="fin" data-g="Sfida finale" data-t="Sfida finale"><h2>Sfida finale</h2><p class="lead">Quindici domande miste su tutto l'argomento, a tempo. Ogni domanda vale 1 punto se giusta al primo controllo.</p><div id="tot"></div></section>
 <section id="res" data-g="Risultato" data-t="Risultato"><h2>Risultato</h2><p id="who" class="lead"></p><table class="res" id="restab"></table><p class="msg" id="rmsg"></p></section>
-</main><script src="../../../assets/giochi.js"></script><script>
+</main><script src="../../../assets/giochi.js"></script><script src="../temi/pm.js"></script><script>
 const D = {
  "p1": [
   [
@@ -717,5 +718,6 @@ SG('#x_b1', D['b1'], D['b1_BK'], "Tangibili o intangibili");
 const g_b2 = scGen(D['b2'], D['b2_OPTS'], "Che beneficio \u00e8?", "Beneficio"); mount($('#x_b2'), g_b2, "Benefici intangibili");
 quiz();
 const SFIDA = [...mcAll(), ...vfAll(), g_o3, g_o3, g_b2, g_b2];
+smartLab($('#sma'), 'L\'obiettivo SMART');
 mission($('#tot'), SFIDA, 'Sfida finale', 15);
 </script></body></html>
