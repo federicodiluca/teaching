@@ -103,7 +103,7 @@ body.tg-home {
 }
 .tg-home *, .tg-home *::before, .tg-home *::after { box-sizing: border-box; }
 .tg-home a { color: var(--tg-acc); }
-.tg-home a.tg-card { color: var(--tg-ink); }
+.tg-home a.tg-card, .tg-home a.tg-vcard { color: var(--tg-ink); }
 .tg-wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
 
 .tg-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0; }
@@ -588,3 +588,32 @@ body.tg-con-cop #nv1 button.t-gioco:not(.on) .tg-ico, body.tg-con-cop #nv1 butto
 .tg-cop-vivo.tanti .tg-att.vivo .tg-att-txt b { font-size: 20px; }
 .tg-cop-vivo.tanti .tg-att.vivo .tg-att-txt::after { display: none; }
 @media (min-width: 641px) { .tg-cop-grid[style] { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); } }
+
+/* ---------- home: vetrina «Da provare» ---------- */
+.tg-vetrina { margin: 6px 0 28px; }
+.tg-vhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.tg-vhead h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 20px; letter-spacing: -.01em; }
+.tg-vhead h2 i { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; animation: tg-vivo 1.6s infinite; }
+.tg-vgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tg-vcard {
+  --cc: color-mix(in srgb, var(--c) 55%, var(--tg-ink));
+  display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 16px; text-decoration: none; color: var(--tg-ink);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--c) 18%, var(--tg-paper)), var(--tg-paper) 70%);
+  border: 1px solid color-mix(in srgb, var(--c) 35%, var(--tg-line)); box-shadow: var(--tg-shadow);
+  transition: transform .18s ease, border-color .18s ease;
+  animation: tg-ventra .5s ease both; animation-delay: calc(var(--i) * 50ms);
+}
+:root[data-theme="light"] .tg-vcard { --cc: var(--c); }
+.tg-vcard:hover { transform: translateY(-3px); border-color: var(--c); }
+.tg-vfig { display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 11px; font-size: 52px; color: var(--cc);
+  background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--c) 34%, transparent), transparent 62%), color-mix(in srgb, var(--c) 8%, var(--tg-bg)); }
+.tg-vfig .tg-ico { width: 1em; height: 1em; --c: inherit; animation: tg-vgalla 4s ease-in-out infinite; animation-delay: calc(var(--i) * -.6s); }
+.tg-vcard:hover .tg-vfig .tg-ico { animation-duration: 1.2s; }
+.tg-vtxt { display: grid; gap: 3px; padding: 0 2px; }
+.tg-vtxt b { font-size: 15.5px; line-height: 1.25; }
+.tg-vtxt small { color: var(--tg-mute); font-size: 12.5px; line-height: 1.3; }
+@keyframes tg-vgalla { 50% { transform: translateY(-4px) rotate(-4deg); } }
+@keyframes tg-ventra { from { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 860px) { .tg-vgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tg-vcard:nth-child(n+5) { display: none; } }
+@media (max-width: 420px) { .tg-vfig { font-size: 40px; } .tg-vtxt b { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .tg-vcard, .tg-vfig .tg-ico, .tg-vhead h2 i { animation: none; } }

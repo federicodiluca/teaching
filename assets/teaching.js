@@ -125,6 +125,38 @@
     } catch (e) { return null; }
   }
 
+  /* ---------- home: vetrina «Da provare» ----------
+     Otto giochi dal vivo pescati a caso da tutti i corsi (vivo nel catalogo), ognuno con il colore e l'icona
+     della sua attività; «Altri» ne pesca di nuovi. Sparisce mentre si cerca o si filtra per corso. */
+  function vetrina(prima) {
+    var giochi = [];
+    CAT.forEach(function (a) {
+      [].concat(a.vivo || []).forEach(function (v) { giochi.push({ a: a, nome: v }); });
+    });
+    if (!giochi.length || !prima) return null;
+    var sec = document.createElement("section");
+    sec.className = "tg-vetrina";
+    sec.setAttribute("aria-label", "Giochi dal vivo da provare");
+    prima.parentNode.insertBefore(sec, prima);
+    function pesca() {
+      var g = giochi.slice(), scelti = [], usate = {};
+      while (g.length && scelti.length < 8) {
+        var x = g.splice(Math.floor(Math.random() * g.length), 1)[0];
+        if (usate[x.a.percorso]) continue;   // un gioco per attività
+        usate[x.a.percorso] = 1; scelti.push(x);
+      }
+      sec.innerHTML = '<div class="tg-vhead"><h2><i></i>Da provare</h2><button class="tg-iconbtn" type="button">' + ico("restart") + "<span>Altri</span></button></div>" +
+        '<div class="tg-vgrid">' + scelti.map(function (x, i) {
+          var c = corso(x.a.percorso.split("/")[0]);
+          return '<a class="tg-vcard" href="' + link(x.a.percorso) + '" style="--c:' + esc(c.colore) + ";--i:" + i + '"><span class="tg-vfig">' + ico(x.a.icona) +
+            '</span><span class="tg-vtxt"><b>' + esc(x.nome) + "</b><small>" + esc(x.a.titolo) + " · " + esc(c.nome) + " " + parseInt(c.anno, 10) + "</small></span></a>";
+        }).join("") + "</div>";
+      sec.querySelector("button").addEventListener("click", pesca);
+    }
+    pesca();
+    return sec;
+  }
+
   /* ---------- elenco ---------- */
   function elenco() {
     var box = document.getElementById("elenco");
@@ -169,7 +201,9 @@
       if (hero && corso(fC).icona) hero.insertAdjacentHTML("afterbegin", '<span class="tg-badge">' + ico(corso(fC).icona) + "</span>");
     }
 
+    var vetr = !fC ? vetrina(document.querySelector(".tg-tools")) : null;
     function disegna() {
+      if (vetr) vetr.hidden = !!(stato.corso || stato.testo);
       var lista = voci.filter(function (a) {
         if (stato.corso && a.percorso.indexOf(stato.corso + "/") !== 0) return false;
         if (!stato.testo) return true;

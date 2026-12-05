@@ -83,6 +83,8 @@ senza installare nulla, senza account e senza raccogliere dati degli studenti.
   anche nella nav, che segue lo stesso ordine. Da soli il campo del nome non c'è; a coppie i due nomi compaiono
   in `#inizio`. Nell'indice dell'unità ogni attività mostra il gioco dal vivo (`vivo` in `catalogo.js`) e quante
   schede sono state provate.
+- **Vetrina «Da provare»** nella home: otto giochi dal vivo pescati a caso da tutti i corsi (`vivo` nel catalogo),
+  uno per attività, con il colore del corso; **Altri** ne pesca di nuovi. Sparisce mentre si cerca o si filtra.
 - **Scheda da stampare** (attività `tg-act`, pulsante **Scheda** nella barra): un foglio di esercizi per la classe
   o per casa, preparato dagli stessi giochi della pagina. A sinistra si scelgono i giochi, quanti esercizi e il
   livello; a destra c'è l'anteprima del foglio, con nome, classe e data in alto. Smistamenti e riordini diventano
