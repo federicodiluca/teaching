@@ -555,6 +555,87 @@ const SCHEMI = {
       return [...d].map((c, k) => `<rect class="sc-box" x="${60 + k * 44}" y="${y}" width="40" height="40" rx="5"/><text class="sc-u" x="${80 + k * 44}" y="${y + 21}" style="font-size:18px">${c}</text>`).join('') +
         `<rect class="sc-ev3" x="${60 + 7 * 44 + 14}" y="${y}" width="40" height="40" rx="5"/><text class="sc-u sc-c3" x="${80 + 7 * 44 + 14}" y="${y + 21}" style="font-size:18px">${b}</text><text class="sc-s" x="${60 + 8 * 44 + 30}" y="${y + 21}" style="text-anchor:start">${t}</text>`; }).join('') +
       `<text class="sc-s sc-c3" x="${80 + 7 * 44 + 14}" y="172" style="font-weight:700">bit di parità</text>` }),
+  'prologo-epilogo': () => {
+    const p = 'pe' + (++scN), F = `marker-end="url(#${p})"`;
+    return { w: 640, h: 220, nota: 'Prologo P(mutex), sezione critica, epilogo V(mutex): con mutex che parte da 1 nella sezione critica entra un processo alla volta, gli altri aspettano in coda.',
+      svg: `<defs>${scFreccia(p, 'sc-pf')}</defs>` + scBox(200, 10, 240, 44, 'P(mutex)', '', 'sc-ev3') + scBox(200, 82, 240, 54, 'sezione critica', 'un processo alla volta', 'sc-acc') + scBox(200, 164, 240, 44, 'V(mutex)', '', 'sc-ev1') +
+        `<line class="sc-l" x1="320" y1="56" x2="320" y2="78" ${F}/><line class="sc-l" x1="320" y1="138" x2="320" y2="160" ${F}/>` +
+        `<text class="sc-s sc-c3" x="455" y="24" style="text-anchor:start;font-weight:700">prologo</text><text class="sc-s" x="455" y="42" style="text-anchor:start">mutex 1 → 0, si entra</text>` +
+        `<text class="sc-s sc-c1" x="455" y="178" style="text-anchor:start;font-weight:700">epilogo</text><text class="sc-s" x="455" y="196" style="text-anchor:start">sveglia chi aspetta</text>` +
+        ['P2', 'P3'].map((n, i) => `<circle class="sc-ev3" cx="${60 + i * 54}" cy="32" r="20"/><text class="sc-m" x="${60 + i * 54}" y="32">${n}</text>`).join('') + `<text class="sc-s" x="87" y="70">in coda su mutex</text>` +
+        `<circle class="sc-acc" cx="160" cy="109" r="20"/><text class="sc-m" x="160" y="109">P1</text>` };
+  },
+  'memoria-messaggi': () => {
+    const p = 'mm' + (++scN), F = c => `marker-end="url(#${p + c})"`, P = (x, y, t) => `<circle class="sc-acc" cx="${x}" cy="${y}" r="24"/><text class="sc-m" x="${x}" y="${y}">${t}</text>`;
+    return { w: 640, h: 210, nota: 'Due modi di comunicare: con la memoria comune i processi leggono e scrivono le stesse variabili; con lo scambio di messaggi ognuno ha la sua memoria e si mandano messaggi.',
+      svg: `<defs>${scFreccia(p + 1, 'sc-pf1')}${scFreccia(p + 2, 'sc-pf2')}</defs><rect class="sc-box" x="10" y="10" width="300" height="190" rx="10"/><text class="sc-t" x="160" y="30" style="font-size:15px">memoria comune</text>` +
+        P(60, 150, 'P1') + P(260, 150, 'P2') + `<rect class="sc-ev1" x="110" y="56" width="100" height="50" rx="6"/><text class="sc-m" x="160" y="81">x = 5</text>` +
+        `<line class="sc-l sc-c1" x1="76" y1="132" x2="112" y2="104" ${F(1)}/><line class="sc-l sc-c1" x1="244" y1="132" x2="208" y2="104" ${F(1)}/><text class="sc-s" x="160" y="180">tutti e due la leggono e la scrivono</text>` +
+        `<rect class="sc-box" x="330" y="10" width="300" height="190" rx="10"/><text class="sc-t" x="480" y="30" style="font-size:15px">scambio di messaggi</text>` + P(380, 110, 'P1') + P(580, 110, 'P2') +
+        `<rect class="sc-ev3" x="450" y="66" width="60" height="38" rx="4"/><path class="sc-l sc-sottile sc-c3" d="M450 66 L480 88 L510 66"/>` +
+        `<line class="sc-l sc-c2" x1="406" y1="120" x2="554" y2="120" ${F(2)}/><text class="sc-m sc-c2" x="480" y="140" style="font-size:12px">send / receive</text><text class="sc-s" x="480" y="180">niente variabili in comune</text>` };
+  },
+  'semaforo': () => ({ w: 640, h: 210, nota: 'Un semaforo è un contatore con una coda. P (wait) lo abbassa e, se non si può, mette il processo in coda; V (signal) lo alza o sveglia il primo della coda.',
+    svg: `<rect class="sc-acc" x="230" y="20" width="180" height="90" rx="12"/><text class="sc-s" x="320" y="38" style="fill:var(--tg-ink)">semaforo s</text><text class="sc-u" x="320" y="76" style="font-size:36px">0</text>` +
+      `<rect class="sc-box" x="230" y="130" width="180" height="60" rx="10"/><text class="sc-s" x="320" y="146">coda</text>` + ['P3', 'P4'].map((n, i) => `<circle class="sc-ev3" cx="${290 + i * 60}" cy="170" r="15"/><text class="sc-m" x="${290 + i * 60}" y="170" style="font-size:12px">${n}</text>`).join('') +
+      `<text class="sc-u sc-c3" x="110" y="50" style="font-size:24px">P(s)</text><text class="sc-s" x="110" y="80">se s > 0: s = s - 1</text><text class="sc-s" x="110" y="100">altrimenti: in coda</text>` +
+      `<text class="sc-u sc-c1" x="530" y="50" style="font-size:24px">V(s)</text><text class="sc-s" x="530" y="80">se c'è coda: sveglia</text><text class="sc-s" x="530" y="100">altrimenti: s = s + 1</text>` }),
+  'overlap-interleave': () => {
+    const B = (x, y, w, c, t) => `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="26" rx="4"/><text class="sc-m" x="${x + w / 2}" y="${y + 13}" style="font-size:12px">${t}</text>`;
+    return { w: 640, h: 200, nota: 'Overlapping: con più CPU i processi vanno davvero insieme. Interleaving: con una CPU sola si alternano a pezzetti, e l\'ordine dei pezzetti può cambiare.',
+      svg: `<text class="sc-t" x="20" y="20" style="text-anchor:start;font-size:15px">overlapping</text><text class="sc-s" x="20" y="52" style="text-anchor:start">CPU 1</text><text class="sc-s" x="20" y="84" style="text-anchor:start">CPU 2</text>` +
+        B(90, 39, 440, 'sc-ev1', 'P1') + B(90, 71, 440, 'sc-ev3', 'P2') +
+        `<text class="sc-t" x="20" y="130" style="text-anchor:start;font-size:15px">interleaving</text><text class="sc-s" x="20" y="162" style="text-anchor:start">CPU</text>` +
+        [[90, 100, 'sc-ev1', 'P1'], [190, 80, 'sc-ev3', 'P2'], [270, 60, 'sc-ev1', 'P1'], [330, 110, 'sc-ev3', 'P2'], [440, 90, 'sc-ev1', 'P1']].map(([x, w, c, t]) => B(x, 149, w, c, t)).join('') +
+        `<path class="sc-l sc-sottile" d="M90 194 L600 194"/><text class="sc-s" x="610" y="182" style="text-anchor:end">tempo →</text>` };
+  },
+  'attesa-circolare': () => {
+    const p = 'ac' + (++scN), F = `marker-end="url(#${p})"`;
+    return { w: 640, h: 220, nota: 'Il grafo di Holt di un deadlock: P1 tiene R1 e aspetta R2, P2 tiene R2 e aspetta R1. Il ciclo vuol dire che nessuno dei due può andare avanti.',
+      svg: `<defs>${scFreccia(p, 'sc-pf')}</defs><circle class="sc-acc" cx="180" cy="50" r="30"/><text class="sc-t" x="180" y="50">P1</text><circle class="sc-acc" cx="460" cy="170" r="30"/><text class="sc-t" x="460" y="170">P2</text>` +
+        `<rect class="sc-ev3" x="430" y="20" width="60" height="60" rx="4"/><text class="sc-t" x="460" y="50">R2</text><rect class="sc-ev3" x="150" y="140" width="60" height="60" rx="4"/><text class="sc-t" x="180" y="170">R1</text>` +
+        `<line class="sc-l" x1="214" y1="50" x2="424" y2="50" ${F}/><text class="sc-s" x="320" y="36">P1 chiede R2</text>` +
+        `<line class="sc-l" x1="460" y1="84" x2="460" y2="136" ${F}/><text class="sc-s" x="470" y="110" style="text-anchor:start">R2 è assegnata a P2</text>` +
+        `<line class="sc-l" x1="426" y1="170" x2="216" y2="170" ${F}/><text class="sc-s" x="320" y="190">P2 chiede R1</text>` +
+        `<line class="sc-l" x1="180" y1="136" x2="180" y2="84" ${F}/><text class="sc-s" x="170" y="110" style="text-anchor:end">R1 è assegnata a P1</text>` };
+  },
+  'lettori-scrittori': () => {
+    const P = (x, y, t, c) => `<circle class="${c}" cx="${x}" cy="${y}" r="18"/><text class="sc-m" x="${x}" y="${y}" style="font-size:12px">${t}</text>`;
+    return { w: 640, h: 200, nota: 'Più lettori possono leggere insieme, perché nessuno cambia i dati; uno scrittore invece deve stare da solo.',
+      svg: `<rect class="sc-box" x="10" y="10" width="300" height="180" rx="10"/><text class="sc-t sc-c2" x="160" y="30" style="font-size:15px;fill:#10b981">sì: tanti lettori insieme</text><rect class="sc-acc" x="110" y="70" width="100" height="70" rx="8"/><text class="sc-s" x="160" y="105" style="fill:var(--tg-ink)">i dati</text>` +
+        P(60, 70, 'L1', 'sc-ev1') + P(60, 140, 'L2', 'sc-ev1') + P(260, 70, 'L3', 'sc-ev1') + P(260, 140, 'L4', 'sc-ev1') +
+        `<rect class="sc-box" x="330" y="10" width="300" height="180" rx="10"/><text class="sc-t" x="480" y="30" style="font-size:15px;fill:#ef4444">uno scrittore da solo</text><rect class="sc-acc" x="430" y="70" width="100" height="70" rx="8"/><text class="sc-s" x="480" y="105" style="fill:var(--tg-ink)">i dati</text>` +
+        P(380, 105, 'S', 'sc-ev3') + P(580, 70, 'L1', 'sc-ev1') + P(580, 140, 'S2', 'sc-ev3') + `<text class="sc-s" x="580" y="174">aspettano</text>` };
+  },
+  'monitor': () => ({ w: 640, h: 230, nota: 'Un monitor: i dati privati si toccano solo con le sue procedure, e dentro c\'è un processo alla volta. Chi deve aspettare una condizione va nella sua coda con wait.',
+    svg: `<rect class="sc-acc" x="180" y="10" width="300" height="210" rx="14"/><text class="sc-t" x="330" y="30">monitor</text>` +
+      `<rect class="sc-ev3" x="200" y="46" width="260" height="44" rx="6"/><text class="sc-s" x="330" y="68" style="fill:var(--tg-ink)">dati privati: libere = 0</text>` +
+      `<rect class="sc-box" x="200" y="100" width="125" height="40" rx="6"/><text class="sc-m" x="262" y="120" style="font-size:12px">alloca()</text><rect class="sc-box" x="335" y="100" width="125" height="40" rx="6"/><text class="sc-m" x="397" y="120" style="font-size:12px">rilascia()</text>` +
+      `<rect class="sc-box" x="200" y="152" width="260" height="54" rx="6"/><text class="sc-m sc-c1" x="215" y="170" style="text-anchor:start;font-size:12px">condition c: coda di wait</text>` + ['P4', 'P5'].map((n, i) => `<circle class="sc-ev1" cx="${235 + i * 40}" cy="192" r="11"/><text class="sc-m" x="${235 + i * 40}" y="192" style="font-size:10px">${n}</text>`).join('') +
+      ['P1', 'P2', 'P3'].map((n, i) => `<circle class="sc-ev3" cx="${40 + i * 44}" cy="120" r="17"/><text class="sc-m" x="${40 + i * 44}" y="120" style="font-size:11px">${n}</text>`).join('') + `<text class="sc-s" x="84" y="156">coda d\'ingresso</text>` +
+      `<text class="sc-s" x="560" y="110">un processo</text><text class="sc-s" x="560" y="128">alla volta</text>` }),
+  'buffer-circolare': () => {
+    const p = 'bc' + (++scN), N = 8, cx = 220, cy = 115, R = 85, r = 45;
+    let s = `<defs>${scFreccia(p + 1, 'sc-pf1')}${scFreccia(p + 2, 'sc-pf2')}</defs>`;
+    for (let i = 0; i < N; i++) { const a0 = (i / N) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / N) * 2 * Math.PI - Math.PI / 2, pt = (a, k) => [(cx + k * Math.cos(a)).toFixed(1), (cy + k * Math.sin(a)).toFixed(1)];
+      const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R), [x2, y2] = pt(a1, r), [x3, y3] = pt(a0, r), pieno = i >= 2 && i < 6;
+      s += `<path class="${pieno ? 'sc-acc' : 'sc-box'}" d="M${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1} L${x2} ${y2} A${r} ${r} 0 0 0 ${x3} ${y3} Z"/>`;
+      const [tx, ty] = pt((a0 + a1) / 2, (R + r) / 2); s += `<text class="sc-m" x="${tx}" y="${ty}" style="font-size:12px">${pieno ? '●' : i}</text>`; }
+    const pa = k => { const a = (k / N) * 2 * Math.PI - Math.PI / 2; return [(cx + (R + 30) * Math.cos(a)).toFixed(1), (cy + (R + 30) * Math.sin(a)).toFixed(1), (cx + (R + 4) * Math.cos(a)).toFixed(1), (cy + (R + 4) * Math.sin(a)).toFixed(1)]; };
+    const [ax, ay, bx, by] = pa(6.5), [cx2, cy2, dx, dy] = pa(2.5);
+    s += `<line class="sc-l sc-c1" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" marker-end="url(#${p}1)"/><line class="sc-l sc-c2" x1="${cx2}" y1="${cy2}" x2="${dx}" y2="${dy}" marker-end="url(#${p}2)"/>`;
+    s += `<text class="sc-s sc-c1" x="380" y="60" style="text-anchor:start;font-weight:700">in: dove scrive il produttore</text><text class="sc-s sc-c2" x="380" y="90" style="text-anchor:start;font-weight:700">out: dove legge il consumatore</text>` +
+      `<text class="sc-s" x="380" y="130" style="text-anchor:start">dopo l'ultima cella si riparte da 0:</text><text class="sc-m" x="380" y="154" style="text-anchor:start">in = (in + 1) % N</text>`;
+    return { w: 640, h: 230, nota: 'Il buffer circolare con N = 8 celle: quattro sono piene. Il produttore scrive in in, il consumatore legge da out, e tutti e due girano in tondo.', svg: s };
+  },
+  'mailbox': () => {
+    const p = 'mb' + (++scN), F = `marker-end="url(#${p})"`, P = (x, y, t) => `<circle class="sc-acc" cx="${x}" cy="${y}" r="24"/><text class="sc-m" x="${x}" y="${y}">${t}</text>`;
+    return { w: 640, h: 200, nota: 'Con la mailbox chi manda e chi riceve non si conoscono: tutti usano la stessa casella, che tiene i messaggi in coda.',
+      svg: `<defs>${scFreccia(p, 'sc-pf')}</defs>` + P(60, 50, 'P1') + P(60, 150, 'P2') + P(580, 100, 'P3') +
+        `<rect class="sc-ev3" x="250" y="60" width="140" height="80" rx="10"/><text class="sc-t" x="320" y="50" style="font-size:15px">mailbox</text>` + [0, 1, 2].map(i => `<rect class="sc-box" x="${262 + i * 40}" y="82" width="34" height="36" rx="3"/><path class="sc-l sc-sottile" d="M${262 + i * 40} 82 L${279 + i * 40} 100 L${296 + i * 40} 82"/>`).join('') +
+        `<line class="sc-l" x1="86" y1="58" x2="246" y2="88" ${F}/><line class="sc-l" x1="86" y1="142" x2="246" y2="112" ${F}/><line class="sc-l" x1="394" y1="100" x2="552" y2="100" ${F}/>` +
+        `<text class="sc-m" x="160" y="50" style="font-size:12px">send(M, msg)</text><text class="sc-m" x="160" y="160" style="font-size:12px">send(M, msg)</text><text class="sc-m" x="470" y="88" style="font-size:12px">receive(M)</text>` };
+  },
   'pwm': () => {
     const T = 120;
     return { w: 640, h: 220, nota: 'Il PWM: l\'onda è sempre lunga uguale, cambia solo quanto resta accesa. È il duty cycle.',
