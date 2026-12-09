@@ -42,6 +42,7 @@
   <url><loc>https://teaching.federicodiluca.com/informatica-4/programmazione-a-oggetti/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://teaching.federicodiluca.com/informatica-4/interfacce-grafiche-con-javafx/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://teaching.federicodiluca.com/informatica-5/basi-di-dati/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://teaching.federicodiluca.com/informatica-5/il-database-nelle-applicazioni-web/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://teaching.federicodiluca.com/informatica-2/funzioni-array-e-stringhe/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://teaching.federicodiluca.com/informatica-2/matrici-ricorsione-e-file/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://teaching.federicodiluca.com/informatica-1/computer-e-codici/numeri-e-basi/</loc><lastmod>2026-11-19</lastmod></url>
@@ -170,6 +171,8 @@
   <url><loc>https://teaching.federicodiluca.com/informatica-5/basi-di-dati/sql-le-interrogazioni/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://teaching.federicodiluca.com/informatica-5/basi-di-dati/sql-join-e-raggruppamenti/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://teaching.federicodiluca.com/informatica-5/basi-di-dati/sql-modificare-i-dati/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://teaching.federicodiluca.com/informatica-5/il-database-nelle-applicazioni-web/il-crud-con-php-e-pdo/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://teaching.federicodiluca.com/informatica-5/il-database-nelle-applicazioni-web/login-password-e-ruoli/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://teaching.federicodiluca.com/informatica-2/funzioni-array-e-stringhe/le-funzioni-in-cpp/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://teaching.federicodiluca.com/informatica-2/funzioni-array-e-stringhe/gli-array-in-cpp/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://teaching.federicodiluca.com/informatica-2/funzioni-array-e-stringhe/le-stringhe-in-cpp/</loc><lastmod>2026-12-09</lastmod></url>

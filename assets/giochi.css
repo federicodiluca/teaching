@@ -2050,3 +2050,18 @@ text.sc-ca { fill: var(--tg-acc); } .sc-l.sc-ca { stroke: var(--tg-acc); }
 .sc-l.sc-c1 { fill: none; } rect.sc-l { fill: none; }
 .sc-pfv { fill: var(--tg-paper); stroke: var(--tg-ink); stroke-width: 1.2; }
 .sc-tratt { stroke-dasharray: 6 5; }
+
+/* web con database (Informatica 5): crudLab, loginLab */
+.w-due { display: grid; grid-template-columns: 1.1fr .9fr; gap: 12px; margin: 10px 0; align-items: start; } .w-due > div { min-width: 0; }
+.w-browser { border: 1px solid var(--tg-line); border-radius: 10px; overflow: hidden; background: var(--tg-paper); }
+.w-url { padding: 6px 12px; font: 13px var(--tg-mono); background: var(--tg-line); color: var(--tg-ink); overflow-wrap: anywhere; }
+.w-url::before { content: "🌐 "; }
+.w-tab { max-height: 340px; overflow-y: auto; overflow-x: hidden; }
+.w-t { width: 100%; border-collapse: collapse; font-size: 14px; } .w-t th, .w-t td { padding: 4px 8px; border-bottom: 1px solid var(--tg-line); text-align: left; }
+.w-az { text-align: right; } .w-az .btn { padding: 2px 8px; font-size: 12px; margin: 2px 0 2px 4px; }
+.w-form { display: grid; gap: 6px; padding: 10px 12px; } .w-form label { display: grid; gap: 2px; font-size: 14px; } .w-form input, .w-form select { font: inherit; padding: 4px 6px; }
+.w-pag { padding: 10px 12px; } .w-pag .w-form { padding: 0; }
+.w-server { display: grid; gap: 4px; } .w-server small, .wlab > small { font: 500 11px var(--tg-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--tg-mute); }
+.w-server pre { margin: 0; padding: 8px; border-radius: 8px; background: #0f172a; color: #e2e8f0; font: 12px/1.5 var(--tg-mono); white-space: pre-wrap; overflow-wrap: anywhere; min-height: 2em; }
+.w-db { font-size: 12px; } .w-db td, .w-db th { white-space: nowrap; } .w-db td:nth-child(3) { white-space: normal; word-break: break-all; }
+@media (max-width: 700px) { .w-due { grid-template-columns: 1fr; } .w-t th, .w-t td { padding: 4px 4px; } .w-az .btn { display: block; width: 100%; margin: 2px 0; } }

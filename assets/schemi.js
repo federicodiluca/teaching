@@ -940,6 +940,17 @@ const SCHEMI = {
       `<line class="sc-l sc-c3" x1="195" y1="42" x2="444" y2="42" marker-end="url(#ff1)"/><text class="sc-m sc-c3" x="320" y="32" style="font-size:13px">ofstream f &lt;&lt; x</text>` +
       `<line class="sc-l sc-c1" x1="444" y1="82" x2="195" y2="82" marker-end="url(#ff1)"/><text class="sc-m sc-c1" x="320" y="104" style="font-size:13px">ifstream f &gt;&gt; x</text>` +
       `<text class="sc-s" x="320" y="136">ios::app aggiunge in fondo invece di riscrivere</text>` }),
+  'crud': () => {
+    const R = [['Leggere', 'C', 'GET', 'SELECT', 'sc-c1'], ['Creare', 'C', 'POST', 'INSERT', 'sc-c2'], ['Modificare', 'U', 'POST', 'UPDATE', 'sc-c3'], ['Cancellare', 'D', 'POST', 'DELETE', 'sc-c1']];
+    let s = [['azione', 110], ['dal browser', 300], ['nel database', 500]].map(([t, x]) => `<text class="sc-s" x="${x}" y="22">${t}</text>`).join('');
+    R.forEach(([a, , h, q, c], i) => { const y = 34 + i * 40;
+      s += scBox(30, y, 160, 32, a, '', 'sc-box') + `<rect class="sc-cella" x="240" y="${y}" width="120" height="32" rx="6"/><text class="sc-m" x="300" y="${y + 21}">${h}</text>` +
+        `<rect class="sc-acc" x="420" y="${y}" width="160" height="32" rx="6"/><text class="sc-m ${c}" x="500" y="${y + 21}">${q}</text>`; });
+    return { w: 640, h: 200, nota: 'Il CRUD: Create, Read, Update, Delete. Si legge con GET; tutto quello che cambia i dati passa da un modulo POST e da una query preparata.', svg: s };
+  },
+  'login-flusso': () => ({ w: 640, h: 150, nota: 'Il login: si cerca l\'utente, password_verify confronta la password con l\'hash, i dati vanno in sessione. Ogni pagina protetta controlla la sessione.',
+    svg: scCatena('lf1', [['modulo', 'POST utente e password'], ['SELECT', 'WHERE utente = ?'], ['password_verify', 'password e hash', 'sc-acc'], ['$_SESSION', 'id e ruolo']], 20, 70) +
+      `<text class="sc-s" x="320" y="125">in ogni pagina protetta: session_start() e controllo di $_SESSION['ruolo']</text>` }),
   'pwm': () => {
     const T = 120;
     return { w: 640, h: 220, nota: 'Il PWM: l\'onda è sempre lunga uguale, cambia solo quanto resta accesa. È il duty cycle.',

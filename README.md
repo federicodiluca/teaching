@@ -25,6 +25,7 @@ senza installare nulla, senza account e senza raccogliere dati degli studenti.
 | Informatica, 4° anno | Programmazione a oggetti | Classi e oggetti · Ereditarietà e polimorfismo · ArrayList ed eccezioni |
 | | Interfacce grafiche con JavaFX | Stage, scene e layout · FXML e controller |
 | Informatica, 5° anno | Basi di dati | Il modello ER · Dallo schema ER alle tabelle · SQL: le interrogazioni · SQL: JOIN e raggruppamenti · SQL: modificare i dati |
+| | Il database nelle applicazioni web | Il CRUD con PHP e PDO · Login, password e ruoli |
 | TPSIT, 3° anno | La rappresentazione delle informazioni | Informazione e comunicazione · Digitale e binario · Sistemi di numerazione posizionali · Conversioni di numeri reali e tra basi binarie · Immagini, suoni e video |
 | | HTML | La struttura di una pagina HTML · Titoli, paragrafi e formattazione · Liste, link e ancore · Immagini e tabelle · I form · Tag semantici e buone pratiche · Accessibilità |
 | | I codici digitali | Codici digitali pesati · Codici digitali non pesati · Rilevazione e correzione degli errori · Le codifiche nella vita quotidiana · Codici a barre e QR Code |
