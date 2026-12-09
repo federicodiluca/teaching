@@ -12,6 +12,15 @@ function scBox(x, y, w, h, t, s, cls = 'sc-box') {
 function scFreccia(id, cls) {
   return `<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="${cls}" d="M0 0L10 5L0 10z"/></marker>`;
 }
+function scCodice(x, y, righe, h = 20, z = 13) {
+  return righe.map((r, i) => `<text class="sc-m" x="${x}" y="${y + i * h}" style="text-anchor:start;font-size:${z}px;white-space:pre">` +
+    (Array.isArray(r) ? r : [[r, '']]).map(([t, c]) => `<tspan class="${c}"${c === 'sc-ca' ? ' style="fill:var(--tg-acc)"' : ''}>${t}</tspan>`).join('') + '</text>').join('');
+}
+function scCatena(id, B, y = 20, h = 64, w = 640) {
+  const n = B.length, g = 30, bw = (w - 20 - g * (n - 1)) / n;
+  return `<defs>${scFreccia(id, 'sc-pf')}</defs>` + B.map(([t, st, c], i) => scBox(10 + i * (bw + g), y, bw, h, t, st, c || 'sc-box') +
+    (i < n - 1 ? `<line class="sc-l" x1="${12 + i * (bw + g) + bw}" y1="${y + h / 2}" x2="${6 + (i + 1) * (bw + g)}" y2="${y + h / 2}" marker-end="url(#${id})"/>` : '')).join('');
+}
 let scN = 0;
 const SCHEMI = {
   'von-neumann': () => {
@@ -636,6 +645,155 @@ const SCHEMI = {
         `<line class="sc-l" x1="86" y1="58" x2="246" y2="88" ${F}/><line class="sc-l" x1="86" y1="142" x2="246" y2="112" ${F}/><line class="sc-l" x1="394" y1="100" x2="552" y2="100" ${F}/>` +
         `<text class="sc-m" x="160" y="50" style="font-size:12px">send(M, msg)</text><text class="sc-m" x="160" y="160" style="font-size:12px">send(M, msg)</text><text class="sc-m" x="470" y="88" style="font-size:12px">receive(M)</text>` };
   },
+  'php-server': () => {
+    const p = 'ps' + (++scN), F = `marker-end="url(#${p})"`;
+    return { w: 640, h: 210, nota: 'Il PHP viene eseguito sul server: al browser arriva solo l\'HTML che il programma ha prodotto, mai il codice PHP.',
+      svg: `<defs>${scFreccia(p, 'sc-pf')}</defs><rect class="sc-box" x="10" y="20" width="200" height="170" rx="10"/><text class="sc-t" x="110" y="40" style="font-size:15px">browser</text>` +
+        scCodice(26, 80, [[['&lt;p&gt;Ciao Anna&lt;/p&gt;', 'sc-c2']]]) + `<text class="sc-s" x="110" y="130">vede solo HTML</text>` +
+        `<rect class="sc-acc" x="400" y="20" width="230" height="170" rx="10"/><text class="sc-t" x="515" y="40" style="font-size:15px">server web + PHP</text>` +
+        scCodice(414, 80, [[['&lt;p&gt;Ciao ', ''], ['&lt;?= $nome ?&gt;', 'sc-c3'], ['&lt;/p&gt;', '']]], 20, 12) + `<text class="sc-s" x="515" y="130">esegue il PHP</text>` +
+        `<line class="sc-l sc-c1" x1="214" y1="70" x2="396" y2="70" ${F}/><text class="sc-s sc-c1" x="305" y="56" style="font-weight:700">richiesta: saluto.php</text>` +
+        `<line class="sc-l sc-c2" x1="396" y1="150" x2="214" y2="150" ${F}/><text class="sc-s sc-c2" x="305" y="170" style="font-weight:700">risposta: solo HTML</text>` };
+  },
+  'pdo': () => ({ w: 640, h: 200, nota: 'Con PDO la query si prepara con i segnaposto, poi si esegue passando i valori: così l\'input dell\'utente non diventa mai codice SQL.',
+    svg: scCatena('pd' + (++scN), [['new PDO', 'connessione'], ['prepare', 'query con ?', 'sc-acc'], ['execute', 'i valori', 'sc-acc'], ['fetch', 'le righe']], 14) +
+      scCodice(20, 116, [[['$st = $pdo->prepare(', ''], ['"SELECT * FROM studenti WHERE classe = ?"', 'sc-c1'], [');', '']], [['$st->execute([', ''], ['$classe', 'sc-c3'], [']);', '']], [['$righe = $st->fetchAll();', 'sc-c2']]], 24, 12) }),
+  'sessione-cookie': () => {
+    const p = 'sk' + (++scN), F = `marker-end="url(#${p})"`;
+    return { w: 640, h: 200, nota: 'La sessione: i dati stanno sul server, il browser tiene solo un cookie con il numero della sessione e lo rimanda a ogni richiesta.',
+      svg: `<defs>${scFreccia(p, 'sc-pf')}</defs><rect class="sc-box" x="10" y="20" width="220" height="160" rx="10"/><text class="sc-t" x="120" y="40" style="font-size:15px">browser</text>` +
+        `<rect class="sc-ev3" x="30" y="70" width="180" height="50" rx="8"/><text class="sc-s" x="120" y="86" style="fill:var(--tg-ink);font-weight:700">cookie</text>` + scCodice(42, 106, [[['PHPSESSID=a7f3', 'sc-c3']]], 20, 12) +
+        `<rect class="sc-acc" x="410" y="20" width="220" height="160" rx="10"/><text class="sc-t" x="520" y="40" style="font-size:15px">server</text>` +
+        scCodice(426, 80, [[['sessione a7f3:', 'sc-c3']], [['$_SESSION["utente"]', 'sc-c1']], [['  = "anna"', '']]], 22, 12) +
+        `<line class="sc-l" x1="234" y1="95" x2="406" y2="95" ${F}/><text class="sc-s" x="320" y="80">ogni richiesta porta il cookie</text>` };
+  },
+  'php-misto': () => {
+    const p = 'pm' + (++scN);
+    return { w: 640, h: 200, nota: 'In un file PHP l\'HTML esce così com\'è, mentre i pezzi tra &lt;?php e ?&gt; vengono eseguiti e sostituiti da quello che stampano.',
+      svg: `<defs>${scFreccia(p, 'sc-pf')}</defs><rect class="sc-box" x="10" y="10" width="290" height="180" rx="10"/><text class="sc-t" x="155" y="30" style="font-size:15px">voti.php</text>` +
+        scCodice(24, 64, ['&lt;ul&gt;', [['&lt;?php foreach ($voti as $v) {', 'sc-c3']], [['  echo "&lt;li&gt;$v&lt;/li&gt;";', 'sc-c3']], [['} ?&gt;', 'sc-c3']], '&lt;/ul&gt;'], 24, 12) +
+        `<line class="sc-l" x1="306" y1="100" x2="336" y2="100" marker-end="url(#${p})"/>` +
+        `<rect class="sc-acc" x="340" y="10" width="290" height="180" rx="10"/><text class="sc-t" x="485" y="30" style="font-size:15px">HTML che arriva</text>` +
+        scCodice(354, 64, ['&lt;ul&gt;', [['&lt;li&gt;7&lt;/li&gt;', 'sc-c2']], [['&lt;li&gt;8&lt;/li&gt;', 'sc-c2']], [['&lt;li&gt;6&lt;/li&gt;', 'sc-c2']], '&lt;/ul&gt;'], 24, 12) };
+  },
+  'rest-verbi': () => ({ w: 640, h: 210, nota: 'In REST l\'indirizzo dice su quale risorsa si lavora, il metodo HTTP dice che cosa farci. La risposta di solito è in JSON.',
+    svg: [['GET', '/studenti', 'leggi l\'elenco', 'sc-c2'], ['GET', '/studenti/7', 'leggi lo studente 7', 'sc-c2'], ['POST', '/studenti', 'creane uno nuovo', 'sc-c1'], ['PUT', '/studenti/7', 'modifica lo studente 7', 'sc-c3'], ['DELETE', '/studenti/7', 'cancella lo studente 7', 'sc-ca']]
+      .map(([m, u, d, c], i) => scCodice(40, 24 + i * 38, [[[m.padEnd(7, ' '), c], [u, '']]], 20, 16) + `<text class="sc-s" x="340" y="${24 + i * 38}" style="text-anchor:start">${d}</text>`).join('') }),
+  'p2p': () => {
+    const C = (x, y, c, t) => `<circle class="${c}" cx="${x}" cy="${y}" r="20"/><text class="sc-m" x="${x}" y="${y}" style="font-size:11px">${t}</text>`, L = (a, b, c, d) => `<line class="sc-l sc-sottile" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`;
+    const st = [[60, 50], [60, 170], [260, 50], [260, 170]], pp = [[400, 60], [580, 60], [370, 160], [610, 160], [490, 190]];
+    return { w: 640, h: 220, nota: 'A sinistra client-server: tutti parlano con il server. A destra peer-to-peer: ogni nodo è insieme client e server e parla con gli altri.',
+      svg: st.map(([x, y]) => L(160, 110, x, y)).join('') + `<rect class="sc-acc" x="130" y="85" width="60" height="50" rx="6"/><text class="sc-m" x="160" y="110" style="font-size:11px">server</text>` + st.map(([x, y]) => C(x, y, 'sc-box', 'client')).join('') +
+        pp.flatMap((a, i) => pp.slice(i + 1).map(b => L(a[0], a[1], b[0], b[1]))).join('') + pp.map(([x, y]) => C(x, y, 'sc-ev1', 'peer')).join('') +
+        `<text class="sc-t" x="160" y="212" style="font-size:14px">client-server</text><text class="sc-t" x="490" y="22" style="font-size:14px">peer-to-peer</text>` };
+  },
+  'tre-livelli': () => ({ w: 640, h: 150, nota: 'L\'architettura a tre livelli: presentazione nel browser, logica sul server applicativo, dati nel database.',
+    svg: scCatena('tl' + (++scN), [['presentazione', 'browser: HTML, CSS, JS'], ['logica', 'server: PHP, Java', 'sc-acc'], ['dati', 'database: MySQL']], 20, 70) +
+      `<text class="sc-s" x="320" y="125">ogni livello parla solo con quello vicino</text>` }),
+  'flynn': () => ({ w: 640, h: 230, nota: 'Le categorie di Flynn: quanti flussi di istruzioni e quanti flussi di dati elabora la macchina nello stesso momento.',
+    svg: [['SISD', 'un PC con una CPU a un core', 0, 0], ['SIMD', 'GPU, calcolo vettoriale', 1, 0], ['MISD', 'raro: sistemi ridondanti', 0, 1], ['MIMD', 'multicore, cluster', 1, 1]]
+      .map(([n, d, c, r]) => `<rect class="${n === 'MISD' ? 'sc-box' : 'sc-acc'}" x="${200 + c * 215}" y="${30 + r * 95}" width="205" height="85" rx="8"/><text class="sc-t" x="${302 + c * 215}" y="${60 + r * 95}">${n}</text><text class="sc-s" x="${302 + c * 215}" y="${88 + r * 95}">${d}</text>`).join('') +
+      `<text class="sc-s sc-c1" x="302" y="16" style="font-weight:700">un flusso di dati</text><text class="sc-s sc-c1" x="517" y="16" style="font-weight:700">più flussi di dati</text>` +
+      `<text class="sc-s sc-c3" x="190" y="72" style="text-anchor:end;font-weight:700">una istruzione</text><text class="sc-s sc-c3" x="190" y="167" style="text-anchor:end;font-weight:700">più istruzioni</text>` }),
+  'distribuito': () => {
+    const N = [[90, 60], [90, 160], [250, 40], [250, 180], [400, 110]];
+    return { w: 640, h: 220, nota: 'Un sistema distribuito: tanti computer collegati in rete che lavorano insieme, ma all\'utente sembrano un sistema solo.',
+      svg: `<rect class="sc-ev1" x="30" y="10" width="440" height="200" rx="16" style="stroke-dasharray:6 5"/>` + [[0, 2], [0, 1], [1, 3], [2, 4], [3, 4], [2, 3], [0, 4]].map(([a, b]) => `<line class="sc-l sc-sottile" x1="${N[a][0]}" y1="${N[a][1]}" x2="${N[b][0]}" y2="${N[b][1]}"/>`).join('') +
+        N.map(([x, y]) => `<rect class="sc-acc" x="${x - 26}" y="${y - 18}" width="52" height="36" rx="5"/><rect class="sc-schermo" x="${x - 18}" y="${y - 12}" width="36" height="20" rx="2"/>`).join('') +
+        `<circle class="sc-box" cx="570" cy="80" r="22"/><path class="sc-l sc-sottile" d="M530 150 Q570 110 610 150"/><text class="sc-s" x="570" y="180">l\'utente vede</text><text class="sc-s" x="570" y="198">un sistema solo</text><line class="sc-l sc-sottile" x1="474" y1="110" x2="530" y2="110" style="stroke-dasharray:4 4"/>` };
+  },
+  'markdown': () => {
+    const p = 'md' + (++scN);
+    return { w: 640, h: 200, nota: 'Markdown: si scrive testo semplice con pochi simboli, e il programma lo mostra formattato.',
+      svg: `<defs>${scFreccia(p, 'sc-pf')}</defs><rect class="sc-box" x="10" y="10" width="290" height="180" rx="10"/>` +
+        scCodice(24, 36, [[['# ', 'sc-c3'], ['Ricetta', '']], '', [['**', 'sc-c3'], ['Ingredienti', ''], ['**', 'sc-c3']], [['- ', 'sc-c3'], ['farina', '']], [['- ', 'sc-c3'], ['uova', '']], [['[', 'sc-c3'], ['video', 'sc-c1'], ['](https://...)', 'sc-c3']]], 26, 14) +
+        `<line class="sc-l" x1="306" y1="100" x2="336" y2="100" marker-end="url(#${p})"/><rect class="sc-acc" x="340" y="10" width="290" height="180" rx="10"/>` +
+        `<text class="sc-t" x="356" y="38" style="text-anchor:start;font-size:22px">Ricetta</text><text class="sc-t" x="356" y="86" style="text-anchor:start;font-size:14px">Ingredienti</text>` +
+        `<text class="sc-s" x="364" y="112" style="text-anchor:start;fill:var(--tg-ink)">• farina</text><text class="sc-s" x="364" y="138" style="text-anchor:start;fill:var(--tg-ink)">• uova</text><text class="sc-s sc-c1" x="356" y="166" style="text-anchor:start;text-decoration:underline">video</text>` };
+  },
+  'json-tipi': () => ({ w: 640, h: 220, nota: 'I tipi dei valori JSON: stringhe tra virgolette doppie, numeri, true e false, null, array tra quadre e oggetti tra graffe.',
+    svg: scCodice(30, 24, ['{', [['  "nome": ', ''], ['"Anna"', 'sc-c2'], [',', '']], [['  "eta": ', ''], ['16', 'sc-c1'], [',', '']], [['  "promossa": ', ''], ['true', 'sc-c3'], [',', '']], [['  "tutor": ', ''], ['null', 'sc-ca'], [',', '']], [['  "voti": ', ''], ['[7, 8, 6]', 'sc-c1'], [',', '']], [['  "classe": ', ''], ['{ "anno": 5, "sez": "B" }', 'sc-c3']], '}'], 24, 15) +
+      [['stringa', 'sc-c2', 48], ['numero', 'sc-c1', 72], ['booleano', 'sc-c3', 96], ['null', 'sc-ca', 120], ['array', 'sc-c1', 144], ['oggetto', 'sc-c3', 168]].map(([t, c, y]) => `<text class="sc-s ${c}" x="560" y="${y}" style="text-anchor:start;font-weight:700${c === 'sc-ca' ? ';fill:var(--tg-acc)' : ''}">${t}</text>`).join('') }),
+  'yaml-indent': () => ({ w: 640, h: 210, nota: 'In YAML conta il rientro: quello che sta più a destra appartiene alla riga sopra. Il trattino apre un elemento di una lista. Mai tabulazioni, solo spazi.',
+    svg: `<rect class="sc-ev1" x="20" y="34" width="14" height="150" rx="3" style="opacity:.6"/><rect class="sc-ev3" x="50" y="58" width="14" height="126" rx="3" style="opacity:.6"/>` +
+      scCodice(24, 22, [[['jobs:', 'sc-c1']], [['  test:', 'sc-c3']], [['    runs-on: ', ''], ['ubuntu-latest', 'sc-c2']], [['    steps:', '']], [['      - ', 'sc-ca'], ['run: npm install', '']], [['      - ', 'sc-ca'], ['run: npm test', '']]], 26, 15) +
+      `<text class="sc-s" x="380" y="48" style="text-anchor:start">test sta dentro jobs</text><text class="sc-s" x="380" y="100" style="text-anchor:start">runs-on e steps dentro test</text><text class="sc-s" x="380" y="152" style="text-anchor:start">steps è una lista di due elementi</text>` }),
+  'xml-albero': () => {
+    const N = [['classe', 320, 30], ['studente', 180, 100], ['studente', 460, 100], ['nome', 110, 170], ['voto', 250, 170], ['nome', 390, 170], ['voto', 530, 170]];
+    return { w: 640, h: 210, nota: 'Un documento XML è un albero: c\'è un solo elemento radice e ogni elemento si chiude dentro quello che lo contiene.',
+      svg: [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]].map(([a, b]) => `<line class="sc-l sc-sottile" x1="${N[a][1]}" y1="${N[a][2] + 14}" x2="${N[b][1]}" y2="${N[b][2] - 14}"/>`).join('') +
+        N.map(([t, x, y], i) => `<rect class="${i ? 'sc-box' : 'sc-acc'}" x="${x - 52}" y="${y - 14}" width="104" height="28" rx="6"/><text class="sc-m" x="${x}" y="${y}" style="font-size:13px">&lt;${t}&gt;</text>`).join('') +
+        `<text class="sc-s sc-c1" x="320" y="198" style="font-weight:700">la radice ha due figli, ogni studente ne ha due</text>` };
+  },
+  'devops': () => {
+    const F = ['plan', 'code', 'build', 'test', 'release', 'deploy', 'operate', 'monitor'], P = [[150, 60], [80, 110], [150, 160], [250, 110], [390, 60], [460, 110], [390, 160], [320, 110]];
+    return { w: 640, h: 220, nota: 'Il ciclo DevOps è un otto che non finisce: a sinistra lo sviluppo, a destra l\'esercizio, e quello che si osserva in produzione torna nel piano successivo.',
+      svg: `<path class="sc-l sc-c1" d="M320 110 C250 30 60 30 60 110 C60 190 250 190 320 110" style="opacity:.5;stroke-width:14"/><path class="sc-l sc-c2" d="M320 110 C390 30 580 30 580 110 C580 190 390 190 320 110" style="opacity:.5;stroke-width:14"/>` +
+        [[150, 34], [80, 110], [150, 186], [260, 160], [490, 34], [560, 110], [490, 186], [380, 160]].map(([x, y], i) => `<rect class="sc-box" x="${x - 42}" y="${y - 13}" width="84" height="26" rx="13"/><text class="sc-m" x="${x}" y="${y}" style="font-size:12px">${F[i]}</text>`).join('') +
+        `<text class="sc-t sc-c1" x="190" y="110" style="font-size:15px;fill:#3b82f6">Dev</text><text class="sc-t" x="450" y="110" style="font-size:15px;fill:#10b981">Ops</text>` };
+  },
+  'branch': () => {
+    const p = 'br' + (++scN), C = (x, y, c, t) => `<circle class="${c}" cx="${x}" cy="${y}" r="13"/>` + (t ? `<text class="sc-m" x="${x}" y="${y + 28}" style="font-size:11px">${t}</text>` : '');
+    return { w: 640, h: 200, nota: 'Un branch è una linea di lavoro separata: si fanno i commit sulla funzione nuova senza toccare main, poi con merge si riuniscono.',
+      svg: `<path class="sc-l sc-c1" d="M40 60 L600 60"/><path class="sc-l sc-c2" d="M200 60 Q230 140 280 140 L420 140 Q470 140 500 60"/>` +
+        [80, 200, 330, 500, 580].map((x, i) => C(x, 60, i === 3 ? 'sc-acc sc-evid' : 'sc-ev1', '')).join('') + [280, 360, 440].map(x => C(x, 140, 'sc-acc', '')).join('') +
+        `<text class="sc-m sc-c1" x="40" y="30" style="text-anchor:start">main</text><text class="sc-m sc-c2" x="290" y="182" style="text-anchor:start">feature/login</text>` +
+        `<text class="sc-m" x="200" y="30" style="font-size:12px">git switch -c</text><text class="sc-m" x="500" y="30" style="font-size:12px">git merge</text><text class="sc-m" x="360" y="110" style="font-size:12px">git commit</text>` };
+  },
+  'git-aree': () => ({ w: 640, h: 180, nota: 'Le tre aree di Git: si lavora sui file, con add si scelgono le modifiche da salvare, con commit diventano una versione nella storia.',
+    svg: scCatena('ga' + (++scN), [['working directory', 'i file su cui lavori'], ['staging area', 'le modifiche scelte', 'sc-acc'], ['repository', 'la storia dei commit']], 20, 74) +
+      `<text class="sc-m sc-c1" x="217" y="122" style="font-size:14px">git add</text><text class="sc-m sc-c2" x="423" y="122" style="font-size:14px">git commit</text>` +
+      `<text class="sc-s" x="320" y="160">git status dice in quale area sta ogni modifica</text>` }),
+  'pull-request': () => ({ w: 640, h: 170, nota: 'Proporre una modifica su GitHub: si lavora su un branch, si apre una pull request, qualcuno la rivede e poi la si unisce.',
+    svg: scCatena('pr' + (++scN), [['branch', 'lavoro a parte'], ['push', 'su GitHub'], ['pull request', 'la proposta', 'sc-acc'], ['review', 'commenti'], ['merge', 'in main']], 20, 70) +
+      `<text class="sc-s" x="320" y="130">se la review chiede modifiche, si torna a fare commit e push sullo stesso branch</text>` }),
+  'ci-cd': () => {
+    const S = ['commit', 'build', 'test', 'rilascio', 'produzione'], R = [['continuous integration', 3, ''], ['continuous delivery', 4, 'manuale'], ['continuous deployment', 5, '']];
+    return { w: 640, h: 220, nota: 'Integration: ogni commit viene compilato e testato. Delivery: è sempre pronto da rilasciare, ma qualcuno preme il pulsante. Deployment: va in produzione da solo.',
+      svg: S.map((t, i) => `<text class="sc-s" x="${150 + i * 110}" y="16" style="font-weight:700">${t}</text>`).join('') +
+        R.map(([n, k, m], r) => { const y = 40 + r * 60; return `<text class="sc-s" x="10" y="${y + 16}" style="text-anchor:start;font-weight:700">${n.split(' ')[1]}</text>` +
+          S.map((t, i) => i < k ? `<rect class="${['sc-ev1', 'sc-ev3', 'sc-acc'][r]}" x="${100 + i * 110}" y="${y}" width="100" height="32" rx="6"/>` + (m && i === k - 1 ? `<text class="sc-m" x="${150 + i * 110}" y="${y + 16}" style="font-size:12px">${m}</text>` : '') : '').join(''); }).join('') };
+  },
+  'socket-java': () => {
+    const p = 'sj' + (++scN), F = `marker-end="url(#${p})"`;
+    return { w: 640, h: 210, nota: 'In Java il server crea un ServerSocket su una porta e aspetta con accept(); il client crea un Socket verso indirizzo e porta. Poi tutti e due leggono e scrivono sugli stream.',
+      svg: `<defs>${scFreccia(p, 'sc-pf')}</defs><rect class="sc-acc" x="10" y="10" width="290" height="190" rx="10"/><text class="sc-t" x="155" y="30" style="font-size:15px">server</text>` +
+        scCodice(24, 66, [[['ServerSocket ss =', 'sc-c3']], [['  new ServerSocket(5000);', '']], [['Socket s = ss.accept();', 'sc-c2']], 'leggi e scrivi'], 28, 12) +
+        `<rect class="sc-box" x="340" y="10" width="290" height="190" rx="10"/><text class="sc-t" x="485" y="30" style="font-size:15px">client</text>` +
+        scCodice(354, 66, [[['Socket s = new Socket(', 'sc-c2']], [['  "127.0.0.1", 5000);', '']], '', 'leggi e scrivi'], 28, 12) +
+        '' };
+  },
+  'association': () => ({ w: 640, h: 150, nota: 'Una connessione tra due socket è identificata da cinque elementi: il protocollo e, per ognuno dei due capi, indirizzo IP e porta.',
+    svg: [['protocollo', 'TCP', 'sc-acc'], ['IP locale', '192.168.1.5', 'sc-ev1'], ['porta locale', '51234', 'sc-ev1'], ['IP remoto', '93.184.216.34', 'sc-ev3'], ['porta remota', '443', 'sc-ev3']]
+      .map(([t, v, c], i) => `<rect class="${c}" x="${10 + i * 126}" y="30" width="116" height="60" rx="8"/><text class="sc-m" x="${68 + i * 126}" y="60" style="font-size:12px">${v}</text><text class="sc-s" x="${68 + i * 126}" y="108" style="font-weight:700">${t}</text>`).join('') +
+      `<text class="sc-s sc-c1" x="194" y="16" style="font-weight:700">questo computer</text><text class="sc-s sc-c3" x="446" y="16" style="font-weight:700">l'altro capo</text>` }),
+  'tcp-udp': () => {
+    const p = 'tu' + (++scN), F = c => `marker-end="url(#${p + c})"`, A = (y, t, c, d) => `<line class="sc-l sc-sottile ${c}" x1="${d ? 290 : 50}" y1="${y}" x2="${d ? 54 : 286}" y2="${y + 14}" ${F(c === 'sc-c1' ? 1 : 2)}/><text class="sc-m ${c}" x="170" y="${y - 2}" style="font-size:11px">${t}</text>`;
+    return { w: 640, h: 230, nota: 'TCP prima apre la connessione (SYN, SYN-ACK, ACK), poi ogni pacchetto riceve la sua conferma. UDP manda e basta: più veloce, ma niente garanzie.',
+      svg: `<defs>${scFreccia(p + 1, 'sc-pf1')}${scFreccia(p + 2, 'sc-pf2')}</defs><text class="sc-t" x="170" y="14" style="font-size:15px">TCP</text><text class="sc-t" x="480" y="14" style="font-size:15px">UDP</text>` +
+        `<line class="sc-l sc-sottile" x1="50" y1="30" x2="50" y2="220"/><line class="sc-l sc-sottile" x1="290" y1="30" x2="290" y2="220"/><line class="sc-l sc-sottile" x1="360" y1="30" x2="360" y2="220"/><line class="sc-l sc-sottile" x1="600" y1="30" x2="600" y2="220"/>` +
+        A(42, 'SYN', 'sc-c1', 0) + A(70, 'SYN-ACK', 'sc-c1', 1) + A(98, 'ACK', 'sc-c1', 0) + A(140, 'dati', 'sc-c2', 0) + A(168, 'ACK', 'sc-c2', 1) + A(196, 'dati', 'sc-c2', 0) +
+        [50, 90, 130, 170].map(y => `<line class="sc-l sc-sottile sc-c2" x1="360" y1="${y}" x2="596" y2="${y + 14}" ${F(2)}/><text class="sc-m sc-c2" x="480" y="${y - 2}" style="font-size:11px">dati</text>`).join('') };
+  },
+  'cast': () => {
+    const T = (ox, n, on, t) => { const xs = [0, 1, 2, 3, 4].map(i => ox + 20 + i * 38);
+      return `<circle class="sc-acc" cx="${ox + 96}" cy="40" r="16"/>` + xs.map((x, i) => `<line class="sc-l sc-sottile ${on.includes(i) ? 'sc-c2' : ''}" x1="${ox + 96}" y1="56" x2="${x}" y2="124" style="${on.includes(i) ? '' : 'opacity:.2'}"/><circle class="${on.includes(i) ? 'sc-ev1' : 'sc-box'}" cx="${x}" cy="136" r="12"/>`).join('') +
+        `<text class="sc-t" x="${ox + 96}" y="172" style="font-size:15px">${n}</text><text class="sc-s" x="${ox + 96}" y="194">${t}</text>`; };
+    return { w: 640, h: 210, nota: 'Unicast: a uno solo. Broadcast: a tutti quelli della rete. Multicast: solo a chi si è iscritto al gruppo.',
+      svg: T(10, 'unicast', [2], 'a uno') + T(220, 'broadcast', [0, 1, 2, 3, 4], 'a tutti') + T(430, 'multicast', [0, 2, 3], 'al gruppo') };
+  },
+  'regex-simboli': () => ({ w: 640, h: 220, nota: 'I simboli più usati nelle espressioni regolari.',
+    svg: [['^ e $', 'inizio e fine della stringa'], ['\\d', 'una cifra, da 0 a 9'], ['[A-Z]', 'una lettera maiuscola'], ['{3}', 'esattamente 3 volte'], ['+  *  ?', 'una o più, zero o più, zero o una volta']]
+      .map(([a, b], i) => `<text class="sc-u sc-c1" x="40" y="${22 + i * 34}" style="text-anchor:start;font-size:18px">${a}</text><text class="sc-s" x="190" y="${22 + i * 34}" style="text-anchor:start">${b}</text>`).join('') +
+      scCodice(40, 200, [[['^\\d{5}$', 'sc-c3'], ['   un CAP: esattamente cinque cifre', '']]], 20, 14) }),
+  'pattern-matcher': () => ({ w: 640, h: 190, nota: 'In Java la RegEx si compila una volta in un Pattern; il Matcher la applica a un testo: matches() controlla tutto, find() cerca un pezzo alla volta.',
+    svg: scCatena('pt' + (++scN), [['Pattern.compile', 'la RegEx', 'sc-acc'], ['matcher(testo)', 'sul testo'], ['matches() o find()', 'il risultato']], 10, 64) +
+      scCodice(20, 116, [[['Pattern p = Pattern.compile(', ''], ['"\\\\d+"', 'sc-c3'], [');', '']], [['Matcher m = p.matcher(', ''], ['"ho 3 gatti e 12 pesci"', 'sc-c2'], [');', '']], [['while (m.find()) System.out.println(m.group());', 'sc-c1']]], 24, 12) }),
+  'xsd': () => ({ w: 640, h: 220, nota: 'Nello schema XSD un tipo semplice contiene solo testo (una stringa, un numero); un tipo complesso contiene altri elementi.',
+    svg: `<rect class="sc-acc" x="10" y="10" width="380" height="200" rx="10"/>` +
+      scCodice(24, 36, [[['&lt;xs:element name="studente"&gt;', 'sc-c3']], [['  &lt;xs:complexType&gt;', 'sc-c3']], '    &lt;xs:sequence&gt;', [['      &lt;xs:element name="nome" type="xs:string"/&gt;', 'sc-c1']], [['      &lt;xs:element name="voto" type="xs:int"/&gt;', 'sc-c1']], '    &lt;/xs:sequence&gt;', '  &lt;/xs:complexType&gt;', '&lt;/xs:element&gt;'], 22, 10) +
+      `<text class="sc-s sc-c3" x="410" y="50" style="text-anchor:start;font-weight:700">tipo complesso</text><text class="sc-s" x="410" y="70" style="text-anchor:start">studente contiene</text><text class="sc-s" x="410" y="88" style="text-anchor:start">nome e voto, in ordine</text>` +
+      `<text class="sc-s sc-c1" x="410" y="130" style="text-anchor:start;font-weight:700">tipi semplici</text><text class="sc-s" x="410" y="150" style="text-anchor:start">nome è una stringa,</text><text class="sc-s" x="410" y="168" style="text-anchor:start">voto un intero</text>` }),
   'pwm': () => {
     const T = 120;
     return { w: 640, h: 220, nota: 'Il PWM: l\'onda è sempre lunga uguale, cambia solo quanto resta accesa. È il duty cycle.',
