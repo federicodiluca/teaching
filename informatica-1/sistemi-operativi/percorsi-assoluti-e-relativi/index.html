@@ -22,13 +22,13 @@
 <div class="row"><input type="text" id="fsn" placeholder="Nome (es. Musica o brani.mp3)" autocomplete="off" spellcheck="false"></div>
 <div class="row"><button class="btn" id="b-d">+ Cartella</button><button class="btn" id="b-f">+ File</button><button class="btn sec" id="b-r">Rinomina</button><button class="btn sec" id="b-x">Elimina</button></div>
 <div class="row"><button class="btn sec" id="b-p">Metti qui il prompt</button><button class="btn sec" id="b-e">Albero di esempio</button><button class="btn sec" id="b-v">Svuota</button></div><p class="msg" id="fsm"></p></div></div></section>
-<section id="s2" data-t="2 Assoluto o relativo?"><h2>2. Assoluto o relativo?</h2><p class="lead">Toccate un percorso e poi la categoria giusta.</p><div id="sg"></div></section>
+<section id="s2" data-t="2 Assoluto o relativo?"><h2>2. Assoluto o relativo?</h2><p class="lead">Toccate un percorso e poi la categoria giusta.</p><figure class="schema" data-s="albero"></figure><div id="sg"></div></section>
 <section id="s3" data-t="3 Allenatore"><h2>3. Allenatore</h2><p class="lead">Scegliete il tipo e il livello. Scrivete i percorsi con la barra rovesciata <code>\</code>.</p><div id="all"></div></section>
 <section id="s4" data-t="4 Sul tuo albero"><h2>4. Sul tuo albero</h2><p class="lead">Domande generate dall'albero che avete costruito nella scheda 1. Servono almeno due cartelle dentro altre cartelle e due file.</p><div class="row"><button class="btn" id="mio-s">Interrogami sul mio albero</button><span class="msg" id="mio-m"></span></div><div id="mio"></div></section>
 <section id="s5" data-t="5 Caccia all'errore"><h2>5. Caccia all'errore</h2><p class="lead">Tre percorsi per raggiungere lo stesso file: uno solo non funziona. Quale?</p><div id="hu"></div></section>
 <section id="ms-sec" data-t="Missione finale"><h2>Missione finale</h2><p class="lead">Dieci domande miste. Il tempo parte con il primo clic. Ogni domanda vale 1 punto se giusta al primo controllo.</p><div id="ms"></div></section><section id="res" data-t="Risultato"><h2>Risultato</h2><p id="who" class="lead"></p><table class="res" id="restab"></table><p class="msg" id="rmsg"></p></section>
 </main>
-<script src="../../../assets/giochi.js"></script>
+<script src="../../../assets/giochi.js"></script><script src="../../../assets/schemi.js"></script>
 <script src="../temi/filesystem.js"></script>
 <script>
 /* costruttore dell'albero */

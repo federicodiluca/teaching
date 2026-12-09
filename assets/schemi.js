@@ -95,7 +95,59 @@ const SCHEMI = {
       `<text class="sc-t" x="160" y="140" style="font-size:15px">guidati: cavo, fibra</text>` +
       `<rect class="sc-acc" x="360" y="66" width="20" height="50" rx="4"/><circle class="sc-led" cx="370" cy="60" r="6"/>` +
       [1, 2, 3].map(i => { const r = 8 + i * 22, x = (370 + r * 0.8).toFixed(1), y = r * 0.6; return `<path class="sc-onda sc-o${i}" d="M${x} ${(60 - y).toFixed(1)} A${r} ${r} 0 0 1 ${x} ${(60 + y).toFixed(1)}"/>`; }).join('') +
-      `<rect class="sc-schermo" x="560" y="46" width="44" height="64" rx="8"/><text class="sc-t" x="480" y="140" style="font-size:15px">non guidati: onde radio</text>` })
+      `<rect class="sc-schermo" x="560" y="46" width="44" height="64" rx="8"/><text class="sc-t" x="480" y="140" style="font-size:15px">non guidati: onde radio</text>` }),
+  'url': () => {
+    const P = [['https://', 'protocollo', 'sc-c1'], ['www.scuola.it', 'dominio', 'sc-c2'], ['/didattica/', 'percorso', 'sc-c3'], ['orario.html', 'nome del file', 'sc-ca']], cw = 13.2;
+    let x = (640 - P.reduce((n, [t]) => n + t.length, 0) * cw) / 2, s = '';
+    P.forEach(([t, n, c]) => { const w = t.length * cw;
+      s += `<text class="sc-u ${c}" x="${x + w / 2}" y="50">${t}</text><path class="sc-l ${c}" d="M${x + 3} 76 L${x + 3} 86 L${x + w - 3} 86 L${x + w - 3} 76"/><text class="sc-s ${c}" x="${x + w / 2}" y="108" style="font-weight:700">${n}</text>`; x += w; });
+    return { w: 640, h: 130, nota: 'Le parti di un URL: protocollo://dominio/percorso/nome del file.', svg: s };
+  },
+  'dominio': () => {
+    const N = [['.', 320, 30, 'sc-acc'], ['it', 170, 100, 'sc-box'], ['com', 320, 100, 'sc-box'], ['org', 470, 100, 'sc-box'], ['scuola', 110, 170, 'sc-box'], ['comune', 230, 170, 'sc-box'], ['www', 110, 240, 'sc-box']];
+    const E = [[0, 1], [0, 2], [0, 3], [1, 4], [1, 5], [4, 6]];
+    return { w: 640, h: 280, nota: 'L\'albero dei domini. www.scuola.it si legge da destra: it (primo livello), scuola (secondo livello), www (terzo livello).',
+      svg: E.map(([a, b]) => `<line class="sc-l" x1="${N[a][1]}" y1="${N[a][2] + 16}" x2="${N[b][1]}" y2="${N[b][2] - 16}"/>`).join('') +
+        N.map(([t, x, y, c], i) => `<rect class="${c}${[1, 4, 6].includes(i) ? ' sc-evid' : ''}" x="${x - 48}" y="${y - 16}" width="96" height="32" rx="8"/><text class="sc-m" x="${x}" y="${y}" style="font-size:15px">${t}</text>`).join('') +
+        [['radice', 30], ['primo livello', 100], ['secondo livello', 170], ['terzo livello', 240]].map(([t, y]) => `<text class="sc-s" x="630" y="${y}" style="text-anchor:end">${t}</text>`).join('') };
+  },
+  'ipv4': () => {
+    const O = [192, 168, 1, 10];
+    return { w: 640, h: 190, nota: 'Un indirizzo IPv4: quattro numeri da 0 a 255, ognuno grande 8 bit. In tutto 32 bit.',
+      svg: O.map((n, i) => { const x = 20 + i * 152;
+        return `<rect class="sc-acc" x="${x}" y="14" width="140" height="48" rx="10"/><text class="sc-t" x="${x + 70}" y="38" style="font-size:22px">${n}</text>` + (i < 3 ? `<text class="sc-t" x="${x + 146}" y="44" style="font-size:26px">.</text>` : '') +
+          [...n.toString(2).padStart(8, '0')].map((b, k) => `<rect class="${b === '1' ? 'sc-acc' : 'sc-box'}" x="${x + k * 17.5}" y="84" width="15.5" height="30" rx="3"/><text class="sc-m" x="${x + k * 17.5 + 7.75}" y="99">${b}</text>`).join('') +
+          `<path class="sc-l sc-c1" d="M${x + 2} 122 L${x + 2} 130 L${x + 138} 130 L${x + 138} 122"/><text class="sc-s sc-c1" x="${x + 70}" y="146" style="font-weight:700">8 bit</text>`; }).join('') +
+        `<text class="sc-t" x="320" y="176" style="font-size:15px">4 × 8 = 32 bit</text>` };
+  },
+  'albero': () => {
+    const R = [['C:\\', 20, 30], ['Documenti', 60, 75], ['Scuola', 100, 120], ['compito.txt', 140, 165], ['Giochi', 60, 210]];
+    return { w: 640, h: 240, nota: 'Lo stesso file con due percorsi: l\'assoluto parte dalla radice, il relativo dalla cartella dove si trova il prompt.',
+      svg: `<path class="sc-l sc-sottile" d="M34 44 L34 210 L56 210 M34 75 L56 75 M74 89 L74 120 L96 120 M114 134 L114 165 L136 165"/>` +
+        R.map(([t, x, y], i) => `<rect class="${i === 3 ? 'sc-acc' : 'sc-box'}" x="${x}" y="${y - 15}" width="${t.length * 9 + 22}" height="30" rx="6"/><text class="sc-m" x="${x + 11}" y="${y}" style="text-anchor:start;font-size:14px">${t}</text>`).join('') +
+        `<text class="sc-s sc-c3" x="150" y="210" style="text-anchor:start;font-weight:700">◀ il prompt è qui</text>` +
+        `<text class="sc-s" x="330" y="60" style="text-anchor:start">assoluto, dalla radice:</text><text class="sc-m sc-c1" x="330" y="86" style="text-anchor:start">C:\\Documenti\\Scuola\\compito.txt</text>` +
+        `<text class="sc-s" x="330" y="140" style="text-anchor:start">relativo, dalla cartella Giochi:</text><text class="sc-m sc-c2" x="330" y="166" style="text-anchor:start">..\\Documenti\\Scuola\\compito.txt</text>` };
+  },
+  'byte': () => ({ w: 640, h: 150, nota: 'Un bit vale 0 oppure 1. Otto bit messi in fila formano un byte.',
+    svg: [...'01000001'].map((b, k) => `<rect class="${k === 7 ? 'sc-acc' : 'sc-box'}" x="${150 + k * 44}" y="20" width="38" height="44" rx="6"/><text class="sc-m" x="${169 + k * 44}" y="42" style="font-size:18px">${b}</text>`).join('') +
+      `<path class="sc-l sc-c3" d="M480 68 L480 76 L498 76 L498 68"/><text class="sc-s sc-c3" x="489" y="94" style="font-weight:700">1 bit</text>` +
+      `<path class="sc-l sc-c1" d="M152 100 L152 110 L496 110 L496 100"/><text class="sc-s sc-c1" x="324" y="130" style="font-weight:700">1 byte = 8 bit</text>` }),
+  'release': () => {
+    const P = [['2', 'major', 'cambi grandi, anche incompatibili', 'sc-c1'], ['14', 'minor', 'funzioni nuove', 'sc-c2'], ['3', 'patch', 'correzioni di errori', 'sc-c3']], X = [140, 320, 500];
+    return { w: 640, h: 170, nota: 'Il numero di versione X.Y.Z: quale parte cresce dipende da che cosa è cambiato.',
+      svg: P.map(([n, t, s, c], i) => `<text class="sc-u ${c}" x="${X[i]}" y="44" style="font-size:40px">${n}</text>` + (i < 2 ? `<text class="sc-u" x="${X[i] + 90}" y="44" style="font-size:40px">.</text>` : '') +
+        `<path class="sc-l ${c}" d="M${X[i] - 60} 78 L${X[i] - 60} 88 L${X[i] + 60} 88 L${X[i] + 60} 78"/><text class="sc-t ${c}" x="${X[i]}" y="112" style="font-size:16px">${t}</text><text class="sc-s" x="${X[i]}" y="138">${s}</text>`).join('') };
+  },
+  'posta': () => {
+    const p = 'po' + (++scN), F = c => `marker-end="url(#${p + c})"`;
+    return { w: 640, h: 210, nota: 'SMTP spedisce la posta fino al server di chi la riceve; POP o IMAP la portano dal server al destinatario.',
+      svg: `<defs>${scFreccia(p + 1, 'sc-pf1')}${scFreccia(p + 2, 'sc-pf2')}</defs>` + scBox(10, 70, 120, 64, 'mittente', 'client di posta') + scBox(185, 70, 120, 64, 'server', 'del mittente', 'sc-acc') +
+        scBox(360, 70, 120, 64, 'server', 'del destinatario', 'sc-acc') + scBox(520, 70, 110, 64, 'destinatario', 'client di posta') +
+        `<line class="sc-l sc-c1" x1="132" y1="102" x2="181" y2="102" ${F(1)}/><line class="sc-l sc-c1" x1="307" y1="102" x2="356" y2="102" ${F(1)}/><line class="sc-l sc-c2" x1="482" y1="102" x2="516" y2="102" ${F(2)}/>` +
+        `<path class="sc-l sc-c1 sc-sottile" d="M70 150 L70 166 L420 166 L420 150"/><text class="sc-s sc-c1" x="245" y="186" style="font-weight:700">SMTP: invio</text>` +
+        `<path class="sc-l sc-c2 sc-sottile" d="M420 54 L420 38 L575 38 L575 54"/><text class="sc-s sc-c2" x="497" y="20" style="font-weight:700">POP o IMAP: ricezione</text>` };
+  }
 };
 function schemi(root = document) {
   root.querySelectorAll('figure.schema[data-s]').forEach(f => {

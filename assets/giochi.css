@@ -69,7 +69,7 @@ body.tg-act main a { color: var(--tg-acc); }
   background: var(--tg-paper); border: 1px solid var(--tg-line); border-radius: 14px; padding: 14px; margin: 10px 0;
   box-shadow: var(--tg-shadow-sm);
 }
-.q { font-size: 17px; margin: 0 0 10px; }
+.q { font-size: 17px; margin: 0 0 10px; overflow-wrap: anywhere; }
 .turn { background: var(--tg-acc-soft); border-radius: 8px; padding: 6px 10px; font-size: 14px; margin-bottom: 10px; display: inline-block; }
 .f { display: flex; align-items: center; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
 .f label { min-width: 150px; font-weight: 700; font-size: 14px; }
@@ -2028,3 +2028,7 @@ figure.schema figcaption { max-width: 640px; margin: 4px auto 0; color: var(--tg
 .sc-o2 { animation-delay: .3s; } .sc-o3 { animation-delay: .6s; }
 @keyframes sc-onda { 0%, 100% { opacity: .25; } 40% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .sc-onda { animation: none; } }
+.sc-u { fill: var(--tg-ink); font: 700 22px var(--tg-mono); text-anchor: middle; dominant-baseline: middle; }
+text.sc-ca { fill: var(--tg-acc); } .sc-l.sc-ca { stroke: var(--tg-acc); }
+.sc-sottile { stroke-width: 2; }
+.sc-evid { stroke-width: 3; stroke: #10b981; }
