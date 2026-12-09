@@ -197,6 +197,7 @@ nella scheda **Actions** del repository, con una spunta verde o una croce rossa 
 | `schermate` | tutte le pagine in tema scuro e chiaro, a 1280 e 390 px, senza errori in console |
 | `schede` | in ogni attività a schede ogni gioco finisce sul foglio con la sua soluzione; altra versione, stampa, solo il foglio in stampa |
 | `nuova` | su una copia del sito `npm run nuova` crea corsi, unità e attività: catalogo in ordine, sitemap, README, link e pagine funzionanti |
+| `telefono` | a 390 px nessuna sezione delle attività con `giochi.js` fa scorrere la pagina di lato; indica l'elemento che trabocca |
 
 Tutti controllano anche che la console del browser resti senza errori. Le schermate si scaricano dall'esecuzione
 (artefatto **schermate**). Per lanciarli sul proprio computer serve Node.js:
