@@ -165,6 +165,120 @@ const SCHEMI = {
         `<text class="sc-m ${c}" x="${x}" y="112" style="font-size:16px">${l}</text><text class="sc-t" x="${x}" y="138" style="font-size:15px">${t}</text><text class="sc-s" x="${x}" y="158">(${e})</text>`;
     }).join('');
     return { w: 640, h: 172, nota: 'Il numero di versione X.Y.Z: tre numeri, dal più importante al più piccolo.', svg: s };
+  },
+  'per': () => {
+    const p = 'pr' + (++scN), F = `marker-end="url(#${p})"`;
+    let s = `<defs>${scFreccia(p, 'sc-pf')}</defs>` +
+      `<path class="sc-acc" d="M60 30 L220 30 L244 62 L220 94 L60 94 L36 62 Z"/><text class="sc-t" x="140" y="62" style="font-size:16px">Per i da 1 a 5</text>` +
+      `<line class="sc-l" x1="140" y1="96" x2="140" y2="128" ${F}/><text class="sc-s" x="152" y="112" style="text-anchor:start">ripeti</text>` +
+      scBox(70, 132, 140, 48, 'Scrivi i', '') +
+      `<path class="sc-l" d="M70 156 L16 156 L16 62 L32 62" ${F}/><text class="sc-s" x="10" y="44" style="text-anchor:start">i + 1</text>` +
+      `<path class="sc-l" d="M246 62 L290 62" ${F}/><text class="sc-s" x="268" y="44">fatto</text>`;
+    s += [1, 2, 3, 4, 5].map((v, k) => `<circle class="sc-acc" cx="${352 + k * 58}" cy="62" r="22"/><text class="sc-t" x="${352 + k * 58}" y="63">${v}</text>`).join('') +
+      `<path class="sc-l sc-c1" d="M330 100 L330 110 L586 110 L586 100" style="stroke-width:2"/><text class="sc-t sc-c1" x="458" y="132" style="font-size:15px">i assume 5 valori: il blocco si esegue 5 volte</text>` +
+      `<text class="sc-s" x="458" y="156">con passo 2 i valori sarebbero 1, 3, 5</text>`;
+    return { w: 640, h: 190, nota: 'Il blocco Per: la variabile parte dal valore iniziale, cresce del passo e si ferma dopo il valore finale.', svg: s };
+  },
+  'livelli': () => {
+    const L = [['Linguaggio macchina', 'solo 0 e 1'], ['Assembly', 'sigle legate a una CPU'], ['Alto livello', 'vicino al linguaggio umano']];
+    const p = 'lv' + (++scN);
+    let s = `<defs>${scFreccia(p, 'sc-pf2')}</defs>` + L.map(([t, d], i) => scBox(170 + i * 134, 150 - i * 62, 200, 56, `<tspan style="font-size:15px">${t}</tspan>`, d, i === 2 ? 'sc-acc' : 'sc-box')).join('');
+    s += `<line class="sc-l sc-c2" x1="90" y1="196" x2="90" y2="40" marker-end="url(#${p})"/><text class="sc-s sc-c2" x="10" y="22" style="font-weight:700;text-anchor:start">più vicino all'uomo</text>` +
+      `<text class="sc-s" x="10" y="214" style="font-weight:700;text-anchor:start">più vicino alla macchina</text>`;
+    return { w: 640, h: 225, nota: 'I livelli dei linguaggi: più si sale, più il codice è leggibile e indipendente dalla macchina.', svg: s };
+  },
+  'compila-interpreta': () => {
+    const p = 'ci' + (++scN), R = [
+      ['compilato', 'sc-c1', [['sorgente', 'box'], ['compilatore', 'acc'], ['eseguibile', 'box'], ['esecuzione', 'box']]],
+      ['interpretato', 'sc-c2', [['sorgente', 'box'], ['interprete', 'acc', 'riga per riga, a ogni avvio'], ['esecuzione', 'box']]],
+      ['bytecode + VM', 'sc-c3', [['sorgente', 'box'], ['compilatore', 'acc'], ['bytecode', 'box'], ['macchina virtuale', 'acc']]]];
+    let s = `<defs>${scFreccia(p, 'sc-pf')}</defs>`;
+    R.forEach(([n, c, B], r) => {
+      const y = 14 + r * 72, w = B.length === 3 ? 150 : 110, g = (500 - B.length * w) / (B.length - 1);
+      s += `<text class="sc-t ${c}" x="6" y="${y + 24}" style="font-size:14px;text-anchor:start">${n}</text>`;
+      B.forEach(([t, k, d], i) => {
+        const x = 130 + i * (w + g);
+        s += `<rect class="sc-${k}" x="${x}" y="${y}" width="${w}" height="48" rx="10"/><text class="sc-t" x="${x + w / 2}" y="${y + (d ? 17 : 24)}" style="font-size:${t.length > 12 ? 11.5 : 13.5}px">${t}</text>` + (d ? `<text class="sc-s" x="${x + w / 2}" y="${y + 35}" style="font-size:10.5px">${d}</text>` : '') +
+          (i < B.length - 1 ? `<line class="sc-l" x1="${x + w + 2}" y1="${y + 24}" x2="${x + w + g - 4}" y2="${y + 24}" marker-end="url(#${p})" style="stroke-width:2.5"/>` : '');
+      });
+    });
+    return { w: 640, h: 226, nota: 'Tre modi di arrivare all\'esecuzione: tradurre tutto prima, tradurre mentre si esegue, oppure tradurre in un codice intermedio che una macchina virtuale esegue.', svg: s };
+  },
+  'tavole-logiche': () => {
+    const T = (x, op, rows, h2) => {
+      const cols = h2 ? ['A', 'B', op] : ['A', op], cw = 66;
+      let s = `<text class="sc-m sc-c1" x="${x + cols.length * cw / 2}" y="18" style="font-size:18px">${op}</text>`;
+      cols.forEach((c, i) => { s += `<rect class="sc-acc" x="${x + i * cw}" y="34" width="${cw}" height="28"/><text class="sc-m" x="${x + i * cw + cw / 2}" y="48">${c}</text>`; });
+      rows.forEach((r, j) => r.forEach((v, i) => {
+        const fin = i === r.length - 1;
+        s += `<rect class="sc-box" x="${x + i * cw}" y="${62 + j * 28}" width="${cw}" height="28"/><text class="sc-m ${fin ? (v ? 'sc-c2' : 'sc-c3') : ''}" x="${x + i * cw + cw / 2}" y="${76 + j * 28}" style="font-weight:${fin ? 700 : 400}">${v ? 'true' : 'false'}</text>`;
+      }));
+      return s;
+    };
+    const B = [[0, 0], [0, 1], [1, 0], [1, 1]];
+    return { w: 640, h: 210, nota: '&& vale true solo se sono vere tutte e due; || vale true se ne basta una; ! inverte il valore.',
+      svg: T(10, 'A &amp;&amp; B', B.map(([a, b]) => [a, b, a && b]), 1) + T(240, 'A || B', B.map(([a, b]) => [a, b, a || b]), 1) + T(490, '!A', [[0, 1], [1, 0]], 0) };
+  },
+  'switch': () => {
+    const p = 'sw' + (++scN), F = `marker-end="url(#${p})"`;
+    const col = (x, brk) => {
+      let s = `<text class="sc-t" x="${x + 140}" y="18" style="font-size:15px">${brk ? 'con break' : 'senza break'}</text>` +
+        `<text class="sc-s" x="${x + 6}" y="62" style="text-anchor:start">livello = 2</text><path class="sc-l sc-c1" d="M${x + 76} 62 L${x + 96} 62 L${x + 96} 112 L${x + 112} 112" ${F}/>`;
+      ['Facile', 'Medio', 'Difficile'].forEach((t, i) => {
+        const y = 40 + i * 72, on = brk ? i === 1 : i >= 1;
+        s += `<rect class="${on ? 'sc-acc' : 'sc-box'}" x="${x + 116}" y="${y}" width="160" height="48" rx="10"/><text class="sc-m" x="${x + 196}" y="${y + 16}" style="font-size:12px">case ${i + 1}:</text><text class="sc-t" x="${x + 196}" y="${y + 34}" style="font-size:14px">cout «${t}»</text>`;
+        if (!brk && i < 2 && i >= 1) s += `<line class="sc-l sc-c3" x1="${x + 196}" y1="${y + 50}" x2="${x + 196}" y2="${y + 68}" ${F}/>`;
+      });
+      s += brk ? `<path class="sc-l sc-c2" d="M${x + 278} 136 L${x + 300} 136 L${x + 300} 270 L${x + 220} 270" ${F}/><text class="sc-s sc-c2" x="${x + 304}" y="200" style="text-anchor:start;font-weight:700">break</text>`
+        : `<line class="sc-l sc-c3" x1="${x + 196}" y1="234" x2="${x + 196}" y2="258" ${F}/><text class="sc-s sc-c3" x="${x + 108}" y="174" style="text-anchor:end;font-weight:700">prosegue</text>`;
+      s += `<text class="sc-s" x="${x + 196}" y="272" style="text-anchor:end">fine switch</text>`;
+      return s;
+    };
+    return { w: 640, h: 290, nota: 'Lo switch salta al case giusto. Con break esce subito; senza break continua nei case successivi: stampa «Medio Difficile».', svg: `<defs>${scFreccia(p, 'sc-pf')}</defs>` + col(0, true) + col(322, false) };
+  },
+  'ciclo-while': () => {
+    const p = 'wh' + (++scN), F = `marker-end="url(#${p})"`;
+    const s = `<defs>${scFreccia(p, 'sc-pf')}</defs><g transform="translate(40 0)"><line class="sc-l" x1="200" y1="6" x2="200" y2="26" ${F}/>` +
+      `<path class="sc-acc" d="M200 30 L290 72 L200 114 L110 72 Z"/><text class="sc-m" x="200" y="72" style="font-size:14px">i &lt;= 3 ?</text>` +
+      `<line class="sc-l sc-c2" x1="200" y1="116" x2="200" y2="146" ${F}/><text class="sc-s sc-c2" x="212" y="132" style="text-anchor:start;font-weight:700">true</text>` +
+      `<rect class="sc-box" x="130" y="150" width="140" height="56" rx="10"/><text class="sc-m" x="200" y="168" style="font-size:13px">cout &lt;&lt; i;</text><text class="sc-m" x="200" y="190" style="font-size:13px">i++;</text>` +
+      `<path class="sc-l" d="M130 178 L70 178 L70 72 L106 72" ${F}/><text class="sc-s" x="64" y="128" style="text-anchor:end">si torna</text><text class="sc-s" x="64" y="144" style="text-anchor:end">alla domanda</text>` +
+      `<path class="sc-l sc-c3" d="M292 72 L380 72" ${F}/><text class="sc-s sc-c3" x="336" y="58" style="font-weight:700">false</text>` +
+      `<rect class="sc-box" x="384" y="48" width="130" height="48" rx="10"/><text class="sc-t" x="449" y="72" style="font-size:14px">fine del ciclo</text></g>` +
+      `<text class="sc-s" x="480" y="160">La condizione si controlla prima del corpo:</text><text class="sc-s" x="480" y="180">se è subito falsa, il corpo non si esegue mai.</text>`;
+    return { w: 640, h: 214, nota: 'Il ciclo while: finché la condizione è vera si esegue il corpo, poi si torna a controllarla.', svg: s };
+  },
+  'ciclo-for': () => {
+    const P = [['for (', ''], ['int i = 1', 'sc-c1'], ['; ', ''], ['i <= 5', 'sc-c2'], ['; ', ''], ['i++', 'sc-c3'], [')', '']];
+    let x = 120, s = '', pos = {};
+    P.forEach(([t, c]) => { const w = t.length * 12; s += `<text class="sc-m ${c}" x="${x + w / 2}" y="34" style="font-size:20px" textLength="${w}" lengthAdjust="spacingAndGlyphs">${t.replace(/</g, '&lt;')}</text>`; if (c) pos[c] = x + w / 2; x += w; });
+    [['sc-c1', '1', 'inizializzazione', 'una volta sola', 120], ['sc-c2', '2', 'condizione', 'prima di ogni giro', 320], ['sc-c3', '3', 'aggiornamento', 'dopo ogni giro', 520]].forEach(([c, n, t, d, lx]) => {
+      const cx = pos[c];
+      s += `<path class="sc-l ${c}" d="M${cx} 48 L${cx} 58 L${lx} 76 L${lx} 80" style="stroke-width:2"/><circle class="sc-acc" cx="${lx}" cy="94" r="14"/><text class="sc-t ${c}" x="${lx}" y="95" style="font-size:15px">${n}</text>` +
+        `<text class="sc-t ${c}" x="${lx}" y="122" style="font-size:14px">${t}</text><text class="sc-s" x="${lx}" y="140">${d}</text>`;
+    });
+    const Q = [['1', 'sc-c1'], ['2', 'sc-c2'], ['corpo', ''], ['3', 'sc-c3'], ['2', 'sc-c2'], ['corpo', ''], ['3', 'sc-c3'], ['…', ''], ['2 falsa: esce', 'sc-c2']];
+    let qx = 20;
+    Q.forEach(([t, c], i) => { const w = t.length > 2 ? t.length * 8 + 16 : 28; s += `<rect class="${t === 'corpo' ? 'sc-box' : 'sc-acc'}" x="${qx}" y="162" width="${w}" height="30" rx="8"/><text class="sc-t ${c}" x="${qx + w / 2}" y="177" style="font-size:13px">${t}</text>` + (i < Q.length - 1 ? `<text class="sc-s" x="${qx + w + 10}" y="177">→</text>` : ''); qx += w + 20; });
+    return { w: 640, h: 204, nota: 'Le tre parti del for e l\'ordine in cui vengono eseguite.', svg: s };
+  },
+  'annidati': () => {
+    const R = 3, C = 5;
+    let s = `<text class="sc-s sc-c2" x="360" y="16" style="font-weight:700">ciclo interno: c da 1 a ${C}</text><text class="sc-s sc-c1" x="140" y="108" style="font-weight:700;text-anchor:end">ciclo esterno:</text><text class="sc-s sc-c1" x="140" y="126" style="font-weight:700;text-anchor:end">r da 1 a ${R}</text>`;
+    for (let c = 0; c < C; c++) s += `<text class="sc-m sc-c2" x="${246 + c * 56}" y="40">c=${c + 1}</text>`;
+    for (let r = 0; r < R; r++) {
+      s += `<text class="sc-m sc-c1" x="186" y="${76 + r * 46}">r=${r + 1}</text>`;
+      for (let c = 0; c < C; c++) s += `<rect class="sc-box" x="${222 + c * 56}" y="${56 + r * 46}" width="48" height="40" rx="8"/><text class="sc-t" x="${246 + c * 56}" y="${80 + r * 46}" style="font-size:24px">*</text>`;
+      s += `<text class="sc-s" x="510" y="${76 + r * 46}" style="text-anchor:start">endl ↵</text>`;
+    }
+    s += `<text class="sc-t" x="360" y="214" style="font-size:15px">${R} righe × ${C} asterischi = ${R * C} asterischi</text>`;
+    return { w: 640, h: 228, nota: 'Nei cicli annidati il ciclo interno si ripete tutto a ogni giro di quello esterno.', svg: s };
+  },
+  'tipi': () => {
+    const T = [['int', 'numero intero', '4 byte'], ['double', 'numero reale', '8 byte'], ['char', 'un carattere', '1 byte'], ['bool', 'true o false', '1 byte'], ['string', 'un testo', 'quanto serve']];
+    return { w: 640, h: 132, nota: 'I tipi di dato del C++ più usati: che cosa contengono e quanta memoria occupano di solito.',
+      svg: T.map(([t, d, b], i) => { const x = 6 + i * 127; return `<rect class="sc-acc" x="${x}" y="10" width="118" height="110" rx="12"/><text class="sc-m sc-c1" x="${x + 59}" y="38" style="font-size:19px">${t}</text>` +
+        `<text class="sc-t" x="${x + 59}" y="72" style="font-size:14px">${d}</text><text class="sc-s" x="${x + 59}" y="100">${b}</text>`; }).join('') };
   }
 };
 function schemi(root = document) {
