@@ -85,6 +85,7 @@ body.tg-act input.ko, body.tg-act select.ko { background-color: var(--tg-ko-soft
   border-radius: 10px; padding: 10px; margin-top: 10px; font-size: 14px;
 }
 .sol pre { margin: 6px 0; font-family: var(--tg-mono); white-space: pre-wrap; }
+.card pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .stat { color: var(--tg-mute); font-size: 14px; margin-top: 8px; }
 .msg { font-weight: 700; }
 .timer { font-family: var(--tg-mono); font-size: 18px; }
@@ -181,6 +182,7 @@ table.res td, table.res th { border: 1px solid var(--tg-line); padding: 8px 14px
   min-width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700;
 }
 .ord li .t { flex: 1; }
+.line, .ord li .t { overflow-wrap: anywhere; min-width: 0; } .line *, .ord li .t * { white-space: pre-wrap; }
 .ord li .t b { display: block; }
 .ord li .t span { display: block; color: var(--tg-mute); font-size: 14px; }
 .ord li .yr { font-weight: 700; min-width: 110px; text-align: right; }

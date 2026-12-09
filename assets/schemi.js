@@ -853,6 +853,31 @@ const SCHEMI = {
         `<text class="sc-s" x="500" y="100" style="text-anchor:start">previsto</text><text class="sc-s" x="500" y="122" style="text-anchor:start">fatto</text><text class="sc-s" x="500" y="144" style="text-anchor:start">speso</text>` +
         `<rect class="sc-ev1" x="486" y="92" width="8" height="16"/><rect x="486" y="114" width="8" height="16" style="fill:#10b981"/><rect class="sc-ev3" x="486" y="136" width="8" height="16"/>` };
   },
+  'else-if': () => {
+    const p = 'ei' + (++scN), F = `marker-end="url(#${p})"`, C = (x, y, t) => `<path class="sc-box" d="M${x} ${y} L${x + 80} ${y + 24} L${x} ${y + 48} L${x - 80} ${y + 24} Z"/><text class="sc-m" x="${x}" y="${y + 24}" style="font-size:13px">${t}</text>`;
+    const R = (x, y, t, c) => `<rect class="${c}" x="${x}" y="${y}" width="150" height="34" rx="6"/><text class="sc-s" x="${x + 75}" y="${y + 17}" style="fill:var(--tg-ink);font-weight:700">${t}</text>`;
+    return { w: 640, h: 230, nota: 'La catena else if: le condizioni si controllano in ordine e parte solo il ramo della prima vera. Se nessuna è vera, parte l\'else finale.',
+      svg: `<defs>${scFreccia(p, 'sc-pf')}</defs>` + C(140, 10, 'voto >= 9') + C(140, 90, 'voto >= 6') + R(330, 17, 'ottimo', 'sc-ev1') + R(330, 97, 'sufficiente', 'sc-acc') + R(65, 176, 'insufficiente', 'sc-ev3') +
+        `<line class="sc-l" x1="222" y1="34" x2="326" y2="34" ${F}/><line class="sc-l" x1="222" y1="114" x2="326" y2="114" ${F}/><line class="sc-l" x1="140" y1="60" x2="140" y2="86" ${F}/><line class="sc-l" x1="140" y1="140" x2="140" y2="172" ${F}/>` +
+        `<text class="sc-s sc-c2" x="270" y="22" style="font-weight:700">vero</text><text class="sc-s sc-c2" x="270" y="102" style="font-weight:700">vero</text><text class="sc-s sc-c3" x="160" y="74" style="text-anchor:start;font-weight:700">falso</text><text class="sc-s sc-c3" x="160" y="156" style="text-anchor:start;font-weight:700">falso</text>` +
+        scCodice(500, 40, [[['if', 'sc-c1'], [' (voto >= 9)', '']], [['else if', 'sc-c1'], [' (...)', '']], [['else', 'sc-c1']]], 30, 13) };
+  },
+  'stampa-unione': () => {
+    const p = 'su' + (++scN), F = `marker-end="url(#${p})"`;
+    return { w: 640, h: 220, nota: 'La stampa unione: un documento modello con i campi tra «», più un elenco di dati, danno una lettera personalizzata per ogni riga dell\'elenco.',
+      svg: `<defs>${scFreccia(p, 'sc-pf')}</defs><rect class="sc-box" x="10" y="10" width="200" height="100" rx="8"/><text class="sc-s" x="110" y="26" style="font-weight:700">documento modello</text>` +
+        `<text class="sc-s" x="24" y="56" style="text-anchor:start;fill:var(--tg-ink)">Caro <tspan class="sc-c1" style="fill:#3b82f6">«Nome»</tspan>,</text><text class="sc-s" x="24" y="80" style="text-anchor:start;fill:var(--tg-ink)">ti aspettiamo il <tspan class="sc-c1" style="fill:#3b82f6">«Data»</tspan></text>` +
+        `<rect class="sc-box" x="10" y="120" width="200" height="90" rx="8"/><text class="sc-s" x="110" y="136" style="font-weight:700">elenco dati</text>` +
+        [['Nome', 'Data'], ['Luca', '3 maggio'], ['Sara', '5 maggio']].map((r, i) => r.map((c, k) => `<rect class="${i ? 'sc-cella' : 'sc-ev1'}" x="${24 + k * 86}" y="${148 + i * 20}" width="86" height="20"/><text class="sc-m" x="${67 + k * 86}" y="${158 + i * 20}" style="font-size:11px">${c}</text>`).join('')).join('') +
+        `<line class="sc-l" x1="214" y1="60" x2="300" y2="100" ${F}/><line class="sc-l" x1="214" y1="165" x2="300" y2="125" ${F}/>` + scBox(304, 86, 100, 54, 'unione', '', 'sc-acc') + `<line class="sc-l" x1="406" y1="113" x2="440" y2="113" ${F}/>` +
+        [['Luca', '3 maggio'], ['Sara', '5 maggio']].map(([n, d], i) => `<rect class="sc-box" x="${446 + i * 20}" y="${40 + i * 60}" width="170" height="80" rx="6"/><text class="sc-s" x="${458 + i * 20}" y="${66 + i * 60}" style="text-anchor:start;fill:var(--tg-ink)">Caro <tspan style="fill:#10b981;font-weight:700">${n}</tspan>,</text><text class="sc-s" x="${458 + i * 20}" y="${88 + i * 60}" style="text-anchor:start;fill:var(--tg-ink)">il <tspan style="fill:#10b981;font-weight:700">${d}</tspan></text>`).join('') };
+  },
+  'vr-ar': () => ({ w: 640, h: 210, nota: 'La realtà virtuale sostituisce il mondo vero con uno costruito al computer; la realtà aumentata aggiunge oggetti digitali sopra il mondo vero.',
+    svg: `<rect class="sc-box" x="10" y="10" width="300" height="190" rx="10"/><text class="sc-t" x="160" y="30" style="font-size:15px">realtà virtuale</text>` +
+      `<rect class="sc-acc" x="70" y="70" width="180" height="64" rx="30"/><circle class="sc-schermo" cx="125" cy="102" r="20"/><circle class="sc-schermo" cx="195" cy="102" r="20"/><text class="sc-s" x="160" y="170">visore: si vede solo il mondo digitale</text>` +
+      `<rect class="sc-box" x="330" y="10" width="300" height="190" rx="10"/><text class="sc-t" x="480" y="30" style="font-size:15px">realtà aumentata</text>` +
+      `<rect class="sc-acc" x="420" y="46" width="120" height="110" rx="12"/><rect x="430" y="56" width="100" height="90" rx="4" style="fill:color-mix(in srgb,#10b981 25%,var(--tg-paper))"/><path d="M430 146 L460 106 L485 126 L505 96 L530 146 Z" style="fill:#10b981;opacity:.6"/>` +
+      `<rect class="sc-ev3" x="470" y="66" width="52" height="24" rx="5"/><text class="sc-m" x="496" y="78" style="font-size:10px">info</text><text class="sc-s" x="480" y="176">telefono: il mondo vero più oggetti digitali</text>` }),
   'pwm': () => {
     const T = 120;
     return { w: 640, h: 220, nota: 'Il PWM: l\'onda è sempre lunga uguale, cambia solo quanto resta accesa. È il duty cycle.',
