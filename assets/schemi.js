@@ -334,6 +334,227 @@ const SCHEMI = {
         `<path class="sc-l" d="M135 128 L135 112 L320 112 L320 104" ${F}/><path class="sc-l" d="M505 128 L505 112 L320 112"/>` +
         `<text class="sc-s sc-c3" x="320" y="176" style="font-weight:700">ridefinito</text><text class="sc-s sc-c2" x="320" y="198" style="font-weight:700">nuovo</text>` };
   },
+  'pagina-html': () => {
+    const T = (x, y, t, c = '') => `<text class="sc-m ${c}" x="${x}" y="${y}" style="text-anchor:start;font-size:14px">${t}</text>`;
+    return { w: 640, h: 250, nota: 'La struttura di ogni pagina: in head le informazioni per il browser, in body quello che si vede.',
+      svg: `<rect class="sc-box" x="10" y="10" width="300" height="230" rx="10"/>` + T(24, 32, '&lt;html&gt;') +
+        `<rect class="sc-ev1" x="30" y="46" width="260" height="76" rx="8"/>` + T(44, 66, '&lt;head&gt;', 'sc-c1') + T(64, 88, '&lt;meta charset&gt;') + T(64, 108, '&lt;title&gt;') +
+        `<rect class="sc-acc" x="30" y="132" width="260" height="96" rx="8"/>` + T(44, 152, '&lt;body&gt;', 'sc-c2') + T(64, 176, '&lt;h1&gt;, &lt;p&gt;, &lt;img&gt;') + T(64, 198, 'e tutto il resto') +
+        `<rect class="sc-box" x="360" y="30" width="270" height="190" rx="10"/><rect class="sc-ev1" x="360" y="30" width="270" height="34" rx="10"/><text class="sc-s" x="495" y="47" style="fill:var(--tg-ink)">titolo nella scheda</text>` +
+        `<text class="sc-t" x="380" y="100" style="text-anchor:start">Titolo</text><rect class="sc-cella" x="380" y="122" width="220" height="10" rx="3"/><rect class="sc-cella" x="380" y="142" width="190" height="10" rx="3"/><rect class="sc-cella" x="380" y="162" width="205" height="10" rx="3"/>` +
+        `<text class="sc-s sc-c2" x="495" y="200" style="font-weight:700">il body, nel browser</text>` };
+  },
+  'titoli': () => ({ w: 640, h: 210, nota: 'Sei livelli di titolo: h1 è il titolo della pagina, gli altri sono sottotitoli via via meno importanti. Si usano in ordine, senza saltare livelli.',
+    svg: [32, 26, 21, 17, 14, 12].map((z, i) => `<text class="sc-m sc-c1" x="30" y="${22 + i * 33}" style="text-anchor:start;font-size:13px">h${i + 1}</text><text class="sc-t" x="80" y="${22 + i * 33}" style="text-anchor:start;font-size:${z}px">Titolo di livello ${i + 1}</text>`).join('') }),
+  'liste': () => {
+    const L = (x, t, r) => `<rect class="sc-box" x="${x}" y="10" width="196" height="170" rx="10"/><text class="sc-m sc-c1" x="${x + 98}" y="32" style="font-size:15px">${t}</text>` + r.join('');
+    const r = (x, y, m, t, c = '') => `<text class="sc-m ${c}" x="${x + 20}" y="${y}" style="text-anchor:start">${m}</text><text class="sc-s" x="${x + 46}" y="${y}" style="text-anchor:start;fill:var(--tg-ink)">${t}</text>`;
+    return { w: 640, h: 190, nota: 'ul fa un elenco puntato, ol un elenco numerato, dl coppie di termine e definizione.',
+      svg: L(10, '&lt;ul&gt;', [r(10, 70, '•', 'latte'), r(10, 100, '•', 'pane'), r(10, 130, '•', 'uova')]) + L(222, '&lt;ol&gt;', [r(222, 70, '1.', 'accendi'), r(222, 100, '2.', 'scrivi'), r(222, 130, '3.', 'salva')]) +
+        L(434, '&lt;dl&gt;', [`<text class="sc-m" x="454" y="70" style="text-anchor:start">CPU</text><text class="sc-s" x="474" y="92" style="text-anchor:start">il processore</text><text class="sc-m" x="454" y="122" style="text-anchor:start">RAM</text><text class="sc-s" x="474" y="144" style="text-anchor:start">la memoria</text>`]) };
+  },
+  'celle-unite': () => {
+    const C = (x, y, w, h, t, c = 'sc-cella') => `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}"/><text class="sc-m" x="${x + w / 2}" y="${y + h / 2}">${t}</text>`;
+    return { w: 640, h: 190, nota: 'colspan unisce celle della stessa riga, rowspan celle della stessa colonna.',
+      svg: C(40, 20, 240, 40, 'colspan="2"', 'sc-ev1') + C(280, 20, 120, 40, 'C') + C(40, 60, 120, 80, 'rowspan="2"', 'sc-ev3') + C(160, 60, 120, 40, 'E') + C(280, 60, 120, 40, 'F') + C(160, 100, 120, 40, 'H') + C(280, 100, 120, 40, 'I') +
+        `<text class="sc-m sc-c1" x="430" y="40" style="text-anchor:start;font-size:12px">&lt;td colspan="2"&gt;</text><text class="sc-m sc-c3" x="430" y="100" style="text-anchor:start;font-size:12px">&lt;td rowspan="2"&gt;</text>` +
+        `<text class="sc-s" x="220" y="168">righe da 2, 3 e 2 td: le celle unite prendono il posto delle altre</text>` };
+  },
+  'get-post': () => ({ w: 640, h: 200, nota: 'Con GET i dati del form finiscono nell\'URL e si vedono; con POST viaggiano nel corpo della richiesta.',
+    svg: `<rect class="sc-box" x="10" y="10" width="300" height="180" rx="10"/><text class="sc-t sc-c1" x="160" y="32" style="fill:#3b82f6">method="get"</text>` +
+      `<rect class="sc-cella" x="24" y="54" width="272" height="34" rx="17"/><text class="sc-m" x="36" y="71" style="text-anchor:start;font-size:11px">cerca.php<tspan class="sc-c1" style="fill:#3b82f6">?nome=Anna&amp;eta=15</tspan></text>` +
+      `<text class="sc-s" x="160" y="114">i dati nella barra degli indirizzi</text><text class="sc-s" x="160" y="138">va bene per ricerche e filtri</text><text class="sc-s" x="160" y="162">mai per le password</text>` +
+      `<rect class="sc-box" x="330" y="10" width="300" height="180" rx="10"/><text class="sc-t" x="480" y="32" style="fill:#10b981">method="post"</text>` +
+      `<rect class="sc-cella" x="344" y="54" width="272" height="34" rx="17"/><text class="sc-m" x="356" y="71" style="text-anchor:start;font-size:11px">login.php</text>` +
+      `<rect class="sc-ev1" x="380" y="100" width="200" height="40" rx="6" style="stroke:#10b981;fill:color-mix(in srgb,#10b981 20%,var(--tg-paper))"/><text class="sc-m" x="480" y="120" style="font-size:11px">utente=anna&amp;pw=•••</text>` +
+      `<text class="sc-s" x="480" y="162">i dati nel corpo della richiesta</text>` }),
+  'semantica': () => {
+    const B = (x, y, w, h, t, c = 'sc-box') => `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/><text class="sc-m" x="${x + w / 2}" y="${y + h / 2}" style="font-size:14px">&lt;${t}&gt;</text>`;
+    return { w: 640, h: 250, nota: 'I tag semantici dicono che cosa è ogni parte della pagina, non come appare.',
+      svg: B(120, 10, 400, 40, 'header', 'sc-acc') + B(120, 56, 400, 30, 'nav', 'sc-ev1') + `<rect class="sc-box" x="120" y="92" width="400" height="110" rx="6"/><text class="sc-m" x="134" y="106" style="text-anchor:start;font-size:14px">&lt;main&gt;</text>` +
+        B(134, 118, 250, 76, 'article', 'sc-cella') + B(392, 118, 116, 76, 'aside', 'sc-ev3') + B(120, 208, 400, 34, 'footer', 'sc-acc') };
+  },
+  'box-calcolo': () => {
+    const R = (x, y, w, h, c) => `<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+    return { w: 640, h: 240, nota: 'Con box-sizing: content-box la larghezza totale è content + 2 × padding + 2 × border; il margin aggiunge spazio fuori.',
+      svg: R(20, 20, 380, 200, 'sc-box sc-tratt') + R(40, 40, 340, 160, 'sc-ev3') + R(50, 50, 320, 140, 'sc-ev1') + R(90, 90, 240, 60, 'sc-acc') +
+        `<text class="sc-s" x="210" y="32">margin 20</text><text class="sc-s" x="210" y="72">padding 40</text><text class="sc-m" x="210" y="120">width: 240px</text>` +
+        `<text class="sc-m" x="420" y="70" style="text-anchor:start;font-size:14px">240</text><text class="sc-s" x="470" y="70" style="text-anchor:start">content</text>` +
+        `<text class="sc-m sc-c1" x="420" y="95" style="text-anchor:start;font-size:14px">+ 80</text><text class="sc-s" x="470" y="95" style="text-anchor:start">padding (40 × 2)</text>` +
+        `<text class="sc-m sc-c3" x="420" y="120" style="text-anchor:start;font-size:14px">+ 20</text><text class="sc-s" x="470" y="120" style="text-anchor:start">border (10 × 2)</text>` +
+        `<path class="sc-l sc-sottile" d="M420 136 L620 136"/><text class="sc-m" x="420" y="156" style="text-anchor:start;font-size:14px">= 340</text><text class="sc-s" x="470" y="156" style="text-anchor:start">larghezza visibile</text>` +
+        `<text class="sc-s" x="420" y="188" style="text-anchor:start">+ 40 di margin: occupa 380</text>` };
+  },
+  'specificita': () => {
+    const P = [['#menu', 'sc-c1'], [' ', ''], ['.voce', 'sc-c2'], [' ', ''], ['a', 'sc-c3']], cw = 13.2;
+    let x = 60, s = '';
+    P.forEach(([t, c]) => { const w = t.length * cw; s += `<text class="sc-u ${c}" x="${x + w / 2}" y="36" style="white-space:pre">${t}</text>`; x += w; });
+    s += [['id', '1', 'sc-c1'], ['classi, attributi, pseudo-classi', '1', 'sc-c2'], ['tag e pseudo-elementi', '1', 'sc-c3']].map(([n, v, c], i) => { const X = 360 + i * 90;
+      return `<rect class="sc-box" x="${X}" y="14" width="80" height="50" rx="8"/><text class="sc-u ${c}" x="${X + 40}" y="40">${v}</text>`; }).join('') +
+      [['id', 'sc-c1'], ['classi', 'sc-c2'], ['tag', 'sc-c3']].map(([n, c], i) => `<text class="sc-s ${c}" x="${400 + i * 90}" y="80" style="font-weight:700">${n}</text>`).join('') +
+      `<text class="sc-s" x="360" y="108" style="text-anchor:start">specificità (1, 1, 1)</text>` +
+      `<text class="sc-s" x="60" y="140" style="text-anchor:start">Si confronta da sinistra: vince chi ha più id; a parità, più classi; poi più tag.</text>` +
+      `<text class="sc-s" x="60" y="164" style="text-anchor:start">Lo stile inline batte tutti i selettori; !important batte anche lo stile inline.</text>`;
+    return { w: 640, h: 185, nota: 'La specificità di un selettore si conta in tre colonne.', svg: s };
+  },
+  'griglia-linee': () => {
+    let s = '';
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) s += `<rect class="sc-cella" x="${120 + c * 130}" y="${30 + r * 60}" width="120" height="50" rx="4"/>`;
+    s += `<rect class="sc-acc sc-evid" x="120" y="30" width="250" height="110" rx="6"/><text class="sc-m" x="245" y="78" style="font-size:13px">grid-column: 1 / 3</text><text class="sc-m" x="245" y="98" style="font-size:13px">grid-row: 1 / 3</text>`;
+    s += [0, 1, 2, 3].map(i => `<text class="sc-m sc-c1" x="${115 + i * 130}" y="16" style="font-size:14px">${i + 1}</text>`).join('') + [0, 1, 2, 3].map(i => `<text class="sc-m sc-c3" x="100" y="${25 + i * 60}" style="font-size:14px">${i + 1}</text>`).join('');
+    return { w: 640, h: 220, nota: 'Le linee della griglia si contano da 1: una griglia di 3 colonne ha 4 linee verticali. 1 / 3 vuol dire dalla linea 1 alla linea 3, cioè due celle.', svg: s };
+  },
+  'flex-assi': () => {
+    const p = 'fa' + (++scN);
+    return { w: 640, h: 220, nota: 'Con flex-direction: row l\'asse principale è orizzontale: justify-content sposta lungo quello, align-items lungo l\'asse trasversale.',
+      svg: `<defs>${scFreccia(p + 1, 'sc-pf1')}${scFreccia(p + 3, 'sc-pf3')}</defs><rect class="sc-box" x="60" y="20" width="440" height="160" rx="10"/>` +
+        [0, 1, 2].map(i => `<rect class="sc-acc" x="${90 + i * 140}" y="70" width="100" height="60" rx="6"/><text class="sc-t" x="${140 + i * 140}" y="100">${i + 1}</text>`).join('') +
+        `<line class="sc-l sc-c1" x1="60" y1="200" x2="500" y2="200" marker-end="url(#${p}1)"/><text class="sc-s sc-c1" x="280" y="214" style="font-weight:700">asse principale: justify-content</text>` +
+        `<line class="sc-l sc-c3" x1="530" y1="20" x2="530" y2="180" marker-end="url(#${p}3)"/><text class="sc-s sc-c3" x="545" y="90" style="text-anchor:start;font-weight:700">asse</text><text class="sc-s sc-c3" x="545" y="108" style="text-anchor:start;font-weight:700">trasversale:</text><text class="sc-s sc-c3" x="545" y="126" style="text-anchor:start;font-weight:700">align-items</text>` };
+  },
+  'media-query': () => ({ w: 640, h: 220, nota: '@media (max-width: 600px) applica le regole solo quando la finestra è larga al massimo 600 pixel.',
+    svg: `<rect class="sc-box" x="20" y="20" width="110" height="180" rx="14"/><rect class="sc-acc" x="32" y="40" width="86" height="30" rx="4"/>` + [0, 1, 2].map(i => `<rect class="sc-cella" x="32" y="${78 + i * 38}" width="86" height="30" rx="4"/>`).join('') +
+      `<text class="sc-s" x="75" y="214">400 px</text>` +
+      `<rect class="sc-box" x="190" y="20" width="430" height="180" rx="10"/><rect class="sc-acc" x="204" y="34" width="402" height="30" rx="4"/>` + [0, 1, 2].map(i => `<rect class="sc-cella" x="${204 + i * 136}" y="74" width="130" height="110" rx="4"/>`).join('') +
+      `<text class="sc-s" x="405" y="214">1200 px</text><path class="sc-l sc-c3" d="M160 10 L160 210" style="stroke-dasharray:6 5"/><text class="sc-m sc-c3" x="160" y="6" style="font-size:12px">600 px</text>` }),
+  'regola-css': () => {
+    const P = [['p', 'sc-c1'], [' { ', ''], ['color', 'sc-c2'], [': ', ''], ['red', 'sc-c3'], ['; }', '']], cw = 13.2;
+    let x = (640 - P.reduce((n, [t]) => n + t.length, 0) * cw) / 2, s = '';
+    P.forEach(([t, c]) => { const w = t.length * cw; s += `<text class="sc-u ${c}" x="${x + w / 2}" y="36" style="white-space:pre">${t}</text>`;
+      if (c) s += `<path class="sc-l ${c}" d="M${x + 1} 58 L${x + 1} 66 L${x + w - 1} 66 L${x + w - 1} 58"/>`; x += w; });
+    s += [['selettore', 'a chi si applica', 'sc-c1'], ['proprietà', 'che cosa si cambia', 'sc-c2'], ['valore', 'come lo si cambia', 'sc-c3']].map(([n, d, c], i) =>
+      `<text class="sc-s ${c}" x="${140 + i * 180}" y="92" style="font-weight:700">${n}</text><text class="sc-s" x="${140 + i * 180}" y="112">${d}</text>`).join('');
+    return { w: 640, h: 130, nota: 'Una regola CSS: il selettore, poi tra graffe le dichiarazioni proprietà: valore;', svg: s };
+  },
+  'esadecimale': () => {
+    const P = [['FF', 255, '#ef4444'], ['88', 136, '#10b981'], ['00', 0, '#3b82f6']];
+    return { w: 640, h: 190, nota: 'Un colore esadecimale sono tre coppie di cifre: rosso, verde e blu, ognuna da 00 a FF (da 0 a 255).',
+      svg: `<text class="sc-u" x="96" y="40" style="font-size:30px">#</text>` + P.map(([h, d, c], i) => { const x = 160 + i * 100;
+        return `<text class="sc-u" x="${x}" y="40" style="font-size:30px;fill:${c}">${h}</text><path class="sc-l sc-sottile" d="M${x} 62 L${x} 92" style="stroke:${c}"/><text class="sc-m" x="${x}" y="110" style="font-size:16px">${d}</text>`; }).join('') +
+        `<text class="sc-s" x="260" y="150">rgb(255, 136, 0)</text><rect x="470" y="20" width="140" height="140" rx="14" style="fill:#ff8800"/>` };
+  },
+  'uguaglianza': () => ({ w: 640, h: 170, nota: '== converte i tipi prima di confrontare, === no: per questo conviene usare sempre ===.',
+    svg: [['5 == "5"', 'true', 'prima trasforma "5" nel numero 5, poi confronta', 'sc-c3'], ['5 === "5"', 'false', 'numero e stringa: tipi diversi, quindi falso', 'sc-c2'], ['5 === 5', 'true', 'stesso tipo e stesso valore', 'sc-c2']]
+      .map(([e, r, d, c], i) => `<text class="sc-u" x="30" y="${30 + i * 52}" style="text-anchor:start;font-size:20px">${e}</text><text class="sc-u ${c}" x="230" y="${30 + i * 52}" style="text-anchor:start;font-size:20px">${r}</text><text class="sc-s" x="320" y="${30 + i * 52}" style="text-anchor:start">${d}</text>`).join('') }),
+  'catena-array': () => {
+    const p = 'ca' + (++scN), F = `marker-end="url(#${p})"`, R = (y, v, c) => v.map((n, i) => `<rect class="${c}" x="${40 + i * 50}" y="${y}" width="44" height="36" rx="5"/><text class="sc-u" x="${62 + i * 50}" y="${y + 19}" style="font-size:18px">${n}</text>`).join('');
+    return { w: 640, h: 250, nota: 'I metodi degli array si possono mettere in fila: ognuno lavora sul risultato del precedente e l\'array di partenza non cambia.',
+      svg: `<defs>${scFreccia(p, 'sc-pf')}</defs>` + R(10, [1, 2, 3, 4], 'sc-box') + R(90, [2, 4, 6, 8], 'sc-ev1') + R(170, [6, 8], 'sc-ev3') +
+        `<rect class="sc-acc" x="40" y="214" width="94" height="32" rx="5"/><text class="sc-u" x="87" y="231" style="font-size:18px">14</text>` +
+        [[48, 86, '.map(x => x * 2)', 'raddoppia ogni elemento', 'sc-c1'], [128, 166, '.filter(x => x > 5)', 'tiene solo quelli maggiori di 5', 'sc-c3'], [208, 212, '.reduce((a, x) => a + x, 0)', 'li somma in un solo valore', 'sc-c2']]
+          .map(([a, b, m, d, c]) => `<line class="sc-l" x1="20" y1="${a - 18}" x2="20" y2="${b + 18}" ${F}/><text class="sc-m ${c}" x="260" y="${a + 12}" style="text-anchor:start;font-size:14px">${m}</text><text class="sc-s" x="260" y="${a + 32}" style="text-anchor:start">${d}</text>`).join('') };
+  },
+  'albero-dom': () => {
+    const N = [['document', 320, 22, ''], ['html', 320, 72, ''], ['head', 180, 122, ''], ['body', 460, 122, ''], ['title', 180, 172, ''], ['h1', 330, 172, ''], ['p#saluto', 440, 172, 'sc-c1'], ['button.invia', 570, 172, 'sc-c2']];
+    const E = [[0, 1], [1, 2], [1, 3], [2, 4], [3, 5], [3, 6], [3, 7]];
+    return { w: 640, h: 230, nota: 'Il browser trasforma l\'HTML in un albero di oggetti. Con querySelector("#saluto") o querySelector(".invia") si prende un nodo per lavorarci.',
+      svg: E.map(([a, b]) => `<line class="sc-l sc-sottile" x1="${N[a][1]}" y1="${N[a][2] + 14}" x2="${N[b][1]}" y2="${N[b][2] - 14}"/>`).join('') +
+        N.map(([t, x, y, c], i) => `<rect class="${c ? 'sc-acc' : 'sc-box'}" x="${x - t.length * 4.6 - 12}" y="${y - 14}" width="${t.length * 9.2 + 24}" height="28" rx="6"/><text class="sc-m ${c}" x="${x}" y="${y}" style="font-size:14px">${t}</text>`).join('') +
+        `<text class="sc-m sc-c1" x="440" y="214" style="font-size:11px">#saluto: id</text><text class="sc-m sc-c2" x="570" y="214" style="font-size:11px">.invia: classe</text>` };
+  },
+  'stati-http': () => ({ w: 640, h: 200, nota: 'La prima cifra del codice di stato dice com\'è andata la richiesta.',
+    svg: [['2xx', 'tutto bene', '200 OK, 201 Created', '#10b981'], ['3xx', 'vai altrove', '301 spostato per sempre', '#3b82f6'], ['4xx', 'errore di chi chiede', '404 Not Found, 401, 403', '#f59e0b'], ['5xx', 'errore del server', '500 Internal Server Error', '#ef4444']]
+      .map(([c, t, e, k], i) => { const x = 10 + i * 157; return `<rect class="sc-box" x="${x}" y="10" width="148" height="180" rx="10" style="stroke:${k}"/><text class="sc-u" x="${x + 74}" y="50" style="fill:${k};font-size:30px">${c}</text>` +
+        `<text class="sc-t" x="${x + 74}" y="100" style="font-size:15px">${t}</text>` + e.split(', ').map((r, j) => `<text class="sc-s" x="${x + 74}" y="${135 + j * 20}">${r}</text>`).join(''); }).join('') }),
+  'try-catch': () => {
+    const p = 'tc' + (++scN), F = c => `marker-end="url(#${p + c})"`;
+    return { w: 640, h: 230, nota: 'Se nel try qualcosa va storto si salta subito al catch; il finally viene eseguito in ogni caso.',
+      svg: `<defs>${scFreccia(p, 'sc-pf')}${scFreccia(p + 3, 'sc-pf3')}${scFreccia(p + 2, 'sc-pf2')}</defs>` + scBox(220, 10, 200, 50, 'try { ... }', '', 'sc-acc') + scBox(40, 100, 200, 50, 'catch (e) { ... }', '', 'sc-ev3') + scBox(220, 172, 200, 50, 'finally { ... }', '', 'sc-box') +
+        `<path class="sc-l sc-c3" d="M240 62 L170 96" ${F(3)}/><text class="sc-s sc-c3" x="150" y="68" style="font-weight:700">errore!</text>` +
+        `<path class="sc-l sc-c2" d="M400 62 L470 130 L422 182" ${F(2)}/><text class="sc-s sc-c2" x="520" y="120" style="font-weight:700">tutto bene</text>` +
+        `<path class="sc-l" d="M150 152 L240 176" ${F('')}/><text class="sc-s" x="320" y="160">sempre</text>` };
+  },
+  'campionamento': () => {
+    const f = x => 100 - 60 * Math.sin((x - 40) / 85) - 18 * Math.sin((x - 40) / 31);
+    let d = 'M40 ' + f(40).toFixed(1); for (let x = 42; x <= 600; x += 2) d += ` L${x} ${f(x).toFixed(1)}`;
+    let s = [40, 60, 80, 100, 120, 140, 160].map(y => `<line class="sc-l sc-sottile" x1="36" y1="${y}" x2="604" y2="${y}" style="opacity:.18"/>`).join('') + `<path class="sc-l sc-c1" d="${d}" style="opacity:.7"/>`;
+    for (let x = 40; x <= 600; x += 40) { const y = f(x), q = Math.round(y / 20) * 20; s += `<line class="sc-l sc-sottile" x1="${x}" y1="180" x2="${x}" y2="${y.toFixed(1)}" style="opacity:.35"/><circle class="sc-pallino3" cx="${x}" cy="${q}" r="5"/>`; }
+    return { w: 640, h: 200, nota: 'In blu il segnale analogico. Campionare: si misura a intervalli regolari (le linee verticali). Quantizzare: ogni misura si arrotonda al livello più vicino (i punti arancioni).', svg: s };
+  },
+  'posizionale': () => {
+    const C = [['4', '10²', '400'], ['3', '10¹', '30'], ['2', '10⁰', '2']], D = [['1', '2²', '4'], ['0', '2¹', '0'], ['1', '2⁰', '1']];
+    const R = (y, A, t, c) => `<text class="sc-s" x="20" y="${y + 24}" style="text-anchor:start;font-weight:700">${t}</text>` + A.map(([d, p, v], i) => `<rect class="sc-acc" x="${150 + i * 70}" y="${y}" width="60" height="48" rx="6"/><text class="sc-u" x="${180 + i * 70}" y="${y + 25}">${d}</text><text class="sc-m ${c}" x="${180 + i * 70}" y="${y + 66}">${p}</text>`).join('') +
+      `<text class="sc-m" x="380" y="${y + 25}" style="text-anchor:start;font-size:15px">= ${A.map(([d, p]) => d + '·' + p).join(' + ')}</text>`;
+    return { w: 640, h: 200, nota: 'Nei sistemi posizionali ogni cifra vale cifra × base elevata alla sua posizione, contando da 0 a destra.',
+      svg: R(10, C, 'base 10', 'sc-c1') + `<text class="sc-m" x="380" y="60" style="text-anchor:start">= 432</text>` + R(110, D, 'base 2', 'sc-c2') + `<text class="sc-m" x="380" y="160" style="text-anchor:start">= 5</text>` };
+  },
+  'divisioni': () => {
+    const p = 'dv' + (++scN), R = [[13, 6, 1], [6, 3, 0], [3, 1, 1], [1, 0, 1]];
+    return { w: 640, h: 220, nota: 'Le divisioni successive per 2: si divide finché il quoziente è 0, poi si leggono i resti dal basso verso l\'alto. 13 in base 10 = 1101 in base 2.',
+      svg: `<defs>${scFreccia(p, 'sc-pf3')}</defs>` + R.map(([n, q, r], i) => `<text class="sc-m" x="120" y="${30 + i * 44}" style="font-size:17px;text-anchor:end">${n} : 2 =</text><text class="sc-m" x="150" y="${30 + i * 44}" style="font-size:17px">${q}</text>` +
+        `<text class="sc-s" x="200" y="${30 + i * 44}">resto</text><rect class="sc-ev3" x="230" y="${14 + i * 44}" width="34" height="32" rx="6"/><text class="sc-u sc-c3" x="247" y="${31 + i * 44}" style="font-size:18px">${r}</text>`).join('') +
+        `<path class="sc-l sc-c3" d="M290 160 L290 26" marker-end="url(#${p})"/><text class="sc-s sc-c3" x="304" y="94" style="text-anchor:start;font-weight:700">si legge dal basso</text>` +
+        `<text class="sc-u sc-c3" x="500" y="94" style="font-size:30px">1101</text>` };
+  },
+  'lunghezza-fissa': () => ({ w: 640, h: 210, nota: 'Con n bit si scrivono 2ⁿ parole diverse. Per codificare 5 simboli servono 3 bit, perché 2 bit danno solo 4 parole.',
+    svg: [[1, ['0', '1']], [2, ['00', '01', '10', '11']], [3, ['000', '001', '010', '011', '100', '101', '110', '111']]].map(([n, P], r) => { const y = 14 + r * 64;
+      return `<text class="sc-t" x="20" y="${y + 18}" style="text-anchor:start;font-size:15px">${n} bit</text><text class="sc-s" x="20" y="${y + 40}" style="text-anchor:start">${P.length} parole</text>` +
+        P.map((w, i) => `<rect class="${r === 2 && i < 5 ? 'sc-acc' : 'sc-box'}" x="${110 + i * 64}" y="${y}" width="58" height="34" rx="5"/><text class="sc-m" x="${139 + i * 64}" y="${y + 17}" style="font-size:14px">${w}</text>`).join(''); }).join('') +
+      `<text class="sc-s sc-c1" x="270" y="196" style="font-weight:700">i 5 simboli A, B, C, D, E stanno nelle prime 5 parole da 3 bit</text>` }),
+  'stati-processo': () => {
+    const p = 'sp' + (++scN), F = `marker-end="url(#${p})"`, N = { n: [70, 50, 'nuovo'], p: [250, 50, 'pronto'], e: [450, 50, 'in esecuzione'], t: [570, 150, 'terminato'], a: [350, 170, 'in attesa'] };
+    const B = ([x, y, t], c) => `<rect class="${c}" x="${x - 62}" y="${y - 20}" width="124" height="40" rx="20"/><text class="sc-t" x="${x}" y="${y}" style="font-size:14px">${t}</text>`;
+    const L = (d, t, x, y) => `<path class="sc-l sc-sottile" d="${d}" ${F}/><text class="sc-s" x="${x}" y="${y}">${t}</text>`;
+    return { w: 640, h: 210, nota: 'Gli stati di un processo: solo uno alla volta per CPU è in esecuzione, gli altri aspettano il loro turno (pronti) o un dato (in attesa).',
+      svg: `<defs>${scFreccia(p, 'sc-pf')}</defs>` + B(N.n, 'sc-box') + B(N.p, 'sc-ev1') + B(N.e, 'sc-acc') + B(N.t, 'sc-box') + B(N.a, 'sc-ev3') +
+        L('M132 50 L184 50', 'ammesso', 158, 34) + L('M312 42 L384 42', 'scelto dallo scheduler', 350, 22) + L('M388 60 L316 60', 'tempo scaduto', 350, 76) +
+        L('M470 72 L550 128', 'finito', 535, 96) + L('M440 72 L380 148', 'aspetta I/O', 450, 120) + L('M290 170 L250 74', 'I/O completato', 228, 128) };
+  },
+  'paginazione': () => {
+    const p = 'pg' + (++scN), F = `marker-end="url(#${p})"`, T = [[0, 5], [1, 2], [2, 7], [3, 0]], K = ['sc-ev1', 'sc-ev3', 'sc-acc', 'sc-cella'];
+    let s = `<defs>${scFreccia(p, 'sc-pf')}</defs><text class="sc-s" x="80" y="14" style="font-weight:700">pagine del processo</text><text class="sc-s" x="320" y="14" style="font-weight:700">tabella delle pagine</text><text class="sc-s" x="550" y="14" style="font-weight:700">frame in RAM</text>`;
+    T.forEach(([pg, fr], i) => { s += `<rect class="${K[i]}" x="30" y="${28 + i * 44}" width="100" height="38" rx="4"/><text class="sc-m" x="80" y="${47 + i * 44}">pagina ${pg}</text>` +
+      `<rect class="sc-cella" x="270" y="${28 + i * 44}" width="50" height="38"/><text class="sc-m" x="295" y="${47 + i * 44}">${pg}</text><rect class="sc-cella" x="320" y="${28 + i * 44}" width="50" height="38"/><text class="sc-m sc-c1" x="345" y="${47 + i * 44}">${fr}</text>` +
+      `<line class="sc-l sc-sottile" x1="134" y1="${47 + i * 44}" x2="266" y2="${47 + i * 44}" ${F}/>`; });
+    for (let k = 0; k < 8; k++) { const i = T.findIndex(([, fr]) => fr === k); s += `<rect class="${i < 0 ? 'sc-box' : K[i]}" x="500" y="${24 + k * 22}" width="100" height="20" rx="3"/><text class="sc-m" x="614" y="${34 + k * 22}" style="font-size:11px">${k}</text>`; }
+    T.forEach(([, fr], i) => { s += `<line class="sc-l sc-sottile sc-c1" x1="374" y1="${47 + i * 44}" x2="496" y2="${34 + fr * 22}" ${F}/>`; });
+    return { w: 640, h: 210, nota: 'La paginazione: il processo è diviso in pagine della stessa grandezza; la tabella dice in quale frame della RAM sta ogni pagina, anche in posti non vicini.', svg: s };
+  },
+  'permessi': () => {
+    const G = [['-', 'tipo', '', ''], ['rwx', 'proprietario', '4 + 2 + 1 = 7', 'sc-c1'], ['r-x', 'gruppo', '4 + 0 + 1 = 5', 'sc-c2'], ['---', 'altri', '0 + 0 + 0 = 0', 'sc-c3']];
+    let x = 110, s = '';
+    G.forEach(([t, n, v, c]) => { const w = t.length * 26; s += `<text class="sc-u ${c}" x="${x + w / 2}" y="36" style="font-size:40px;letter-spacing:4px">${t}</text>` +
+      `<path class="sc-l ${c || 'sc-sottile'}" d="M${x + 3} 66 L${x + 3} 74 L${x + w - 3} 74 L${x + w - 3} 66"/><text class="sc-s ${c}" x="${x + w / 2}" y="94" style="font-weight:700">${n}</text><text class="sc-m" x="${x + w / 2}" y="118" style="font-size:12px">${v}</text>`; x += w + 40; });
+    s += `<text class="sc-s" x="320" y="152">tipo: - file, d cartella; r = lettura (4), w = scrittura (2), x = esecuzione (1)</text><text class="sc-m" x="320" y="178" style="font-size:16px">chmod 750 file</text>`;
+    return { w: 640, h: 195, nota: 'I permessi UNIX: tre gruppi di tre lettere, che si possono scrivere anche come tre cifre ottali.', svg: s };
+  },
+  'cipolla': () => ({ w: 640, h: 290, nota: 'La struttura a cipolla: al centro il kernel, che parla con l\'hardware; ogni strato usa i servizi di quello più interno e l\'utente vede solo quello esterno.',
+    svg: [['programmi applicativi', 'sc-k0'], ['interprete dei comandi (shell)', 'sc-k1'], ['file system', 'sc-k1'], ['gestione delle periferiche', 'sc-k2'], ['gestione della memoria', 'sc-k2'], ['kernel', 'sc-k3']]
+      .map(([t, c], i) => { const ry = 140 - i * 24; return `<ellipse class="sc-cerchio ${c}" cx="320" cy="145" rx="${ry * 2.2}" ry="${ry}"/><text class="sc-s" x="320" y="${i === 5 ? 145 : 145 - ry + 13}" style="fill:var(--tg-ink);font-weight:${i === 5 ? 700 : 400}">${t}</text>`; }).join('') }),
+  'gray': () => {
+    const B = n => n.toString(2).padStart(3, '0'), G = n => B(n ^ (n >> 1));
+    let s = `<text class="sc-s" x="160" y="14" style="font-weight:700">binario naturale</text><text class="sc-s" x="460" y="14" style="font-weight:700">Gray</text>`;
+    for (let n = 0; n < 8; n++) { const y = 34 + n * 24, b = B(n), g = G(n), pb = n ? B(n - 1) : b, pg = n ? G(n - 1) : g;
+      s += `<text class="sc-m" x="40" y="${y}" style="font-size:14px">${n}</text>` + [...b].map((c, k) => `<text class="sc-m ${n && c !== pb[k] ? 'sc-c3' : ''}" x="${136 + k * 22}" y="${y}" style="font-size:16px">${c}</text>`).join('') +
+        `<text class="sc-s sc-c3" x="230" y="${y}">${n ? [...b].filter((c, k) => c !== pb[k]).length + ' cambiano' : ''}</text>` +
+        [...g].map((c, k) => `<text class="sc-m ${n && c !== pg[k] ? 'sc-c2' : ''}" x="${436 + k * 22}" y="${y}" style="font-size:16px">${c}</text>`).join('') + (n ? `<text class="sc-s sc-c2" x="530" y="${y}">1 cambia</text>` : ''); }
+    return { w: 640, h: 230, nota: 'Contando da un numero al successivo, nel binario naturale possono cambiare più bit insieme; nel codice di Gray ne cambia sempre uno solo.', svg: s };
+  },
+  'barre-qr': () => {
+    let s = '', x = 60; const W = [2, 1, 1, 3, 1, 2, 2, 1, 3, 1, 1, 2, 1, 1, 2, 3, 1, 2, 1, 1, 2, 1, 3, 1, 1, 2];
+    W.forEach((w, i) => { if (i % 2 === 0) s += `<rect x="${x}" y="30" width="${w * 3}" height="110" style="fill:var(--tg-ink)"/>`; x += w * 3 + 2; });
+    const Q = (ox, oy) => `<rect x="${ox}" y="${oy}" width="42" height="42" style="fill:var(--tg-ink)"/><rect x="${ox + 6}" y="${oy + 6}" width="30" height="30" style="fill:var(--tg-paper)"/><rect x="${ox + 12}" y="${oy + 12}" width="18" height="18" style="fill:var(--tg-ink)"/>`;
+    s += Q(400, 25) + Q(518, 25) + Q(400, 143);
+    let r = 7; for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) { r = (r * 73 + 41) % 101; const a = i * 10 + 400, b = j * 10 + 25; if (r % 2 && !((i < 5 && j < 5) || (i > 6 && j < 5) || (i < 5 && j > 6))) s += `<rect x="${a}" y="${b}" width="10" height="10" style="fill:var(--tg-ink)"/>`; }
+    s += `<text class="sc-s" x="150" y="168" style="font-weight:700">monodimensionale</text><text class="sc-s" x="150" y="186">si legge in una sola direzione</text>` +
+      `<text class="sc-s" x="460" y="208" style="font-weight:700">bidimensionale</text>`;
+    return { w: 640, h: 220, nota: 'A sinistra un codice a barre (le informazioni stanno nella larghezza delle barre), a destra un QR Code (le informazioni stanno in una griglia di moduli).', svg: s };
+  },
+  'bcd': () => ({ w: 640, h: 170, nota: 'In BCD ogni cifra decimale si scrive da sola con 4 bit (pesi 8 4 2 1). Non è la conversione in binario di tutto il numero: 59 in binario sarebbe 111011.',
+    svg: [['5', '0101'], ['9', '1001']].map(([d, b], i) => { const x = 180 + i * 280;
+      return `<text class="sc-u" x="${x}" y="34" style="font-size:36px">${d}</text><path class="sc-l sc-sottile" d="M${x} 58 L${x} 84"/>` + [...b].map((c, k) => `<rect class="${c === '1' ? 'sc-acc' : 'sc-box'}" x="${x - 82 + k * 42}" y="90" width="38" height="40" rx="5"/><text class="sc-u" x="${x - 63 + k * 42}" y="111" style="font-size:18px">${c}</text><text class="sc-m sc-c1" x="${x - 63 + k * 42}" y="146" style="font-size:12px">${[8, 4, 2, 1][k]}</text>`).join(''); }).join('') }),
+  'codice-fiscale': () => {
+    const P = [['RSS', 'cognome', 'sc-c1'], ['MRA', 'nome', 'sc-c2'], ['80', 'anno', 'sc-c3'], ['A', 'mese', 'sc-ca'], ['01', 'giorno', 'sc-c1'], ['H501', 'comune', 'sc-c2'], ['U', 'controllo', 'sc-c3']], cw = 17;
+    let x = 64, s = '';
+    P.forEach(([t, n, c], i) => { const w = t.length * cw + 8; s += `<text class="sc-u ${c}" x="${x + w / 2}" y="34" style="font-size:28px">${t}</text><path class="sc-l ${c}" d="M${x + 2} 58 L${x + 2} 66 L${x + w - 2} 66 L${x + w - 2} 58"/>` +
+      `<text class="sc-s ${c}" x="${x + w / 2}" y="${i % 2 ? 108 : 86}" style="font-weight:700">${n}</text>`; x += w + 10; });
+    return { w: 640, h: 125, nota: 'Le parti del codice fiscale, sull\'esempio classico di Mario Rossi nato a Roma il 1° gennaio 1980. Per le donne al giorno si aggiunge 40.', svg: s };
+  },
+  'parita': () => ({ w: 640, h: 180, nota: 'Il bit di parità (pari) si aggiunge in fondo perché il numero di 1 sia pari. Se all\'arrivo il conteggio è dispari, c\'è stato un errore.',
+    svg: [['1011001', '0', 'quattro 1: si aggiunge 0', ''], ['1011011', '1', 'cinque 1: si aggiunge 1', '']].map(([d, b, t], r) => { const y = 14 + r * 80;
+      return [...d].map((c, k) => `<rect class="sc-box" x="${60 + k * 44}" y="${y}" width="40" height="40" rx="5"/><text class="sc-u" x="${80 + k * 44}" y="${y + 21}" style="font-size:18px">${c}</text>`).join('') +
+        `<rect class="sc-ev3" x="${60 + 7 * 44 + 14}" y="${y}" width="40" height="40" rx="5"/><text class="sc-u sc-c3" x="${80 + 7 * 44 + 14}" y="${y + 21}" style="font-size:18px">${b}</text><text class="sc-s" x="${60 + 8 * 44 + 30}" y="${y + 21}" style="text-anchor:start">${t}</text>`; }).join('') +
+      `<text class="sc-s sc-c3" x="${80 + 7 * 44 + 14}" y="172" style="font-weight:700">bit di parità</text>` }),
   'pwm': () => {
     const T = 120;
     return { w: 640, h: 220, nota: 'Il PWM: l\'onda è sempre lunga uguale, cambia solo quanto resta accesa. È il duty cycle.',
