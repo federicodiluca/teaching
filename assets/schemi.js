@@ -95,7 +95,77 @@ const SCHEMI = {
       `<text class="sc-t" x="160" y="140" style="font-size:15px">guidati: cavo, fibra</text>` +
       `<rect class="sc-acc" x="360" y="66" width="20" height="50" rx="4"/><circle class="sc-led" cx="370" cy="60" r="6"/>` +
       [1, 2, 3].map(i => { const r = 8 + i * 22, x = (370 + r * 0.8).toFixed(1), y = r * 0.6; return `<path class="sc-onda sc-o${i}" d="M${x} ${(60 - y).toFixed(1)} A${r} ${r} 0 0 1 ${x} ${(60 + y).toFixed(1)}"/>`; }).join('') +
-      `<rect class="sc-schermo" x="560" y="46" width="44" height="64" rx="8"/><text class="sc-t" x="480" y="140" style="font-size:15px">non guidati: onde radio</text>` })
+      `<rect class="sc-schermo" x="560" y="46" width="44" height="64" rx="8"/><text class="sc-t" x="480" y="140" style="font-size:15px">non guidati: onde radio</text>` }),
+  'ip-ottetti': () => {
+    const N = [192, 168, 1, 10];
+    let s = N.map((n, i) => {
+      const x = 18 + i * 156;
+      return `<rect class="${i ? 'sc-box' : 'sc-acc'}" x="${x}" y="14" width="136" height="104" rx="12"/><text class="sc-t" x="${x + 68}" y="42" style="font-size:22px">${n}</text>` +
+        `<text class="sc-m" x="${x + 68}" y="78" style="font-size:16px">${n.toString(2).padStart(8, '0')}</text><text class="sc-s" x="${x + 68}" y="104">8 bit = 1 byte</text>` +
+        (i < 3 ? `<text class="sc-t" x="${x + 146}" y="44" style="font-size:28px">.</text>` : '');
+    }).join('');
+    s += `<path class="sc-l sc-c1" d="M18 134 L18 146 L622 146 L622 134"/><text class="sc-t sc-c1" x="320" y="166" style="font-size:15px">32 bit in tutto: 4 numeri da 0 a 255</text>`;
+    s += [128, 64, 32, 16, 8, 4, 2, 1].map((p, i) => { const b = (192 >> (7 - i)) & 1, x = 24 + i * 46;
+      return `<rect class="${b ? 'sc-acc' : 'sc-box'}" x="${x}" y="188" width="40" height="52" rx="7"/><text class="sc-s" x="${x + 20}" y="202">${p}</text><text class="sc-m" x="${x + 20}" y="225" style="font-size:17px">${b}</text>`; }).join('') +
+      `<text class="sc-t" x="400" y="204" style="font-size:15px;text-anchor:start">192 = 128 + 64</text><text class="sc-s" x="400" y="226" style="text-anchor:start">si sommano le posizioni con il bit a 1</text>`;
+    return { w: 640, h: 250, nota: 'Un indirizzo IPv4: quattro numeri decimali, ognuno scritto in binario su 8 bit.', svg: s };
+  },
+  'dominio': () => {
+    const p = 'dm' + (++scN), P = [['.', 'radice', 'sc-box'], ['it', '1° livello: il Paese', 'sc-c1'], ['gov', '2° livello: il tipo', 'sc-c2'], ['istruzione', '3° livello: l\'organizzazione', 'sc-c3'], ['www', 'il servizio web', 'sc-box']];
+    let s = `<defs>${scFreccia(p, 'sc-pf')}</defs><text class="sc-m" x="320" y="26" style="font-size:24px"><tspan>www.</tspan><tspan class="sc-c3">istruzione</tspan><tspan>.</tspan><tspan class="sc-c2">gov</tspan><tspan>.</tspan><tspan class="sc-c1">it</tspan></text>` +
+      `<line class="sc-l" x1="470" y1="52" x2="170" y2="52" marker-end="url(#${p})"/><text class="sc-s" x="320" y="70">si legge da destra a sinistra</text>`;
+    s += P.map(([t, d, c], i) => {
+      const x = 12 + i * 126, bx = c === 'sc-box' ? 'sc-box' : 'sc-acc';
+      return `<rect class="${bx}" x="${x}" y="96" width="110" height="56" rx="10"/><text class="sc-t ${c === 'sc-box' ? '' : c}" x="${x + 55}" y="124" style="font-size:${t.length > 6 ? 15 : 19}px">${t}</text>` +
+        `<text class="sc-s" x="${x + 55}" y="172" style="font-size:11.5px">${d}</text>` + (i < 4 ? `<line class="sc-l" x1="${x + 112}" y1="124" x2="${x + 124}" y2="124" marker-end="url(#${p})"/>` : '');
+    }).join('');
+    return { w: 640, h: 190, nota: 'Il DNS è un albero: dalla radice si scende al Paese, poi al tipo di organizzazione, poi all\'organizzazione.', svg: s };
+  },
+  'url': () => {
+    const P = [['https', 'protocollo', 'sc-c1'], ['://', '', ''], ['www.istruzione.gov.it', 'dominio', 'sc-c2'], ['/studenti/calendario/', 'percorso', 'sc-c3'], ['vacanze.html', 'nome del file', 'sc-tn']];
+    let x = 41, s = '';
+    P.forEach(([t, d, c]) => {
+      const w = t.length * 9;
+      s += `<text class="sc-m ${c}" x="${x + w / 2}" y="40" style="font-size:15px" textLength="${w}" lengthAdjust="spacingAndGlyphs">${t}</text>`;
+      if (d) {
+        const lc = c === 'sc-tn' ? '' : c;
+        s += `<path class="sc-l ${lc}" d="M${x + 2} 58 L${x + 2} 68 L${x + w - 2} 68 L${x + w - 2} 58" style="stroke-width:2.5"/><line class="sc-l ${lc}" x1="${x + w / 2}" y1="68" x2="${x + w / 2}" y2="84" style="stroke-width:2.5"/>` +
+          `<text class="sc-t ${lc}" x="${x + w / 2}" y="100" style="font-size:14px">${d}</text>`;
+      }
+      x += w;
+    });
+    return { w: 640, h: 120, nota: 'Le parti di un URL: protocollo://dominio/percorso/nomeFile.', svg: s };
+  },
+  'posta': () => {
+    const p = 'po' + (++scN), B = [['mittente', 'il suo dispositivo'], ['server di posta', 'del mittente'], ['server di posta', 'del destinatario'], ['destinatario', 'il suo dispositivo']];
+    let s = `<defs>${scFreccia(p + 'a', 'sc-pf1')}${scFreccia(p + 'b', 'sc-pf2')}</defs>`;
+    s += B.map(([t, d], i) => scBox(10 + i * 170, 40, 120, 70, `<tspan style="font-size:14px">${t}</tspan>`, d, i === 1 || i === 2 ? 'sc-acc' : 'sc-box')).join('');
+    [0, 1, 2].forEach(i => {
+      const x = 134 + i * 170, c = i < 2 ? 'sc-c1' : 'sc-c2';
+      s += `<line class="sc-l ${c}" x1="${x}" y1="75" x2="${x + 42}" y2="75" marker-end="url(#${p}${i < 2 ? 'a' : 'b'})"/><text class="sc-s ${c}" x="${x + 21}" y="28" style="font-weight:700">${i < 2 ? 'SMTP' : 'POP o IMAP'}</text>`;
+    });
+    s += `<path class="sc-l sc-c1" d="M14 132 L14 142 L456 142 L456 132" style="stroke-width:2"/><text class="sc-s sc-c1" x="235" y="160" style="font-weight:700">posta in uscita</text>` +
+      `<path class="sc-l sc-c2" d="M484 132 L484 142 L626 142 L626 132" style="stroke-width:2"/><text class="sc-s sc-c2" x="555" y="160" style="font-weight:700">posta in arrivo</text>`;
+    return { w: 640, h: 175, nota: 'Il viaggio di un\'email: SMTP la spedisce fino al server del destinatario, POP o IMAP la portano sul suo dispositivo.', svg: s };
+  },
+  'cipolla': () => {
+    const L = ['Kernel', 'Gestore della memoria', 'Gestore delle periferiche', 'Gestore del file system', 'Interprete dei comandi', 'Programmi applicativi'];
+    const cx = 320, cy = 236, R = r => 44 + r * 36;
+    let s = L.map((t, i) => L.length - 1 - i).map(i => `<path d="M${cx - R(i)} ${cy} A${R(i)} ${R(i)} 0 0 1 ${cx + R(i)} ${cy} Z" style="fill:color-mix(in srgb, var(--tg-acc) ${46 - i * 7}%, var(--tg-paper));stroke:var(--tg-acc);stroke-width:1.5"/>`).join('');
+    s += L.map((t, i) => `<text class="sc-s" x="${cx}" y="${i ? cy - R(i) + 18 : cy - 20}" style="fill:var(--tg-ink);font-weight:${i ? 600 : 700};font-size:${i ? 13 : 15}px">${t}</text>`).join('');
+    s += `<rect class="sc-box" x="${cx - R(5)}" y="${cy + 4}" width="${2 * R(5)}" height="30" rx="8"/><text class="sc-t" x="${cx}" y="${cy + 19}" style="font-size:14px">hardware</text>`;
+    return { w: 640, h: 275, nota: 'Il modello a cipolla: ogni strato usa i servizi di quello più interno. Il kernel è l\'unico che parla direttamente con l\'hardware.', svg: s };
+  },
+  'versione': () => {
+    const P = [['2', 'X', 'versione principale', 'major', 'sc-c1'], ['5', 'Y', 'versione minore', 'minor', 'sc-c2'], ['1', 'Z', 'patch', 'correzione', 'sc-c3']];
+    let s = P.map(([n, l, t, e, c], i) => {
+      const x = 120 + i * 200;
+      return `<rect class="sc-acc" x="${x - 42}" y="14" width="84" height="76" rx="12"/><text class="sc-t ${c}" x="${x}" y="54" style="font-size:40px">${n}</text>` +
+        (i < 2 ? `<text class="sc-t" x="${x + 100}" y="62" style="font-size:40px">.</text>` : '') +
+        `<text class="sc-m ${c}" x="${x}" y="112" style="font-size:16px">${l}</text><text class="sc-t" x="${x}" y="138" style="font-size:15px">${t}</text><text class="sc-s" x="${x}" y="158">(${e})</text>`;
+    }).join('');
+    return { w: 640, h: 172, nota: 'Il numero di versione X.Y.Z: tre numeri, dal più importante al più piccolo.', svg: s };
+  }
 };
 function schemi(root = document) {
   root.querySelectorAll('figure.schema[data-s]').forEach(f => {

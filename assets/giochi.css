@@ -2004,6 +2004,10 @@ figure.schema figcaption { max-width: 640px; margin: 4px auto 0; color: var(--tg
 .sc-l.sc-c1, .sc-c1 { stroke: #3b82f6; } text.sc-c1, .sc-pf1 { fill: #3b82f6; stroke: none; }
 .sc-l.sc-c2, .sc-c2 { stroke: #10b981; } text.sc-c2, .sc-pf2 { fill: #10b981; stroke: none; }
 .sc-l.sc-c3, .sc-c3 { stroke: #f59e0b; } text.sc-c3, .sc-pf3 { fill: #f59e0b; stroke: none; }
+tspan.sc-c1 { fill: #3b82f6; stroke: none; } tspan.sc-c2 { fill: #10b981; stroke: none; } tspan.sc-c3 { fill: #f59e0b; stroke: none; }
+/* sul fondo chiaro (e in stampa) i testi colorati più scuri, per leggerli alla LIM */
+:root[data-theme="light"] :is(text, tspan).sc-c1 { fill: #1d4ed8; } :root[data-theme="light"] :is(text, tspan).sc-c2 { fill: #047857; } :root[data-theme="light"] :is(text, tspan).sc-c3 { fill: #b45309; }
+@media print { :is(text, tspan).sc-c1 { fill: #1d4ed8; } :is(text, tspan).sc-c2 { fill: #047857; } :is(text, tspan).sc-c3 { fill: #b45309; } }
 .sc-onda-luce { fill: color-mix(in srgb, #3b82f6 14%, transparent); animation: sc-scorri 4s steps(4) infinite; }
 @keyframes sc-scorri { to { transform: translateX(560px); } }
 .sc-piatto { fill: color-mix(in srgb, var(--tg-mute) 30%, var(--tg-paper)); stroke: var(--tg-line); stroke-width: 2; }
