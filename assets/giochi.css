@@ -2032,3 +2032,7 @@ figure.schema figcaption { max-width: 640px; margin: 4px auto 0; color: var(--tg
 text.sc-ca { fill: var(--tg-acc); } .sc-l.sc-ca { stroke: var(--tg-acc); }
 .sc-sottile { stroke-width: 2; }
 .sc-evid { stroke-width: 3; stroke: #10b981; }
+.sc-foro { fill: color-mix(in srgb, var(--tg-ink) 45%, var(--tg-paper)); }
+.sc-solco { fill: var(--tg-paper); stroke: var(--tg-line); }
+.sc-scala1 { fill: color-mix(in srgb, #3b82f6 35%, var(--tg-paper)); stroke: #3b82f6; stroke-width: 1.5; }
+.sc-scala2 { fill: color-mix(in srgb, #10b981 35%, var(--tg-paper)); stroke: #10b981; stroke-width: 1.5; }

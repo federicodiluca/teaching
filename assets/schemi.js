@@ -147,6 +147,65 @@ const SCHEMI = {
         `<line class="sc-l sc-c1" x1="132" y1="102" x2="181" y2="102" ${F(1)}/><line class="sc-l sc-c1" x1="307" y1="102" x2="356" y2="102" ${F(1)}/><line class="sc-l sc-c2" x1="482" y1="102" x2="516" y2="102" ${F(2)}/>` +
         `<path class="sc-l sc-c1 sc-sottile" d="M70 150 L70 166 L420 166 L420 150"/><text class="sc-s sc-c1" x="245" y="186" style="font-weight:700">SMTP: invio</text>` +
         `<path class="sc-l sc-c2 sc-sottile" d="M420 54 L420 38 L575 38 L575 54"/><text class="sc-s sc-c2" x="497" y="20" style="font-weight:700">POP o IMAP: ricezione</text>` };
+  },
+  'porte': () => {
+    const y = 70, I = (x, a, b) => `<path class="sc-l sc-sottile" d="M${x - 75} ${y - 15} L${a} ${y - 15} M${x - 75} ${y + 15} L${b} ${y + 15}"/>`;
+    const G = [[110, x => I(x, x - 40, x - 40) + `<path class="sc-acc" d="M${x - 40} ${y - 32} L${x} ${y - 32} A32 32 0 0 1 ${x} ${y + 32} L${x - 40} ${y + 32} Z"/>`, 32, 'AND', 'A · B: 1 solo se tutti e due valgono 1'],
+      [320, x => I(x, x - 34, x - 34) + `<path class="sc-acc" d="M${x - 45} ${y - 32} Q${x - 5} ${y - 32} ${x + 35} ${y} Q${x - 5} ${y + 32} ${x - 45} ${y + 32} Q${x - 28} ${y} ${x - 45} ${y - 32} Z"/>`, 35, 'OR', 'A + B: 1 se almeno uno vale 1'],
+      [530, x => `<path class="sc-l sc-sottile" d="M${x - 75} ${y} L${x - 35} ${y}"/><path class="sc-acc" d="M${x - 35} ${y - 28} L${x + 18} ${y} L${x - 35} ${y + 28} Z"/><circle class="sc-acc" cx="${x + 25}" cy="${y}" r="6"/>`, 31, 'NOT', 'Ā: rovescia il valore']];
+    return { w: 640, h: 170, nota: 'I simboli delle tre porte logiche: gli ingressi entrano da sinistra, l\'uscita esce a destra.',
+      svg: G.map(([x, f, o, n, s]) => f(x) + `<path class="sc-l sc-sottile" d="M${x + o} ${y} L${x + 70} ${y}"/><text class="sc-t" x="${x}" y="128">${n}</text><text class="sc-s" x="${x}" y="152">${s}</text>`).join('') };
+  },
+  'risoluzione': () => {
+    let s = '';
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) s += `<rect class="${r === 2 && c === 5 ? 'sc-acc sc-evid' : 'sc-box'}" x="${30 + c * 26}" y="${20 + r * 26}" width="24" height="24" rx="3"/>`;
+    s += `<text class="sc-s" x="134" y="160">8 × 5 = 40 pixel</text><path class="sc-l sc-sottile sc-c2" d="M190 85 L330 85"/>`;
+    s += [['R', 255, '#ef4444'], ['G', 128, '#10b981'], ['B', 0, '#3b82f6']].map(([n, v, c], i) => `<rect x="340" y="${28 + i * 40}" width="${30 + v * 0.6}" height="30" rx="5" style="fill:${c}"/><text class="sc-m" x="${330}" y="${43 + i * 40}" style="text-anchor:end">${n}</text><text class="sc-m" x="${380 + v * 0.6}" y="${43 + i * 40}" style="text-anchor:start">${v} (1 byte)</text>`).join('');
+    s += `<text class="sc-s" x="470" y="160">un pixel = 3 byte = 24 bit</text><text class="sc-t" x="320" y="196" style="font-size:15px">peso = 40 pixel × 3 byte = 120 byte</text>`;
+    return { w: 640, h: 215, nota: 'Un\'immagine è una griglia di pixel; ogni pixel ha tre numeri, rosso, verde e blu.', svg: s };
+  },
+  'compilazione': () => {
+    const p = 'cp' + (++scN), F = `marker-end="url(#${p})"`;
+    return { w: 640, h: 270, nota: 'Dal sorgente all\'eseguibile: nei riquadri colorati i programmi che lavorano, in quelli grigi i file che passano di mano.',
+      svg: `<defs>${scFreccia(p, 'sc-pf')}</defs>` + scBox(20, 20, 170, 64, 'main.cpp', 'sorgente') + scBox(235, 20, 170, 64, 'preprocessore', '', 'sc-acc') + scBox(450, 20, 170, 64, 'compilatore', '', 'sc-acc') +
+        scBox(450, 130, 170, 64, 'main.o', 'codice oggetto') + scBox(235, 130, 170, 64, 'linker', '', 'sc-acc') + scBox(20, 130, 170, 64, 'main.exe', 'eseguibile') + scBox(235, 212, 170, 46, 'librerie', '') +
+        `<line class="sc-l" x1="192" y1="52" x2="231" y2="52" ${F}/><line class="sc-l" x1="407" y1="52" x2="446" y2="52" ${F}/><line class="sc-l" x1="535" y1="86" x2="535" y2="126" ${F}/>` +
+        `<line class="sc-l" x1="448" y1="162" x2="409" y2="162" ${F}/><line class="sc-l" x1="233" y1="162" x2="194" y2="162" ${F}/><line class="sc-l" x1="320" y1="210" x2="320" y2="198" ${F}/>` };
+  },
+  'ohm': () => ({ w: 640, h: 200, nota: 'Il triangolo della legge di Ohm: si copre la grandezza che si cerca e si legge la formula che resta.',
+    svg: `<path class="sc-acc" d="M160 15 L30 185 L290 185 Z"/><path class="sc-l sc-sottile" d="M84 115 L236 115 M160 115 L160 185"/>` +
+      `<text class="sc-u sc-c1" x="160" y="78" style="font-size:34px">V</text><text class="sc-u sc-c2" x="118" y="150" style="font-size:30px">R</text><text class="sc-u sc-c3" x="202" y="150" style="font-size:30px">I</text>` +
+      [['V = R × I', 'tensione, in volt (V)', 'sc-c1'], ['I = V ÷ R', 'corrente, in ampere (A)', 'sc-c3'], ['R = V ÷ I', 'resistenza, in ohm (Ω)', 'sc-c2']].map(([f, s, c], i) =>
+        `<text class="sc-u ${c}" x="330" y="${45 + i * 55}" style="text-anchor:start">${f}</text><text class="sc-s" x="490" y="${45 + i * 55}" style="text-anchor:start">${s}</text>`).join('') }),
+  'breadboard': () => {
+    const X = i => 60 + i * 27, H = (x, y) => `<circle class="sc-foro" cx="${x}" cy="${y}" r="4"/>`;
+    let s = `<rect class="sc-box" x="20" y="6" width="600" height="238" rx="10"/><rect class="sc-solco" x="40" y="119" width="560" height="12" rx="4"/>`;
+    [[20, '+'], [34, '−'], [216, '+'], [230, '−']].forEach(([y, t]) => { s += `<text class="sc-m" x="38" y="${y}">${t}</text>`; for (let i = 0; i < 20; i++) if (i % 5 !== 4) s += H(X(i), y); });
+    s += `<path class="sc-l sc-c3" d="M${X(0) - 8} 20 L${X(19) + 8} 20" style="opacity:.55"/>`;
+    for (let i = 0; i < 20; i++) for (let r = 0; r < 5; r++) { s += H(X(i), 56 + r * 13); s += H(X(i), 142 + r * 13); }
+    s += `<path class="sc-l sc-c2" d="M${X(6)} 50 L${X(6)} 114" style="opacity:.55"/><path class="sc-l sc-c2" d="M${X(13)} 136 L${X(13)} 200" style="opacity:.55"/>`;
+    return { w: 640, h: 250, nota: 'La breadboard: i cinque fori di ogni colonna (in verde) sono collegati tra loro, il solco in mezzo li separa; le file lunghe ai bordi (in arancione) portano l\'alimentazione.', svg: s };
+  },
+  'setup-loop': () => {
+    const p = 'sl' + (++scN), F = `marker-end="url(#${p})"`;
+    return { w: 640, h: 200, nota: 'All\'accensione Arduino esegue setup() una volta sola, poi ripete loop() all\'infinito.',
+      svg: `<defs>${scFreccia(p, 'sc-pf')}</defs><rect class="sc-box" x="10" y="44" width="120" height="50" rx="25"/><text class="sc-t" x="70" y="69" style="font-size:15px">accensione</text>` +
+        scBox(170, 34, 180, 70, 'setup()', 'una volta sola') + scBox(390, 34, 230, 70, 'loop()', 'leggi, decidi, scrivi', 'sc-acc') +
+        `<line class="sc-l" x1="132" y1="69" x2="166" y2="69" ${F}/><line class="sc-l" x1="352" y1="69" x2="386" y2="69" ${F}/>` +
+        `<path class="sc-l sc-c3" d="M560 106 L560 150 L450 150 L450 110" ${F}/><text class="sc-s sc-c3" x="505" y="172" style="font-weight:700">si ripete per sempre</text>` };
+  },
+  'adc': () => ({ w: 640, h: 180, nota: 'Il convertitore ADC a 10 bit trasforma la tensione sul pin (da 0 a 5 V) in un numero da 0 a 1023.',
+    svg: `<rect class="sc-scala1" x="80" y="40" width="480" height="20" rx="6"/><rect class="sc-scala2" x="80" y="120" width="480" height="20" rx="6"/>` +
+      `<text class="sc-s" x="320" y="22">tensione sul pin</text><text class="sc-s" x="320" y="162">valore letto da analogRead()</text>` +
+      [[0, '0 V', '0'], [0.5, '2,5 V', '512'], [1, '5 V', '1023']].map(([f, a, b]) => { const x = 80 + f * 480;
+        const an = f === 1 ? 'end' : 'start', dx = f === 1 ? -6 : 6;
+        return `<path class="sc-l sc-sottile" d="M${x} 62 L${x} 118" style="stroke-dasharray:5 5;opacity:.6"/><text class="sc-m" x="${x + dx}" y="76" style="text-anchor:${an};font-size:14px">${a}</text><text class="sc-m" x="${x + dx}" y="104" style="text-anchor:${an};font-size:14px">${b}</text>`; }).join('') }),
+  'pwm': () => {
+    const T = 120;
+    return { w: 640, h: 220, nota: 'Il PWM: l\'onda è sempre lunga uguale, cambia solo quanto resta accesa. È il duty cycle.',
+      svg: [[0.25, 'sc-c1', '64'], [0.5, 'sc-c2', '128'], [0.75, 'sc-c3', '191']].map(([d, c, v], r) => { const y = 14 + r * 68; let p = `M140 ${y + 46}`;
+        for (let i = 0; i < 4; i++) { const x = 140 + i * T; p += ` L${x} ${y + 6} L${x + T * d} ${y + 6} L${x + T * d} ${y + 46} L${x + T} ${y + 46}`; }
+        return `<path class="sc-l ${c}" d="${p}"/><text class="sc-t ${c}" x="60" y="${y + 18}">${d * 100}%</text><text class="sc-m" x="60" y="${y + 40}" style="font-size:12px">analogWrite ${v}</text>`; }).join('') };
   }
 };
 function schemi(root = document) {
