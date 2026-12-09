@@ -118,10 +118,26 @@ const GIOCHI=(function(){
 const SCHEDA=[];
 function perScheda(el,voce){if(SCHEDA.some(v=>v.titolo===voce.titolo))return;const s=el&&el.closest&&el.closest('section');voce.sez=s?s.id:'';SCHEDA.push(voce)}
 function fieldsHTML(ex){return ex.fields.map(f=>`<div class="f"><label>${f.label}</label>`+(f.kind==='choice'?`<select>${f.opts.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false">`)+`</div>`).join('')}
+/* scelte a pulsanti: un campo a scelta con poche opzioni brevi si mostra come pulsanti da toccare (comodo alla LIM e sul telefono).
+   Il select resta nel DOM, nascosto: controlli, missioni e test leggono ancora il suo valore; ok/ko e disabled si riflettono sui pulsanti. */
+function scelte(root){root.querySelectorAll('.f select').forEach(sel=>{const o=[...sel.options].filter(x=>x.value!=='');
+ if(!o.length||o.length>6||o.some(x=>x.text.length>90))return;const g=document.createElement('div');g.className='scelte';
+ o.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='scelta';b.textContent=x.text;b.dataset.v=x.value;
+  b.onclick=()=>{if(sel.disabled)return;sel.value=x.value;sel.dispatchEvent(new Event('change',{bubbles:true}));g.querySelectorAll('.scelta').forEach(y=>y.classList.toggle('on',y===b))};g.appendChild(b)});
+ sel.classList.add('nasc');sel.after(g);
+ new MutationObserver(()=>{g.querySelectorAll('.scelta').forEach(y=>{const on=y.dataset.v===sel.value;y.classList.toggle('ok',on&&sel.classList.contains('ok'));y.classList.toggle('ko',on&&sel.classList.contains('ko'));y.disabled=sel.disabled});g.classList.toggle('vuoto',sel.classList.contains('ko')&&!sel.value)}).observe(sel,{attributes:true,attributeFilter:['class','disabled']})})}
+/* menu a pillole: i select dei menu (.mt argomento, .ml livello) con poche voci brevi diventano pulsanti affiancati.
+   Il select resta nascosto e riceve il valore con un evento change; l'evento «sync» riallinea le pillole se il codice cambia il valore. */
+function pillole(root){root.querySelectorAll('select.mt,select.ml').forEach(sel=>{if(sel.classList.contains('nasc'))return;const o=[...sel.options];
+ if(o.length<2||o.length>8||o.some(x=>x.text.length>42))return;const g=document.createElement('div');g.className='pillole'+(sel.classList.contains('ml')?' liv':'');g.setAttribute('role','tablist');
+ const sync=()=>g.querySelectorAll('.pil').forEach(b=>{const on=b.dataset.v===sel.value;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+ o.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='pil';b.setAttribute('role','tab');b.textContent=x.text;b.dataset.v=x.value;
+  b.onclick=()=>{if(sel.value===x.value)return;sel.value=x.value;sync();sel.dispatchEvent(new Event('change',{bubbles:true}))};g.appendChild(b)});
+ sel.classList.add('nasc');sel.after(g);sel.addEventListener('change',sync);sel.addEventListener('sync',sync);sync()})}
 function mount(el,genFn,label){const st=stat(label);if(!el.classList.contains('inner'))perScheda(el,{tipo:'es',titolo:label,gen:genFn});el.innerHTML='';const box=document.createElement('div');el.appendChild(box);let ex,first;
  function draw(){ex=genFn();first=true;
   box.innerHTML=`<div class="card">${turn()}<p class="q">${ex.q}</p>${fieldsHTML(ex)}<div class="row"><button class="btn" data-a="c">Controlla</button><button class="btn sec" data-a="s">Mostra ${ex.sl?'la spiegazione':'il procedimento'}</button><button class="btn sec" data-a="n">Altro esercizio</button><span class="msg"></span></div><div class="sol" style="display:none"></div><div class="stat"></div></div>`;
-  box.querySelector('[data-a=c]').onclick=check;box.querySelector('[data-a=n]').onclick=draw;
+  scelte(box);box.querySelector('[data-a=c]').onclick=check;box.querySelector('[data-a=n]').onclick=draw;
   box.querySelector('[data-a=s]').onclick=()=>{const s=box.querySelector('.sol');s.innerHTML='<b>'+(ex.sl||'Procedimento')+'</b>'+ex.sol;s.style.display='block'};
   box.querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')check()});up()}
  const up=()=>box.querySelector('.stat').textContent=`Esatti: ${st.ok} su ${st.tot}`;
@@ -134,7 +150,7 @@ function mount(el,genFn,label){const st=stat(label);if(!el.classList.contains('i
    items = [["Nome", gen(livello)], ...] */
 function mountMenu(el,items,label,levels){items.forEach(a=>perScheda(el,{tipo:'es',titolo:label+': '+a[0],gen:a[1],livelli:!!levels,menu:true}));el.innerHTML=`<div class="row"><select class="mt">${items.map((a,i)=>`<option value="${i}">${a[0]}</option>`).join('')}</select>`+(levels?`<select class="ml"><option value="1">Livello 1: facile</option><option value="2">Livello 2: medio</option><option value="3">Livello 3: difficile</option></select>`:'')+`</div><div class="inner"></div>`;
  const m=()=>{const i=+el.querySelector('.mt').value,l=levels?+el.querySelector('.ml').value:1;mount(el.querySelector('.inner'),()=>items[i][1](l),label+': '+items[i][0]+(levels?' (liv. '+l+')':''))};
- el.querySelector('.mt').onchange=m;if(levels)el.querySelector('.ml').onchange=m;m()}
+ el.querySelector('.mt').onchange=m;if(levels)el.querySelector('.ml').onchange=m;pillole(el);m()}
 
 /* ---------- missione a tempo ----------
    poolFns = generatori come per mount; se ne pescano count a caso. Vale il primo controllo. */
@@ -146,6 +162,7 @@ function mission(el,poolFns,label,count=10){let T;MISSIONI.push(label);const nom
  el.querySelector('#ms-s').onclick=()=>{T={t0:Date.now(),n:0,pts:0,qs:shuffle(poolFns).slice(0,count)};delete ST.m[label];el.querySelector('#ms-s').disabled=true;clearInterval(T.iv);T.iv=setInterval(()=>el.querySelector('#ms-t').textContent=tt(),500);Q()};
  function Q(){const ex=comeEsercizio(T.qs[T.n]());DBG.cur=ex;const x=el.querySelector('#ms-x');
   x.innerHTML=`<div class="card">${turn()}<div class="stat">Domanda ${T.n+1} di ${count} · punti: ${T.pts}</div><p class="q">${ex.q}</p>${fieldsHTML(ex)}<div class="row"><button class="btn" id="c">Controlla</button><button class="btn sec" id="n" style="display:none">Avanti</button><span class="msg" id="m"></span></div><div class="sol" id="sl" style="display:none"></div></div>`;
+  scelte(x);
   x.querySelector('#c').onclick=()=>{const ins=[...x.querySelectorAll('.f input,.f select')];let all=true;ex.fields.forEach((f,i)=>{const ok=checkField(f,ins[i].value);ins[i].classList.add(ok?'ok':'ko');if(!ok)all=false;ins[i].disabled=true});
    if(all)T.pts++;const m=x.querySelector('#m');m.textContent=all?'Esatto! +1':`Sbagliato. ${ex.sl||'Procedimento'} sotto.`;m.style.color=all?'var(--ok)':'var(--ko)';
    if(!all){const s=x.querySelector('#sl');s.innerHTML='<b>'+(ex.sl||'Procedimento')+'</b>'+ex.sol;s.style.display='block'}
@@ -160,15 +177,19 @@ function sortGame(el,cards,buckets,label){const st=stat(label);perScheda(el,{tip
   const pool=el.querySelector('.pool'),bk=el.querySelector('.buckets');
   shuffle([...cards.keys()]).forEach(i=>{const c=document.createElement('div');c.className='chip';c.textContent=cards[i][0];c.dataset.i=i;
    c.onclick=()=>{el.querySelectorAll('.chip.sel').forEach(x=>x.classList.remove('sel'));if(sel===c){sel=null;hl(false);return}sel=c;c.classList.add('sel');hl(true)};pool.appendChild(c)});
-  buckets.forEach(k=>{const d=document.createElement('div');d.className='bk';d.dataset.id=k.id;d.innerHTML=`<h3>${k.t}</h3><small>${k.s||''}</small>`;d.onclick=()=>put(d);bk.appendChild(d)});
+  buckets.forEach((k,j)=>{const d=document.createElement('div');d.className='bk';d.dataset.id=k.id;d.style.setProperty('--bc',BK_COL[j%BK_COL.length]);d.innerHTML=`<h3>${k.t}</h3><small>${k.s||''}</small><span class="bk-cnt">0</span>`;d.onclick=()=>put(d);bk.appendChild(d)});
   el.querySelector('[data-a=r]').onclick=draw;msg()}
  const hl=on=>el.querySelectorAll('.bk').forEach(x=>x.classList.toggle('hl',on));
  const msg=()=>{el.querySelector('.msg').textContent=L.left?`Carte da smistare: ${L.left}. Errori: ${L.err}.`:`Finito! Errori: ${L.err}.`};
  function put(d){if(!sel)return;hl(false);const c=sel;sel=null;
-  if(cards[c.dataset.i][1]===d.dataset.id){c.classList.remove('sel');c.onclick=null;d.appendChild(c);L.left--;if(!L.left&&!st.done){st.done=true;st.tot++;if(L.err===0)st.ok++}}
-  else{L.err++;c.classList.remove('sel');c.classList.add('wrong');setTimeout(()=>c.classList.remove('wrong'),400)}msg()}
+  if(cards[c.dataset.i][1]===d.dataset.id){c.classList.remove('sel');c.onclick=null;const r0=c.getBoundingClientRect();d.appendChild(c);vola(c,r0);const n=d.querySelector('.bk-cnt');n.textContent=d.querySelectorAll('.chip').length;n.classList.remove('su');void n.offsetWidth;n.classList.add('su');L.left--;if(!L.left&&!st.done){st.done=true;st.tot++;if(L.err===0)st.ok++}}
+  else{L.err++;c.classList.remove('sel');c.classList.add('wrong');d.classList.add('no');setTimeout(()=>{c.classList.remove('wrong');d.classList.remove('no')},400)}msg()}
  draw()}
 const SG=(id,cards,bk,label)=>sortGame($(id),cards,bk,label);
+/* colori dei cassetti dello smistamento e volo della carta dal mucchio al cassetto (FLIP), se l'utente non ha chiesto meno animazioni */
+const BK_COL=['#3b82f6','#a855f7','#f59e0b','#10b981','#ef4444','#06b6d4','#ec4899'];
+function vola(el,r0){if(!el.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r1=el.getBoundingClientRect();
+ el.animate([{transform:`translate(${r0.left-r1.left}px,${r0.top-r1.top}px)`},{transform:'none'}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'})}
 
 /* ---------- riordino con trascinamento e frecce ----------
    items = [["titolo", "descrizione", "anno"], ...] nell'ordine giusto; years = mostra l'anno dopo la verifica */
@@ -177,7 +198,7 @@ function orderGame(el,items,label,years){const st=stat(label);perScheda(el,{tipo
  el.innerHTML=`<ol class="ord"></ol><div class="row"><button class="btn" id="ov">Verifica</button><button class="btn sec" id="or">Rimescola</button><span class="msg"></span></div><div class="stat"></div>`;
  function draw(){const ul=el.querySelector('.ord');ul.innerHTML='';
   order.forEach((idx,pos)=>{const e=items[idx];const li=document.createElement('li');li.draggable=!shown;
-   li.innerHTML=`<div class="t"><b>${e[0]}</b><span>${e[1]}</span></div><div class="yr">${shown&&years?e[2]:''}</div>`+(shown?'':`<div class="mv"><button>▲</button><button>▼</button></div>`);
+   li.innerHTML=`<div class="t"><b>${e[0]}</b>${shown&&idx!==pos?`<em class="dove">va al posto ${idx+1}</em>`:''}<span>${e[1]}</span></div><div class="yr">${shown&&years?e[2]:''}</div>`+(shown?'':`<div class="mv"><button>▲</button><button>▼</button></div>`);
    if(shown)li.classList.add(idx===pos?'ok':'ko');
    else{const [u,d]=li.querySelectorAll('button');u.onclick=()=>mv(pos,-1);d.onclick=()=>mv(pos,1);
     li.ondragstart=ev=>{DBG.drag=pos;li.classList.add('drag');ev.dataTransfer.setData('text/plain',pos)};li.ondragend=()=>li.classList.remove('drag');
@@ -195,7 +216,7 @@ const asOrder=a=>a.map(x=>[x[0],x[1],x[2]||'']);
    gen() restituisce {t: consegna, lines: [...], bad: indice della riga sbagliata, why: spiegazione} */
 function hunt(el,gen,label='Caccia all\'errore'){const st=stat(label);let h,done;function draw(){h=gen();DBG.h=h;done=false;
  el.innerHTML=`<div class="card">${turn()}<p class="q">${h.t}</p><div></div><div class="row"><span class="msg"></span><button class="btn sec" id="hn">Altro esercizio</button></div><div class="stat"></div></div>`;
- const box=el.querySelector('.card div:not(.turn)');h.lines.forEach((l,i)=>{const b=document.createElement('button');b.className='line';b.textContent=l;b.onclick=()=>{if(done)return;done=true;st.tot++;
+ const box=el.querySelector('.card div:not(.turn)');h.lines.forEach((l,i)=>{const b=document.createElement('button');b.className='line';b.dataset.n=i+1;b.textContent=l;b.onclick=()=>{if(done)return;done=true;st.tot++;
   if(i===h.bad){st.ok++;b.classList.add('ok');el.querySelector('.msg').textContent='Trovato! '+h.why;el.querySelector('.msg').style.color='var(--ok)'}
   else{b.classList.add('ko');box.children[h.bad].classList.add('ok');el.querySelector('.msg').textContent='No: la riga sbagliata era un\'altra. '+h.why;el.querySelector('.msg').style.color='var(--ko)'}up()};box.appendChild(b)});
  el.querySelector('#hn').onclick=draw;up()}
@@ -213,7 +234,7 @@ function memory(el,gen,label,nota=''){const st=stat(label);let first,lock,moves,
   if(!first){first=t;return}const a=first;first=null;moves++;
   if(a.v===t.v){const who=(moves-1)%2;pts[who]++;[a,t].forEach(x=>{x.s='done';x.el.className='tile done'});
    if(tiles.every(x=>x.s==='done')){el.querySelector('#mm').textContent='Partita finita!';st.tot++;st.ok++}}
-  else{lock=true;setTimeout(()=>{[a,t].forEach(x=>{x.s='down';x.el.className='tile';x.el.textContent='?'});lock=false;info()},1100)}info()}
+  else{lock=true;[a,t].forEach(x=>x.el.classList.add('no'));setTimeout(()=>{[a,t].forEach(x=>{x.s='down';x.el.className='tile';x.el.textContent='?'});lock=false;info()},1100)}info()}
  draw()}
 
 /* ---------- quiz da dati: D.VF = [[affermazione, vero?, spiegazione]], D.MC = [[domanda, [opzioni], giusta, spiegazione]] ---------- */

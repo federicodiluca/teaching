@@ -2,9 +2,11 @@
 <section id="inizio" data-t="Inizio"><div class="tg-cop"></div>
 <div class="row"><label>Primo nome: <input type="text" id="n1" placeholder="Nome"></label><label>Secondo nome: <input type="text" id="n2" placeholder="Nome"></label></div></section>
 <section id="s1" data-t="1 Allenatore"><h2>1. Allenatore</h2><p class="lead">Codici ASCII utili: spazio = 32, cifre 0-9 = 48-57, maiuscole A-Z = 65-90, minuscole a-z = 97-122.</p><div id="all"></div></section><section id="s2" data-t="2 Bit o byte"><h2>2. Bit o byte?</h2><p class="lead">Fate clic su una carta e poi sulla categoria giusta.</p><div id="bb"></div></section><section id="s3" data-t="3 Prefissi"><h2>3. Prefissi decimali o binari?</h2><p class="lead">Fate clic su una carta e poi sulla categoria giusta.</p><div id="pre"></div></section>
+<section id="s4" data-vivo data-t="4 Il download dal vivo"><h2>4. Il download dal vivo</h2><p class="lead">Quanto ci vuole a scaricare un file? Prevedete il tempo, poi guardate la gara tra ADSL e fibra. Attenti: le connessioni si misurano in bit, i file in byte.</p><div id="dl"></div></section>
 <section id="ms-sec" data-t="Missione finale"><h2>Missione finale</h2><p class="lead">Dieci domande miste, a turno. Il tempo parte con il primo clic. Ogni domanda vale 1 punto se giusta al primo controllo.</p><div id="ms"></div></section><section id="res" data-t="Risultato"><h2>Risultato</h2><p id="who" class="lead"></p><table class="res" id="restab"></table><p class="msg" id="rmsg"></p></section></main><script src="../../../assets/giochi.js"></script><script src="../temi/informazione.js"></script><script>
 mountMenu($('#all'),INFO_ITEMS,'Allenatore',true);
 smistaBitByte();
 smistaPrefissi();
+dlLab($('#dl'), 'Il download dal vivo');
 mission($('#ms'),[()=>gKiB(2),()=>gGB(2),()=>gFiles(2),()=>gBitByte(2),()=>gBitsFor(2),()=>gChar(2),()=>gDecode(2),()=>gTxt(2),()=>gKiB(3),()=>gGB(3),()=>gChar(3),()=>gBitsFor(3)],'Missione finale');
 </script></body></html>

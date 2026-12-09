@@ -103,7 +103,9 @@ assets/
                            avviso dei progressi ripresi e schermata finale
   giochi.js, giochi.css    motore comune delle attività di Informatica 1: schede, giocatori, esercizi,
                            allenatore, missione a tempo, smistamento, riordino, memory, caccia all'errore,
-                           quiz da dati, risultato e salvataggio dei progressi
+                           quiz da dati, risultato e salvataggio dei progressi; cassetti colorati con la carta che vola
+                           dentro, riordino a linea del tempo con «va al posto N», scelte brevi a pulsanti invece del menu,
+                           menu a pillole, caccia all'errore con i numeri di riga, memory con le tessere che si girano
   codice.js                strumenti sul codice (dopo giochi.js): colori della sintassi, esecuzione passo passo
                            (traccia), con i modi Guarda (per spiegare) e Prevedi (per ripassare), e laboratorio
                            dal vivo per HTML, CSS e JavaScript con anteprima, console e controlli automatici,
@@ -138,6 +140,7 @@ tpsit-5/applicazioni-web-avanzate/temi/rest.js  client REST con un server finto 
 tpsit-5/applicazioni-web-avanzate/temi/php.js  che cosa arriva al browser? (il PHP resta sul server), l'array PHP dal vivo (chiavi, unset, foreach), il viaggio del form (GET, POST, cookie e sessione), la SQL injection dal vivo (query concatenata e preparata)
 tpsit-5/socket-e-tcp-udp/temi/tcp.js  handshake TCP su un diagramma di sequenza: flag, seq e ack da prevedere
 informatica-1/computer-e-codici/temi/circuiti.js  circuiti con porte AND, OR e NOT in SVG: si prevede il LED, poi si simula
+informatica-1/computer-e-codici/temi/informazione.js  generatori su bit, byte, prefissi e ASCII, e il download dal vivo (quanto ci vuole a scaricare un file, gara tra ADSL e fibra)
 informatica-1/arduino/temi/simulatori.js  codice colori, Arduino virtuale (sketch riga per riga con LED e pulsante), PWM e servo
 informatica-1/architettura-e-ai/temi/vonneumann.js  macchina di Von Neumann: fetch, decode, execute fase per fase con bus e registri
 informatica-1/problem-solving/temi/robot.js  robot da programmare a blocchi (Avanti, Gira, Ripeti) su una griglia, a livelli

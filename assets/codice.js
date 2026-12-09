@@ -110,7 +110,7 @@ function traccia(el,gen,label='Passo passo'){const st=stat(label);let ex,P,k,mod
   k=-1;attesa=null;chiesti.forEach(q=>delete q.fatto);$$('.trc-ask').innerHTML='';fermaAuto();mostra()});
  $$('[data-a=a]').onclick=avanti;$$('[data-a=i]').onclick=()=>{if(attesa||k<0)return;k--;mostra()};
  $$('[data-a=r]').onclick=()=>{attesa=null;$$('.trc-ask').innerHTML='';chiesti.forEach(q=>delete q.fatto);k=-1;fermaAuto();mostra()};
- $$('[data-a=n]').onclick=nuovo;if(menu)$$('.mt').onchange=nuovo;
+ $$('[data-a=n]').onclick=nuovo;if(menu)$$('.mt').onchange=nuovo;if(menu&&typeof pillole==='function')pillole(el);
  $$('[data-a=x]').onclick=()=>{if(timer)return fermaAuto();$$('[data-a=x]').textContent='Ferma';timer=setInterval(()=>{if(attesa||k>=P.length-1)return fermaAuto();avanti()},1100)};
  c.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowRight'){e.preventDefault();avanti()}else if(e.key==='ArrowLeft'){e.preventDefault();$$('[data-a=i]').click()}});
  giro=0;nuovo()}
@@ -134,7 +134,7 @@ function laboratorio(el,sfide,label='Laboratorio'){const st=stat(label),id='lab'
   <ul class="lab-chk"></ul><div class="row"><button class="btn sec" data-l="r">Ricomincia la sfida</button><button class="btn sec" data-l="s">Mostra la soluzione</button><button class="btn" data-l="n">Sfida successiva ▶</button></div><div class="stat"></div></div>`;
  const c=el.querySelector('.lab'),q=s=>c.querySelector(s),fr=q('iframe'),prova=q('.lab-prova');
  const up=()=>{q('.stat').textContent=`Sfide completate: ${Object.values(fatti).filter(x=>x==='ok').length} su ${sfide.length}`};
- function carica(i){n=i;const s=sfide[n];if(q('.mt'))q('.mt').value=n;cod={html:s.html||'',css:s.css||'',js:s.js||''};
+ function carica(i){n=i;const s=sfide[n];if(q('.mt')){q('.mt').value=n;q('.mt').dispatchEvent(new Event('sync'))}cod={html:s.html||'',css:s.css||'',js:s.js||''};
   const edit=s.edit||PARTI.map(p=>p[0]).filter(k=>s[k]!==undefined);
   const parti=PARTI.filter(p=>s[p[0]]!==undefined||edit.includes(p[0]));
   q('.q').innerHTML=s.t;
@@ -169,7 +169,7 @@ function laboratorio(el,sfide,label='Laboratorio'){const st=stat(label),id='lab'
   c.querySelectorAll('.lab-aree textarea').forEach(t=>{if(s.sol[t.dataset.p]!==undefined){t.value=s.sol[t.dataset.p];cod[t.dataset.p]=t.value}});esegui()};
  q('[data-l=n]').onclick=()=>carica(Math.min(n+1,sfide.length-1));
  c.querySelector('.lab-tab').onclick=e=>{const b=e.target.closest('button');if(b)mostraParte(b.dataset.p)};
- if(q('.mt'))q('.mt').onchange=()=>carica(+q('.mt').value);
+ if(q('.mt'))q('.mt').onchange=()=>carica(+q('.mt').value);if(q('.mt')&&typeof pillole==='function')pillole(el);
  up();carica(0)}
 
 /* ---------- completa il codice ----------
