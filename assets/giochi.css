@@ -1885,3 +1885,53 @@ select.mt.nasc, select.ml.nasc { display: none; }
   .sq-t { font-size: 11.5px; } .sq-t th, .sq-t td { padding: 4px 5px; white-space: normal; overflow-wrap: anywhere; }
   .sq-fk { display: none; } .sq-ed { font-size: 14px; }
 }
+
+/* ---------- diagrammi: ER e UML da costruire (assets/diagrammi.js) ---------- */
+.dg-stato { margin-left: auto; font-size: 14px; }
+.dg-testo { border-left: 4px solid var(--tg-acc); padding: 4px 14px; margin: 8px 0 12px; background: color-mix(in srgb, var(--tg-acc) 6%, transparent); border-radius: 0 10px 10px 0; }
+.dg-testo p { margin: 6px 0; }
+.dg-vassoio { display: flex; flex-wrap: wrap; gap: 6px; min-height: 40px; align-items: center; margin-bottom: 8px; }
+.dg-vassoio em { color: var(--tg-mute); font-size: 14px; }
+.dg-v { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--tg-line); background: var(--tg-paper); color: var(--tg-ink); font: 600 13px var(--tg-mono); cursor: pointer; transition: transform .1s; }
+.dg-v small { font: 500 10px var(--tg-sans); color: var(--tg-mute); text-transform: uppercase; letter-spacing: .06em; }
+.dg-v:hover { transform: translateY(-2px); border-color: var(--tg-acc); }
+.dg-v.dg-ent, .dg-v.dg-cls { border-left: 4px solid #3b82f6; }
+.dg-v.dg-rel { border-left: 4px solid #f59e0b; }
+.dg-v.dg-att, .dg-v.dg-campo { border-left: 4px solid #10b981; }
+.dg-v.dg-metodo { border-left: 4px solid #a855f7; }
+.dg-foglio { border: 1px solid var(--tg-line); border-radius: 12px; overflow: hidden; touch-action: none; }
+.dg-foglio svg { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; }
+.dg-foglio { background-image: radial-gradient(color-mix(in srgb, var(--tg-ink) 12%, transparent) 1px, transparent 1px); background-size: 20px 20px; }
+.dg-fondo { fill: transparent; }
+.dg-p { cursor: grab; }
+.dg-p text { font: 600 14px var(--tg-mono); fill: var(--tg-ink); text-anchor: middle; pointer-events: none; }
+.dg-ent rect, .dg-cls > rect { fill: color-mix(in srgb, #3b82f6 16%, var(--tg-paper)); stroke: #3b82f6; stroke-width: 2; }
+.dg-rel polygon { fill: color-mix(in srgb, #f59e0b 18%, var(--tg-paper)); stroke: #f59e0b; stroke-width: 2; }
+.dg-att circle { fill: var(--tg-paper); stroke: #10b981; stroke-width: 2; }
+.dg-att circle.chiave { fill: #10b981; }
+.dg-att text { text-anchor: start; font-weight: 500; font-size: 13px; }
+.dg-att text.chiave { text-decoration: underline; font-weight: 700; }
+.dg-tocco { fill: transparent; }
+.dg-campo rect { fill: color-mix(in srgb, #10b981 14%, var(--tg-paper)); stroke: #10b981; }
+.dg-metodo rect { fill: color-mix(in srgb, #a855f7 14%, var(--tg-paper)); stroke: #a855f7; }
+.dg-campo text, .dg-metodo text { font-size: 12.5px; font-weight: 500; }
+.dg-cls .dg-cn { font-weight: 700; } .dg-cls .dg-cn.ast { font-style: italic; }
+.dg-cls .dg-ster { font-size: 11px; font-weight: 500; fill: var(--tg-mute); }
+.dg-cls .dg-sep { stroke: #3b82f6; stroke-width: 1.5; }
+.dg-cls .dg-mem { text-anchor: start; font-size: 12.5px; font-weight: 500; pointer-events: auto; cursor: pointer; }
+.dg-cls .dg-mem.on { fill: var(--tg-acc); font-weight: 700; }
+.dg-p.on > rect, .dg-p.on > polygon, .dg-p.on > circle { stroke: var(--tg-hl); stroke-width: 3.5; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tg-hl) 60%, transparent)); }
+.dg-arco line { stroke: var(--tg-mute); stroke-width: 2; }
+.dg-arco .dg-presa { stroke: transparent; stroke-width: 14; cursor: pointer; }
+.dg-arco.on line:not(.dg-presa) { stroke: var(--tg-hl); stroke-width: 3; }
+.dg-trian { fill: var(--tg-paper); stroke: var(--tg-mute); stroke-width: 2; }
+.dg-romb { fill: var(--tg-mute); }
+.dg-lab { cursor: pointer; }
+.dg-lab rect { fill: var(--tg-paper); stroke: var(--tg-line); }
+.dg-lab text { font: 700 12px var(--tg-mono); fill: var(--tg-ink); text-anchor: middle; pointer-events: none; }
+.dg-lab.vuota rect { stroke: var(--tg-ko); stroke-dasharray: 3 2; } .dg-lab.vuota text { fill: var(--tg-ko); }
+.dg-lab:hover rect { stroke: var(--tg-acc); }
+.dg-aiuto { color: var(--tg-mute); font-size: 14px; min-height: 2.6em; margin: 6px 0; }
+.dg-chk small { color: var(--tg-mute); font-weight: 400; }
+@media (max-width: 760px) { .dg-foglio { overflow-x: auto; touch-action: pan-x; } .dg-foglio svg { min-width: 720px; } }
+.dg-p, .dg-lab { touch-action: none; }

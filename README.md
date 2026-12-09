@@ -113,6 +113,8 @@ assets/
   sql.js                   motore SQL scritto da noi (dopo giochi.js): SELECT con JOIN, GROUP BY, HAVING, ORDER BY,
                            LIMIT e sottoquery, INSERT, UPDATE e DELETE con chiavi primarie ed esterne, errori in
                            italiano; laboratorio delle query dal vivo con le sfide e il database d'esempio di una scuola
+  diagrammi.js             diagrammi ER e UML da costruire (dopo giochi.js): pezzi da mettere sul foglio e trascinare,
+                           collegamenti, cardinalità, chiavi, tipi di relazione, controllo con la soluzione
   qr.js                    generatore di QR code (Kazuhiko Arase, licenza MIT), caricato solo al clic su "QR"
 <corso>/index.html         elenco delle attività del corso
 <corso>/<unità>/index.html elenco delle attività dell'unità
@@ -140,7 +142,7 @@ tpsit-5/json-markdown-e-yaml/temi/formati.js  il percorso nel JSON: dall'espress
 tpsit-5/xml-e-regex/temi/regex.js  tester di espressioni regolari: matches() sulle stringhe date, find() su un testo libero
 tpsit-5/xml-e-regex/temi/xml.js  l'albero XML: si scrive il documento e si vede l'albero, con le missioni sul ben formato, il validatore XML Schema
 tpsit-5/applicazioni-web-avanzate/temi/rest.js  client REST con un server finto (/api/studenti): metodi, codici di stato, JSON
-tpsit-5/applicazioni-web-avanzate/temi/php.js  che cosa arriva al browser? (il PHP resta sul server), l'array PHP dal vivo (chiavi, unset, foreach), il viaggio del form (GET, POST, cookie e sessione), la SQL injection dal vivo (query concatenata e preparata), le sfide delle query dal vivo (SQ_SFIDE)
+tpsit-5/applicazioni-web-avanzate/temi/php.js  che cosa arriva al browser? (il PHP resta sul server), l'array PHP dal vivo (chiavi, unset, foreach), il viaggio del form (GET, POST, cookie e sessione), la SQL injection dal vivo (query concatenata e preparata), le sfide delle query dal vivo (SQ_SFIDE), gli schemi ER da costruire (ER_SFIDE)
 tpsit-5/socket-e-tcp-udp/temi/tcp.js  handshake TCP su un diagramma di sequenza: flag, seq e ack da prevedere
 informatica-1/computer-e-codici/temi/circuiti.js  circuiti con porte AND, OR e NOT in SVG: si prevede il LED, poi si simula
 informatica-1/computer-e-codici/temi/informazione.js  generatori su bit, byte, prefissi e ASCII, e il download dal vivo (quanto ci vuole a scaricare un file, gara tra ADSL e fibra)
@@ -158,7 +160,7 @@ gpoi/pm-nei-progetti-informatici/temi/progetti.js  il colloquio con il cliente (
 informatica-3/java-le-basi/temi/java.js  passo passo in Java, e dal vivo: il viaggio da .java alla JVM (dove si ferma o che cosa stampa), le scatole dei tipi (overflow, cast, errori di javac), il ciclo su misura sulla retta dei numeri
 informatica-3/metodi-array-e-stringhe/temi/java.js  passo passo con lo heap, e dal vivo: copia o riferimento (stack e heap in tre momenti), dentro l'array (indici e cicli, con l'eccezione), il nastro dei caratteri (charAt, substring, indexOf)
 informatica-4/programmazione-a-oggetti/temi/oggetti.js  lo heap dal vivo: istruzioni Java sulla classe Studente con stack, heap, frecce, missioni ed errori veri di Java
-informatica-4/programmazione-a-oggetti/temi/eredita.js  quale metodo parte? sul diagramma UML di Persona, Studente e Docente (tipo statico e dinamico), output del polimorfismo
+informatica-4/programmazione-a-oggetti/temi/eredita.js  quale metodo parte? sul diagramma UML di Persona, Studente e Docente (tipo statico e dinamico), output del polimorfismo, il diagramma UML da costruire (UML_SFIDE)
 informatica-4/programmazione-a-oggetti/temi/liste.js  l'ArrayList dal vivo con missioni ed eccezioni vere, il percorso di un'eccezione tra try, catch e finally (output verificato con Java)
 informatica-4/interfacce-grafiche-con-javafx/temi/javafx.js  la finestra come il modello (VBox, HBox, alignment, spacing, padding con il FXML dal vivo), che cosa mostra la Label
 informatica-4/interfacce-grafiche-con-javafx/temi/fxml.js  l'app degli studenti dal vivo (TableView, form, Alert, dettaglio) con le righe del controller eseguite a ogni clic

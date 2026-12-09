@@ -252,3 +252,38 @@ const SQ_SFIDE = [
   { nome: 'Cambio di classe', t: 'Paolo Gallo (id 13) entra nella <b>3B</b> (id 4): aggiornate la sua classe.', sol: 'UPDATE studenti SET classe_id = 4 WHERE id = 13', y: 'Senza WHERE l\'UPDATE cambierebbe tutte le righe: provate a pensarci prima di eseguire.' },
   { nome: 'Via i voti di motoria', t: 'Cancellate tutti i voti di <b>Scienze motorie</b>.', sol: "DELETE FROM voti WHERE materia = 'Scienze motorie'", y: 'DELETE toglie le righe per cui WHERE è vera. Provate anche a cancellare la classe 3A: il vincolo di chiave esterna lo impedisce.' }
 ];
+
+/* ---------- lo schema ER da costruire (con assets/diagrammi.js) ----------
+   ER_SFIDE: tre situazioni da trasformare in schema ER, si usano con diagLab(el, { tipo: 'er', sfide: ER_SFIDE }). */
+const ER_SFIDE = [
+  { nome: 'Classi e studenti',
+    t: '<p>La scuola registra le <b>classi</b> (identificate da un id, con nome, indirizzo e aula) e gli <b>studenti</b> (identificati da un id, con nome, cognome e data di nascita).</p><p>Ogni studente <b>frequenta</b> al più una classe (appena iscritto può non averla ancora); una classe è frequentata da tanti studenti, ma può anche essere vuota.</p>',
+    pezzi: [{ id: 'stu', k: 'ent', n: 'Studente' }, { id: 'fre', k: 'rel', n: 'Frequenta' }, { id: 'cla', k: 'ent', n: 'Classe' }, { id: 'aul', k: 'ent', n: 'Aula' },
+      { id: 's1', k: 'att', n: 'id' }, { id: 's2', k: 'att', n: 'nome' }, { id: 's3', k: 'att', n: 'cognome' }, { id: 's4', k: 'att', n: 'nascita' },
+      { id: 'c1', k: 'att', n: 'id' }, { id: 'c2', k: 'att', n: 'nome' }, { id: 'c3', k: 'att', n: 'indirizzo' }, { id: 'c4', k: 'att', n: 'aula' }],
+    falsi: ['aul'],
+    sol: { archi: [['s1', 'stu'], ['s2', 'stu'], ['s3', 'stu'], ['s4', 'stu'], ['c1', 'cla'], ['c2', 'cla'], ['c3', 'cla'], ['c4', 'cla'], ['stu', 'fre', '(0,1)'], ['cla', 'fre', '(0,N)']], chiavi: ['s1', 'c1'] },
+    pos: { stu: [210, 280], fre: [420, 280], cla: [630, 280], s1: [100, 180], s2: [180, 160], s3: [260, 180], s4: [150, 390], c1: [550, 180], c2: [630, 160], c3: [710, 180], c4: [650, 390] },
+    y: 'L\'aula qui è solo un attributo della classe: diventerebbe un\'entità solo se servisse registrare altro sulle aule. Nelle tabelle la chiave esterna classe_id va dalla parte del «molti», cioè in studenti.' },
+  { nome: 'I voti',
+    t: '<p>Il registro tiene gli <b>studenti</b> (id, nome, cognome), le <b>materie</b> (codice, nome) e i <b>voti</b> (id, valore, data).</p><p>Ogni voto è <b>ricevuto</b> da un solo studente e <b>riguarda</b> una sola materia; uno studente riceve tanti voti (all\'inizio dell\'anno nessuno), su una materia ci sono tanti voti (o ancora nessuno).</p><p>La media non si salva: si calcola dai voti.</p>',
+    pezzi: [{ id: 'stu', k: 'ent', n: 'Studente' }, { id: 'ric', k: 'rel', n: 'Riceve' }, { id: 'vot', k: 'ent', n: 'Voto' }, { id: 'rig', k: 'rel', n: 'Riguarda' }, { id: 'mat', k: 'ent', n: 'Materia' },
+      { id: 's1', k: 'att', n: 'id' }, { id: 's2', k: 'att', n: 'nome' }, { id: 's3', k: 'att', n: 'cognome' }, { id: 'sm', k: 'att', n: 'media' },
+      { id: 'v1', k: 'att', n: 'id' }, { id: 'v2', k: 'att', n: 'valore' }, { id: 'v3', k: 'att', n: 'data' },
+      { id: 'm1', k: 'att', n: 'codice' }, { id: 'm2', k: 'att', n: 'nome' }],
+    falsi: ['sm'],
+    sol: { archi: [['s1', 'stu'], ['s2', 'stu'], ['s3', 'stu'], ['v1', 'vot'], ['v2', 'vot'], ['v3', 'vot'], ['m1', 'mat'], ['m2', 'mat'],
+      ['stu', 'ric', '(0,N)'], ['vot', 'ric', '(1,1)'], ['vot', 'rig', '(1,1)'], ['mat', 'rig', '(0,N)']], chiavi: ['s1', 'v1', 'm1'] },
+    pos: { stu: [120, 260], ric: [290, 260], vot: [460, 260], rig: [620, 260], mat: [750, 260], s1: [50, 160], s2: [110, 140], s3: [170, 160],
+      v1: [400, 160], v2: [460, 140], v3: [530, 160], m1: [680, 370], m2: [760, 390] },
+    y: 'Due associazioni uno a molti: nelle tabelle il voto avrà due chiavi esterne, studente_id e materia_id.' },
+  { nome: 'La biblioteca',
+    t: '<p>Una biblioteca registra i <b>libri</b> (identificati dal codice ISBN, con titolo e anno) e gli <b>autori</b> (id, nome, cognome).</p><p>Ogni libro è <b>scritto</b> da almeno un autore, anche da più di uno; ogni autore registrato ha scritto almeno un libro, spesso più di uno.</p>',
+    pezzi: [{ id: 'lib', k: 'ent', n: 'Libro' }, { id: 'scr', k: 'rel', n: 'Scrive' }, { id: 'aut', k: 'ent', n: 'Autore' },
+      { id: 'l1', k: 'att', n: 'isbn' }, { id: 'l2', k: 'att', n: 'titolo' }, { id: 'l3', k: 'att', n: 'anno' }, { id: 'ln', k: 'att', n: 'numero di autori' },
+      { id: 'a1', k: 'att', n: 'id' }, { id: 'a2', k: 'att', n: 'nome' }, { id: 'a3', k: 'att', n: 'cognome' }],
+    falsi: ['ln'],
+    sol: { archi: [['l1', 'lib'], ['l2', 'lib'], ['l3', 'lib'], ['a1', 'aut'], ['a2', 'aut'], ['a3', 'aut'], ['lib', 'scr', '(1,N)'], ['aut', 'scr', '(1,N)']], chiavi: ['l1', 'a1'] },
+    pos: { lib: [210, 270], scr: [420, 270], aut: [630, 270], l1: [100, 170], l2: [180, 150], l3: [260, 170], a1: [550, 170], a2: [630, 150], a3: [710, 170] },
+    y: 'È un\'associazione molti a molti: nelle tabelle diventa una tabella in più, scrive(isbn, autore_id), con due chiavi esterne.' }
+];

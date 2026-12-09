@@ -105,3 +105,38 @@ const HUNT_EREDITA = [
   { lines: ['public class Docente extends Persona {', '    public Docente(String nome) { super(nome); }', '}'], bad: 0, why: 'Docente non scrive ruolo(), che in Persona è astratto: o lo implementa o deve essere abstract anche lei.' }
 ];
 const huntEredita = () => { const h = pick(HUNT_EREDITA); return { t: 'Fate clic sulla riga che non compila.', lines: h.lines, bad: h.bad, why: h.why }; };
+
+/* ---------- il diagramma UML da costruire (con assets/diagrammi.js) ----------
+   UML_SFIDE: tre situazioni da disegnare in UML, si usano con diagLab(el, { tipo: 'uml', sfide: UML_SFIDE }). */
+const UML_SFIDE = [
+  { nome: 'Persona, Studente, Docente',
+    t: '<p>Persona è una classe <b>astratta</b> con il nome, getNome(), presentati() e il metodo astratto ruolo().</p><p>Studente <b>è una</b> Persona con la media: ha getMedia() e ridefinisce presentati() e ruolo(). Docente <b>è una</b> Persona con la materia: ha getMateria() e ridefinisce ruolo().</p>',
+    pezzi: [{ id: 'per', k: 'cls', n: 'Persona', astratta: true }, { id: 'stu', k: 'cls', n: 'Studente' }, { id: 'doc', k: 'cls', n: 'Docente' },
+      { id: 'p1', k: 'campo', n: '- nome: String' }, { id: 'p2', k: 'metodo', n: '+ getNome(): String' }, { id: 'p3', k: 'metodo', n: '+ presentati(): String' }, { id: 'p4', k: 'metodo', n: '+ ruolo(): String' },
+      { id: 's1', k: 'campo', n: '- media: double' }, { id: 's2', k: 'metodo', n: '+ getMedia(): double' }, { id: 's3', k: 'metodo', n: '+ presentati(): String' }, { id: 's4', k: 'metodo', n: '+ ruolo(): String' },
+      { id: 'd1', k: 'campo', n: '- materia: String' }, { id: 'd2', k: 'metodo', n: '+ getMateria(): String' }, { id: 'd3', k: 'metodo', n: '+ ruolo(): String' },
+      { id: 'xn', k: 'campo', n: '- nome: String' }],
+    falsi: ['xn'],
+    sol: { archi: [['p1', 'per'], ['p2', 'per'], ['p3', 'per'], ['p4', 'per'], ['s1', 'stu'], ['s2', 'stu'], ['s3', 'stu'], ['s4', 'stu'], ['d1', 'doc'], ['d2', 'doc'], ['d3', 'doc'], ['stu', 'per', 'e'], ['doc', 'per', 'e']] },
+    pos: { per: [410, 30], stu: [210, 280], doc: [620, 280] },
+    y: 'Il nome sta solo in Persona: Studente e Docente lo ereditano, non lo ripetono. La freccia con il triangolo va dalla figlia al padre.' },
+  { nome: 'Automobile e motore',
+    t: '<p>Un Veicolo ha la targa e getTarga(). Un\'Automobile <b>è un</b> Veicolo con il numero di posti e il metodo accendi().</p><p>Ogni automobile <b>ha il suo</b> Motore (i cavalli e il metodo avvia()): il motore è una parte dell\'automobile e non esiste senza di lei.</p>',
+    pezzi: [{ id: 've', k: 'cls', n: 'Veicolo' }, { id: 'au', k: 'cls', n: 'Automobile' }, { id: 'mo', k: 'cls', n: 'Motore' },
+      { id: 'v1', k: 'campo', n: '- targa: String' }, { id: 'v2', k: 'metodo', n: '+ getTarga(): String' },
+      { id: 'a1', k: 'campo', n: '- posti: int' }, { id: 'a2', k: 'campo', n: '- motore: Motore' }, { id: 'a3', k: 'metodo', n: '+ accendi(): void' },
+      { id: 'm1', k: 'campo', n: '- cavalli: int' }, { id: 'm2', k: 'metodo', n: '+ avvia(): void' }],
+    sol: { archi: [['v1', 've'], ['v2', 've'], ['a1', 'au'], ['a2', 'au'], ['a3', 'au'], ['m1', 'mo'], ['m2', 'mo'], ['au', 've', 'e'], ['au', 'mo', 'c']] },
+    pos: { ve: [220, 30], au: [220, 270], mo: [610, 270] },
+    y: 'Ereditarietà: l\'automobile è un veicolo. Composizione: il rombo pieno sta dalla parte del tutto (Automobile), che contiene la parte (Motore).' },
+  { nome: 'Il registro',
+    t: '<p>Un Registro ha il nome della classe e un ArrayList di studenti; con aggiungi(s) si inserisce uno studente, con media() si calcola la media della classe.</p><p>Uno Studente ha nome e media, con getMedia(). Gli studenti esistono anche senza registro: tra le due classi c\'è una semplice <b>associazione</b>.</p>',
+    pezzi: [{ id: 're', k: 'cls', n: 'Registro' }, { id: 'st', k: 'cls', n: 'Studente' },
+      { id: 'r1', k: 'campo', n: '- classe: String' }, { id: 'r2', k: 'campo', n: '- studenti: ArrayList<Studente>' }, { id: 'r3', k: 'metodo', n: '+ aggiungi(s: Studente): void' }, { id: 'r4', k: 'metodo', n: '+ media(): double' },
+      { id: 's1', k: 'campo', n: '- nome: String' }, { id: 's2', k: 'campo', n: '- media: double' }, { id: 's3', k: 'metodo', n: '+ getMedia(): double' },
+      { id: 'xm', k: 'metodo', n: '+ main(args: String[]): void' }],
+    falsi: ['xm'],
+    sol: { archi: [['r1', 're'], ['r2', 're'], ['r3', 're'], ['r4', 're'], ['s1', 'st'], ['s2', 'st'], ['s3', 'st'], ['re', 'st', 'a']] },
+    pos: { re: [230, 120], st: [610, 120] },
+    y: 'Il main non appartiene a nessuna delle due classi del modello: sta in una classe a parte che avvia il programma.' }
+];
