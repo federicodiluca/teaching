@@ -1987,3 +1987,44 @@ select.mt.nasc, select.ml.nasc { display: none; }
 @keyframes cv-vai { 0% { left: 6px; } 75%, 100% { left: calc(100% - 34px); } }
 @media (prefers-reduced-motion: reduce) { .cv-pista i { animation-duration: 5s; } }
 .cv-riga .pillole { grid-column: 1 / -1; }
+
+/* ---------- schemi: illustrazioni SVG nelle consegne (assets/schemi.js) ---------- */
+figure.schema { margin: 6px 0 16px; }
+figure.schema svg { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto; }
+figure.schema figcaption { max-width: 640px; margin: 4px auto 0; color: var(--tg-mute); font-size: 14px; text-align: center; }
+.sc-box { fill: var(--tg-paper-2); stroke: var(--tg-line); stroke-width: 2; }
+.sc-acc { fill: color-mix(in srgb, var(--tg-acc) 16%, var(--tg-paper)); stroke: var(--tg-acc); stroke-width: 2; }
+.sc-t { fill: var(--tg-ink); font: 700 17px system-ui, sans-serif; text-anchor: middle; dominant-baseline: middle; }
+.sc-s { fill: var(--tg-mute); font: 13px system-ui, sans-serif; text-anchor: middle; dominant-baseline: middle; }
+.sc-m { fill: var(--tg-ink); font: 700 13px var(--tg-mono); text-anchor: middle; dominant-baseline: middle; }
+.sc-l { stroke: var(--tg-ink); stroke-width: 3; fill: none; stroke-linejoin: round; }
+.sc-pf { fill: var(--tg-ink); }
+.sc-bus { fill: color-mix(in srgb, var(--tg-acc) 30%, var(--tg-paper)); stroke: var(--tg-acc); stroke-width: 2; }
+.sc-reg { fill: var(--tg-paper); stroke: var(--tg-acc); stroke-width: 1.5; }
+.sc-l.sc-c1, .sc-c1 { stroke: #3b82f6; } text.sc-c1, .sc-pf1 { fill: #3b82f6; stroke: none; }
+.sc-l.sc-c2, .sc-c2 { stroke: #10b981; } text.sc-c2, .sc-pf2 { fill: #10b981; stroke: none; }
+.sc-l.sc-c3, .sc-c3 { stroke: #f59e0b; } text.sc-c3, .sc-pf3 { fill: #f59e0b; stroke: none; }
+.sc-onda-luce { fill: color-mix(in srgb, #3b82f6 14%, transparent); animation: sc-scorri 4s steps(4) infinite; }
+@keyframes sc-scorri { to { transform: translateX(560px); } }
+.sc-piatto { fill: color-mix(in srgb, var(--tg-mute) 30%, var(--tg-paper)); stroke: var(--tg-line); stroke-width: 2; }
+.sc-traccia { fill: none; stroke: var(--tg-line); stroke-width: 1.5; stroke-dasharray: 4 5; }
+.sc-settore { fill: color-mix(in srgb, var(--tg-acc) 35%, transparent); }
+.sc-gira { transform-origin: 130px 115px; animation: sc-gira 3s linear infinite; }
+@keyframes sc-gira { to { transform: rotate(360deg); } }
+.sc-perno { fill: var(--tg-ink); }
+.sc-braccio { fill: none; stroke: var(--tg-ink); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.sc-pcb { fill: color-mix(in srgb, #10b981 25%, var(--tg-paper)); stroke: #10b981; stroke-width: 2; }
+.sc-chip { fill: #1f2937; stroke: #6b7280; stroke-width: 1.5; } .sc-chipt { fill: #e5e7eb; }
+@media (prefers-reduced-motion: reduce) { .sc-gira, .sc-onda-luce { animation: none; } }
+@media print { .sc-gira, .sc-onda-luce { animation: none; } }
+.sc-cerchio { stroke: var(--tg-acc); stroke-width: 2; }
+.sc-k0 { fill: color-mix(in srgb, var(--tg-acc) 8%, var(--tg-paper)); } .sc-k1 { fill: color-mix(in srgb, var(--tg-acc) 16%, var(--tg-paper)); }
+.sc-k2 { fill: color-mix(in srgb, var(--tg-acc) 26%, var(--tg-paper)); } .sc-k3 { fill: color-mix(in srgb, var(--tg-acc) 40%, var(--tg-paper)); }
+.sc-tn { fill: var(--tg-ink); font-weight: 700; }
+.sc-schermo { fill: color-mix(in srgb, #3b82f6 30%, var(--tg-paper)); stroke: var(--tg-line); stroke-width: 2; }
+.sc-led { fill: #10b981; }
+.sc-cavo { fill: none; stroke: #f59e0b; stroke-width: 7; stroke-linecap: round; }
+.sc-onda { fill: none; stroke: #3b82f6; stroke-width: 4; stroke-linecap: round; animation: sc-onda 1.8s ease-out infinite; }
+.sc-o2 { animation-delay: .3s; } .sc-o3 { animation-delay: .6s; }
+@keyframes sc-onda { 0%, 100% { opacity: .25; } 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sc-onda { animation: none; } }

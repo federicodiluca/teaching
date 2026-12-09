@@ -116,6 +116,8 @@ assets/
                            italiano; laboratorio delle query dal vivo con le sfide e il database d'esempio di una scuola
   diagrammi.js             diagrammi ER e UML da costruire (dopo giochi.js): pezzi da mettere sul foglio e trascinare,
                            collegamenti, cardinalità, chiavi, tipi di relazione, controllo con la soluzione
+  schemi.js                illustrazioni SVG per le consegne (dopo giochi.js): <figure class="schema" data-s="nome">
+                           con Von Neumann, CPU, clock, bus, dischi, reti, client e server, blocchi e strutture dei diagrammi di flusso
   qr.js                    generatore di QR code (Kazuhiko Arase, licenza MIT), caricato solo al clic su "QR"
 <corso>/index.html         elenco delle attività del corso
 <corso>/<unità>/index.html elenco delle attività dell'unità
