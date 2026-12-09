@@ -238,6 +238,44 @@ const SCHEMI = {
         `<line class="sc-l sc-c2" x1="480" y1="144" x2="480" y2="98" ${F(2)}/><text class="sc-m sc-c2" x="490" y="120" style="text-anchor:start">cd ..</text>` +
         `<line class="sc-l sc-c3" x1="570" y1="144" x2="570" y2="38" ${F(3)}/><text class="sc-m sc-c3" x="580" y="90" style="text-anchor:start">cd \\</text>` };
   },
+  'jvm': () => {
+    const p = 'jv' + (++scN), F = `marker-end="url(#${p})"`;
+    return { w: 640, h: 220, nota: 'Java si compila una volta sola in bytecode; poi la JVM di ogni sistema operativo lo esegue.',
+      svg: `<defs>${scFreccia(p, 'sc-pf')}</defs>` + scBox(10, 80, 120, 60, 'Ciao.java', 'sorgente') + scBox(160, 80, 100, 60, 'javac', 'compilatore', 'sc-acc') + scBox(290, 80, 140, 60, 'Ciao.class', 'bytecode') +
+        `<line class="sc-l" x1="132" y1="110" x2="156" y2="110" ${F}/><line class="sc-l" x1="262" y1="110" x2="286" y2="110" ${F}/>` +
+        ['Windows', 'Linux', 'macOS'].map((n, i) => scBox(480, 14 + i * 68, 150, 54, 'JVM', n, 'sc-acc') + `<line class="sc-l" x1="432" y1="110" x2="476" y2="${41 + i * 68}" ${F}/>`).join('') };
+  },
+  'firma': () => {
+    const P = [['public static ', ''], ['int', 'sc-c1'], [' ', ''], ['somma', 'sc-c2'], ['(', ''], ['int a, int b', 'sc-c3'], [')', '']], cw = 13.2;
+    let x = (640 - P.reduce((n, [t]) => n + t.length, 0) * cw) / 2, s = '';
+    P.forEach(([t, c]) => { const w = t.length * cw; s += `<text class="sc-u ${c}" x="${x + w / 2}" y="36" style="white-space:pre">${t}</text>`;
+      if (c) s += `<path class="sc-l ${c}" d="M${x + 2} 58 L${x + 2} 66 L${x + w - 2} 66 L${x + w - 2} 58"/>`; x += w; });
+    s += [['tipo restituito', 'che cosa torna indietro con return (void se niente)', 'sc-c1'], ['nome', 'come si chiama il metodo quando lo si usa', 'sc-c2'], ['parametri', 'i valori che il metodo riceve, ognuno con il suo tipo', 'sc-c3']]
+      .map(([n, d, c], i) => `<text class="sc-s ${c}" x="90" y="${96 + i * 26}" style="text-anchor:start;font-weight:700">${n}</text><text class="sc-s" x="210" y="${96 + i * 26}" style="text-anchor:start">${d}</text>`).join('');
+    return { w: 640, h: 170, nota: 'La firma di un metodo. Si chiama così: int r = somma(3, 4);', svg: s };
+  },
+  'array': () => {
+    const V = [7, 3, 9, 1, 5, 8], x0 = 150, cw = 64;
+    return { w: 640, h: 170, nota: 'Un array di 6 elementi: gli indici vanno da 0 a length - 1, cioè da 0 a 5.',
+      svg: `<text class="sc-m" x="${x0 - 14}" y="55" style="text-anchor:end;font-size:16px">voti</text>` + V.map((v, i) => `<rect class="${i === 2 ? 'sc-acc sc-evid' : 'sc-box'}" x="${x0 + i * cw}" y="30" width="${cw}" height="50" rx="4"/><text class="sc-u" x="${x0 + i * cw + cw / 2}" y="56">${v}</text><text class="sc-m sc-c1" x="${x0 + i * cw + cw / 2}" y="98">${i}</text>`).join('') +
+        `<text class="sc-s sc-c1" x="${x0 - 14}" y="98" style="text-anchor:end;font-weight:700">indice</text>` +
+        `<text class="sc-m sc-c2" x="${x0 + 2.5 * cw}" y="130" style="font-size:15px">voti[2] vale 9</text><text class="sc-m" x="${x0 + 2.5 * cw}" y="155" style="font-size:15px">voti.length vale 6</text>` };
+  },
+  'stringa': () => {
+    const S = 'CIAO MONDO', x0 = 90, cw = 46;
+    return { w: 640, h: 190, nota: 'Una stringa è una fila di caratteri numerati da 0. Anche lo spazio è un carattere.',
+      svg: [...S].map((c, i) => `<rect class="${i === 5 ? 'sc-acc sc-evid' : i < 4 ? 'sc-ev1' : 'sc-box'}" x="${x0 + i * cw}" y="20" width="${cw}" height="48" rx="4"/><text class="sc-u" x="${x0 + i * cw + cw / 2}" y="45">${c === ' ' ? '␣' : c}</text><text class="sc-m" x="${x0 + i * cw + cw / 2}" y="84" style="opacity:.75">${i}</text>`).join('') +
+        `<text class="sc-m sc-c1" x="${x0}" y="120" style="text-anchor:start;font-size:15px">s.substring(0, 4) vale "CIAO"</text><text class="sc-m sc-c2" x="${x0}" y="146" style="text-anchor:start;font-size:15px">s.charAt(5) vale 'M'</text>` +
+        `<text class="sc-m" x="${x0}" y="172" style="text-anchor:start;font-size:15px">s.length() vale 10</text>` };
+  },
+  'divisione': () => {
+    let s = '';
+    for (let i = 0; i < 17; i++) { const g = Math.floor(i / 5), k = i % 5, x = g < 3 ? 40 + g * 130 + k * 22 : 430 + k * 22; s += `<circle class="${g < 3 ? 'sc-pallino1' : 'sc-pallino3'}" cx="${x + 10}" cy="40" r="9"/>`; }
+    s += [0, 1, 2].map(g => `<rect class="sc-l sc-c1 sc-sottile" x="${40 + g * 130 - 6}" y="24" width="${22 * 5 + 10}" height="32" rx="8"/>`).join('') + `<rect class="sc-l sc-c3 sc-sottile" x="424" y="24" width="54" height="32" rx="8"/>`;
+    s += [['17 / 5 = 3', 'quanti gruppi interi da 5 (tra due int il risultato è int)', 'sc-c1'], ['17 % 5 = 2', 'quanti ne avanzano: il resto', 'sc-c3'], ['17.0 / 5 = 3.4', 'se uno dei due è double, si tengono i decimali', '']]
+      .map(([e, d, c], i) => `<text class="sc-m ${c}" x="40" y="${90 + i * 26}" style="text-anchor:start;font-size:15px">${e}</text><text class="sc-s" x="200" y="${90 + i * 26}" style="text-anchor:start">${d}</text>`).join('');
+    return { w: 640, h: 160, nota: 'Divisione intera e resto: 17 palline in gruppi da 5.', svg: s };
+  },
   'pwm': () => {
     const T = 120;
     return { w: 640, h: 220, nota: 'Il PWM: l\'onda è sempre lunga uguale, cambia solo quanto resta accesa. È il duty cycle.',
