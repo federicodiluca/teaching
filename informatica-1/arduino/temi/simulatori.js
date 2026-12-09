@@ -50,17 +50,21 @@ function resistoreLab(el, label = 'Il codice colori') {
 /* ---------- Arduino virtuale ----------
    istruzioni: {l, op: 'mode', pin, m: 'OUTPUT'|'INPUT'|'INPUT_PULLUP'} · {l, op: 'w', pin, v: 1|0} · {l, op: 'd', ms}
    {l, op: 'r', pin, x: 'nome variabile'} · {l, op: 'if', se: v => bool, si: [istr], no: [istr]} · {l, op: 'print', s: v => testo}
-   {l, op: 'serial'} (Serial.begin) */
+   {l, op: 'serial'} (Serial.begin) · {l, op: 'set', f: (v, ctx) => ...} cambia le variabili · {l, op: 'ar', pin, x} analogRead dal cursore
+   in 'w' si può dare vf: v => 0|1 al posto di v; se e f ricevono anche ctx (ctx.ms = millis()). Nello sketch: init (variabili globali),
+   analogico: {pin, nome, val} (cursore 0-1023), millis: true (mostra il tempo). */
 function* eseguiSketch(prog, ctx) {
   function* blocco(lista) {
     for (const i of lista) {
       if (i.op === 'mode') { ctx.modo[i.pin] = i.m; yield { l: i.l }; }
-      else if (i.op === 'w') { ctx.pin[i.pin] = i.v; yield { l: i.l }; }
+      else if (i.op === 'w') { ctx.pin[i.pin] = i.vf ? i.vf(ctx.v, ctx) : i.v; yield { l: i.l }; }
+      else if (i.op === 'set') { i.f(ctx.v, ctx); yield { l: i.l }; }
+      else if (i.op === 'ar') { ctx.v[i.x] = ctx.leggiA(); yield { l: i.l }; }
       else if (i.op === 'd') { yield { l: i.l, ms: i.ms }; }
       else if (i.op === 'r') { ctx.v[i.x] = ctx.leggi(i.pin); yield { l: i.l }; }
       else if (i.op === 'print') { ctx.seriale(i.s(ctx.v)); yield { l: i.l }; }
       else if (i.op === 'serial') { yield { l: i.l }; }
-      else if (i.op === 'if') { yield { l: i.l }; yield* blocco(i.se(ctx.v) ? i.si : (i.no || [])); }
+      else if (i.op === 'if') { yield { l: i.l }; yield* blocco(i.se(ctx.v, ctx) ? i.si : (i.no || [])); }
     }
   }
   yield* blocco(prog.setup);
@@ -71,13 +75,21 @@ function arduinoSim(el, sketch, label = 'Arduino virtuale') {
   let S, gen, ctx, timer, premuto = false, vel = 1, inPausa = true;
   el.innerHTML = `<div class="card ard">${turn()}<div class="row"><select class="mt">${sketch.map((s, i) => `<option value="${i}">${escH(s.nome)}</option>`).join('')}</select>
     <button class="btn" data-a="p">▶ Avvia</button><button class="btn sec" data-a="r">⏮ Riavvia</button><select class="ard-vel" aria-label="Velocità"><option value="0.5">lento</option><option value="1" selected>normale</option><option value="3">veloce</option></select></div>
-   <p class="q ard-t"></p><div class="ard-box"><div class="ard-cod"></div><div class="ard-lato"><div class="ard-svg"></div><button class="btn sec ard-btn" hidden>Tieni premuto il pulsante</button><div class="ard-ser"><small>Monitor seriale</small><pre></pre></div></div></div><p class="ard-nota"></p></div>`;
+   <p class="q ard-t"></p><div class="ard-box"><div class="ard-cod"></div><div class="ard-lato"><div class="ard-svg"></div><button class="btn sec ard-btn" hidden>Tieni premuto il pulsante</button><label class="ard-pot" hidden><span></span><input type="range" min="0" max="1023"><b></b></label><div class="ard-var" hidden></div><div class="ard-ser"><small>Monitor seriale</small><pre></pre></div></div></div><p class="ard-nota"></p></div>`;
   const c = el.querySelector('.ard'), $q = s => c.querySelector(s);
   function carica() {
     ferma(); S = sketch[+$q('.mt').value]; $q('.ard-t').innerHTML = S.t; $q('.ard-cod').innerHTML = codiceHTML(S.code, 'cpp');
     ctx = { pin: {}, modo: {}, v: {}, leggi: p => { const pu = ctx.modo[p] === 'INPUT_PULLUP'; return S.pulsante && S.pulsante.pin === p ? (premuto ? (pu ? 0 : 1) : (pu ? 1 : 0)) : 0; }, seriale: t => { const pre = $q('.ard-ser pre'); pre.textContent = (pre.textContent + t + '\n').split('\n').slice(-12).join('\n'); } };
+    ctx.ms = 0; ctx.v = Object.assign({}, S.init || {}); const pot = $q('.ard-pot'); pot.hidden = !S.analogico;
+    if (S.analogico) { pot.querySelector('span').textContent = S.analogico.nome + ' (' + S.analogico.pin + ')'; pot.querySelector('input').value = S.analogico.val; pot.querySelector('b').textContent = S.analogico.val; }
+    ctx.leggiA = () => +pot.querySelector('input').value;
     gen = eseguiSketch(S.prog, ctx); $q('.ard-ser pre').textContent = ''; $q('.ard-btn').hidden = !S.pulsante;
     $q('.ard-ser').hidden = !S.code.some(r => /Serial/.test(r)); evidenzia(-1); disegna(); $q('.ard-nota').textContent = 'Premete «Avvia»: prima si esegue setup() una volta, poi loop() all\'infinito.';
+  }
+  function variabili() {
+    const v = Object.entries(ctx.v).map(([k, x]) => `<span><code>${escH(k)}</code> = <b>${escH(String(x))}</b></span>`);
+    if (S.millis) v.push(`<span><code>millis()</code> = <b>${Math.round(ctx.ms)}</b></span>`);
+    const d = $q('.ard-var'); d.hidden = !v.length; d.innerHTML = '<small>Variabili</small>' + v.join('');
   }
   function evidenzia(l) { c.querySelectorAll('.ard-cod .cod li').forEach((li, i) => li.classList.toggle('on', i === l)); }
   function disegna() {
@@ -90,15 +102,16 @@ function arduinoSim(el, sketch, label = 'Arduino virtuale') {
       s += `<path d="M${px(p)} 28V8H${x}V215" class="filo"/><g class="led-a${on ? ' on' : ''}" style="--lc:${S.leds[p]}" transform="translate(${x},235)"><circle r="16"/><text y="36" class="np">pin ${p}</text></g>`; });
     if (S.pulsante) { const p = S.pulsante.pin, x = 60 + leds.length * 70 + 20;
       s += `<path d="M${px(p)} 28V12H${x}V215" class="filo"/><g class="puls${premuto ? ' giu' : ''}" transform="translate(${x},235)"><rect x="-18" y="-18" width="36" height="36" rx="6"/><circle r="10"/><text y="36" class="np">pin ${p}${S.pulsante.pullup ? ' (pull-up)' : ''}</text></g>`; }
-    $q('.ard-svg').innerHTML = `<svg viewBox="0 0 380 290" class="ard-s">${s}</svg>`;
+    $q('.ard-svg').innerHTML = `<svg viewBox="0 0 380 290" class="ard-s">${s}</svg>`; variabili();
   }
   function passo() {
-    const r = gen.next().value; if (!r) return ferma(); evidenzia(r.l); disegna();
+    const r = gen.next().value; if (!r) return ferma(); ctx.ms += r.ms || 350; evidenzia(r.l); disegna();
     $q('.ard-nota').textContent = r.ms ? `delay(${r.ms}): la scheda aspetta ${fmt(r.ms / 1000)} s senza fare altro.` : '';
     timer = setTimeout(passo, (r.ms ? Math.min(r.ms, 3000) : 350) / vel);
   }
   function ferma() { clearTimeout(timer); timer = null; inPausa = true; const b = $q('[data-a=p]'); if (b) b.textContent = '▶ Avvia'; }
   $q('[data-a=p]').onclick = () => { if (!inPausa) return ferma(); inPausa = false; $q('[data-a=p]').textContent = '⏸ Pausa'; passo(); };
+  $q('.ard-pot input').oninput = e => { $q('.ard-pot b').textContent = e.target.value; };
   $q('[data-a=r]').onclick = carica; $q('.mt').onchange = carica; $q('.ard-vel').onchange = () => { vel = +$q('.ard-vel').value; };
   const premi = v => { premuto = v; $q('.ard-btn').classList.toggle('giu', v); disegna(); };
   const b = $q('.ard-btn'); b.addEventListener('pointerdown', e => { e.preventDefault(); premi(true); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, () => premi(false)));
@@ -153,3 +166,29 @@ function pwmLab(el, obiettivi, label = 'PWM e servo') {
   $q('.pw').oninput = aggiorna; $q('.po').oninput = aggiorna;
   aggiorna();
 }
+
+/* ---------- variabili, condizioni e tempo ---------- */
+const SKETCH_LOGICA = [
+  { nome: 'Contatore con il fronte', t: 'Ogni pressione conta una volta sola: si conta solo quando il pulsante passa da LOW a HIGH. Tenete premuto: il numero non sale.', pulsante: { pin: 2, pullup: false }, init: { conta: 0, prima: 0 },
+    code: ['int conta = 0;', 'int prima = LOW;', 'void setup() {', '  pinMode(2, INPUT);', '  Serial.begin(9600);', '}', 'void loop() {', '  int ora = digitalRead(2);', '  if (ora == HIGH && prima == LOW) {', '    conta++;', '    Serial.println(conta);', '  }', '  prima = ora;', '}'],
+    prog: { setup: [{ l: 3, op: 'mode', pin: 2, m: 'INPUT' }, { l: 4, op: 'serial' }],
+      loop: [{ l: 7, op: 'r', pin: 2, x: 'ora' }, { l: 8, op: 'if', se: v => v.ora === 1 && v.prima === 0, si: [{ l: 9, op: 'set', f: v => { v.conta++; } }, { l: 10, op: 'print', s: v => String(v.conta) }] }, { l: 12, op: 'set', f: v => { v.prima = v.ora; } }] } },
+  { nome: 'Contatore senza fronte (sbagliato)', t: 'Qui si conta a ogni giro di loop() in cui il pulsante è premuto: tenendolo giù il numero corre.', pulsante: { pin: 2, pullup: false }, init: { conta: 0 },
+    code: ['int conta = 0;', 'void setup() {', '  pinMode(2, INPUT);', '  Serial.begin(9600);', '}', 'void loop() {', '  if (digitalRead(2) == HIGH) {', '    conta++;', '    Serial.println(conta);', '  }', '}'],
+    prog: { setup: [{ l: 2, op: 'mode', pin: 2, m: 'INPUT' }, { l: 3, op: 'serial' }],
+      loop: [{ l: 6, op: 'r', pin: 2, x: 'premuto' }, { l: 6, op: 'if', se: v => v.premuto === 1, si: [{ l: 7, op: 'set', f: v => { v.conta++; } }, { l: 8, op: 'print', s: v => String(v.conta) }] }] } },
+  { nome: 'Luce automatica', t: 'Una fotoresistenza su A0: se c\'è poca luce il LED si accende. Spostate il cursore della luce.', leds: { 13: '#facc15' }, analogico: { pin: 'A0', nome: 'Luce', val: 700 },
+    code: ['const int SOGLIA = 400;', 'void setup() {', '  pinMode(13, OUTPUT);', '  Serial.begin(9600);', '}', 'void loop() {', '  int luce = analogRead(A0);', '  Serial.println(luce);', '  if (luce < SOGLIA) {', '    digitalWrite(13, HIGH);', '  } else {', '    digitalWrite(13, LOW);', '  }', '  delay(500);', '}'],
+    prog: { setup: [{ l: 2, op: 'mode', pin: 13, m: 'OUTPUT' }, { l: 3, op: 'serial' }],
+      loop: [{ l: 6, op: 'ar', pin: 'A0', x: 'luce' }, { l: 7, op: 'print', s: v => String(v.luce) }, { l: 8, op: 'if', se: v => v.luce < 400, si: [{ l: 9, op: 'w', pin: 13, v: 1 }], no: [{ l: 11, op: 'w', pin: 13, v: 0 }] }, { l: 13, op: 'd', ms: 500 }] } },
+  { nome: 'Termometro a tre LED', t: 'Il sensore su A0 diventa una temperatura da 0 a 50 °C con map(); poi la catena else if sceglie il LED. Spostate il cursore.', leds: { 8: '#3b82f6', 9: '#22c55e', 10: '#ef4444' }, analogico: { pin: 'A0', nome: 'Sensore', val: 450 },
+    code: ['void setup() {', '  pinMode(8, OUTPUT);  // blu', '  pinMode(9, OUTPUT);  // verde', '  pinMode(10, OUTPUT); // rosso', '}', 'void loop() {', '  int v = analogRead(A0);', '  int gradi = map(v, 0, 1023, 0, 50);', '  digitalWrite(8, LOW);', '  digitalWrite(9, LOW);', '  digitalWrite(10, LOW);', '  if (gradi < 18) {', '    digitalWrite(8, HIGH);', '  } else if (gradi < 26) {', '    digitalWrite(9, HIGH);', '  } else {', '    digitalWrite(10, HIGH);', '  }', '  delay(500);', '}'],
+    prog: { setup: [{ l: 1, op: 'mode', pin: 8, m: 'OUTPUT' }, { l: 2, op: 'mode', pin: 9, m: 'OUTPUT' }, { l: 3, op: 'mode', pin: 10, m: 'OUTPUT' }],
+      loop: [{ l: 6, op: 'ar', pin: 'A0', x: 'v' }, { l: 7, op: 'set', f: v => { v.gradi = Math.floor(v.v * 50 / 1023); } }, { l: 8, op: 'w', pin: 8, v: 0 }, { l: 9, op: 'w', pin: 9, v: 0 }, { l: 10, op: 'w', pin: 10, v: 0 },
+        { l: 11, op: 'if', se: v => v.gradi < 18, si: [{ l: 12, op: 'w', pin: 8, v: 1 }], no: [{ l: 13, op: 'if', se: v => v.gradi < 26, si: [{ l: 14, op: 'w', pin: 9, v: 1 }], no: [{ l: 16, op: 'w', pin: 10, v: 1 }] }] }, { l: 18, op: 'd', ms: 500 }] } },
+  { nome: 'Blink con millis() e pulsante', t: 'Il LED 13 lampeggia senza delay(): intanto loop() continua a girare e il LED 12 segue subito il pulsante. Con delay() il pulsante dovrebbe aspettare.', millis: true, leds: { 13: '#ef4444', 12: '#22c55e' }, pulsante: { pin: 2, pullup: false }, init: { prima: 0, stato: 0 },
+    code: ['unsigned long prima = 0;', 'int stato = LOW;', 'void setup() {', '  pinMode(13, OUTPUT);', '  pinMode(12, OUTPUT);', '  pinMode(2, INPUT);', '}', 'void loop() {', '  if (millis() - prima >= 2000) {', '    prima = millis();', '    stato = !stato;', '    digitalWrite(13, stato);', '  }', '  int p = digitalRead(2);', '  digitalWrite(12, p);', '}'],
+    prog: { setup: [{ l: 3, op: 'mode', pin: 13, m: 'OUTPUT' }, { l: 4, op: 'mode', pin: 12, m: 'OUTPUT' }, { l: 5, op: 'mode', pin: 2, m: 'INPUT' }],
+      loop: [{ l: 8, op: 'if', se: (v, c) => c.ms - v.prima >= 2000, si: [{ l: 9, op: 'set', f: (v, c) => { v.prima = Math.round(c.ms); } }, { l: 10, op: 'set', f: v => { v.stato = v.stato ? 0 : 1; } }, { l: 11, op: 'w', pin: 13, vf: v => v.stato }] },
+        { l: 13, op: 'r', pin: 2, x: 'p' }, { l: 14, op: 'w', pin: 12, vf: v => v.p }] } }
+];

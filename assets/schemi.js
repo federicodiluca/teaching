@@ -907,6 +907,14 @@ const SCHEMI = {
       scCodice(24, 40, [[['struct ', 'sc-c3'], ['Studente {', '']], [['    string ', 'sc-c1'], ['nome;', '']], [['    int ', 'sc-c1'], ['classe;', '']], [['    double ', 'sc-c1'], ['media;', '']], '};'], 28, 15) +
       `<rect class="sc-acc" x="340" y="10" width="290" height="190" rx="10"/><text class="sc-t" x="485" y="32" style="font-size:15px">Studente s</text>` +
       [['s.nome', '"Anna"'], ['s.classe', '2'], ['s.media', '7.5']].map(([k, v], i) => `<rect class="sc-cella" x="360" y="${52 + i * 46}" width="250" height="38" rx="6"/><text class="sc-m sc-c2" x="374" y="${71 + i * 46}" style="text-anchor:start;font-size:14px">${k}</text><text class="sc-m" x="596" y="${71 + i * 46}" style="text-anchor:end;font-size:14px">${v}</text>`).join('') }),
+  'fronte': () => {
+    const L = [0, 1, 1, 1, 0, 0, 1, 1, 0, 1, 1, 0], dx = 48, x0 = 100; let p = `M${x0} 70`, f = '', c = 0;
+    L.forEach((v, i) => { const x = x0 + i * dx, y = v ? 20 : 70; p += ` L${x} ${y} L${x + dx} ${y}`;
+      if (v && !L[i - 1]) { c++; f += `<line class="sc-l sc-c3" x1="${x}" y1="84" x2="${x}" y2="104" marker-end="url(#fr1)"/><text class="sc-t sc-c3" x="${x}" y="126">${c}</text>`; }
+      f += `<text class="sc-m" x="${x + dx / 2}" y="${v ? 40 : 62}" style="font-size:12px">${v}</text>`; });
+    return { w: 700, h: 150, nota: 'Il fronte di salita: si conta solo quando la lettura passa da 0 a 1. Qui il pulsante resta premuto per più giri, ma le pressioni sono 3.',
+      svg: `<defs>${scFreccia('fr1', 'sc-pf')}</defs><text class="sc-s" x="50" y="24">premuto</text><text class="sc-s" x="50" y="74">rilasciato</text><text class="sc-s" x="50" y="126">conta</text><path class="sc-l sc-c1" style="fill:none" d="${p}"/>` + f };
+  },
   'pwm': () => {
     const T = 120;
     return { w: 640, h: 220, nota: 'Il PWM: l\'onda è sempre lunga uguale, cambia solo quanto resta accesa. È il duty cycle.',

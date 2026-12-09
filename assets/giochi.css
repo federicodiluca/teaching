@@ -508,6 +508,11 @@ svg.ard-s { width: 100%; height: auto; }
 .ard-s .puls.giu circle { fill: #e5e7eb; r: 8; }
 .ard-btn.giu { background: var(--tg-acc); color: var(--tg-paper); }
 .ard-btn { touch-action: none; user-select: none; }
+.ard-pot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; }
+.ard-pot input { flex: 1 1 160px; accent-color: var(--tg-acc); }
+.ard-pot b { font: 600 14px var(--tg-mono); min-width: 4ch; text-align: right; }
+.ard-var { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; padding: 6px 10px; border: 1px solid var(--tg-line); border-radius: 10px; font-size: 14px; }
+.ard-var small { width: 100%; font: 500 11px var(--tg-mono); text-transform: uppercase; letter-spacing: .08em; opacity: .7; }
 .ard-ser { background: #0d1117; color: #e6edf3; border-radius: 10px; padding: 6px 12px; }
 .ard-ser small { font: 500 11px var(--tg-mono); color: #8b949e; text-transform: uppercase; letter-spacing: .08em; }
 .ard-ser pre { margin: 4px 0 0; min-height: 40px; max-height: 140px; overflow-y: auto; font: 13px/1.4 var(--tg-mono); }

@@ -16,7 +16,7 @@ senza installare nulla, senza account e senza raccogliere dati degli studenti.
 | | Architettura dei calcolatori e AI | L'informatica intorno a te · Architettura dei calcolatori |
 | | Problem solving e algoritmi | Problem solving e algoritmi · Algoritmi con Flowgorithm |
 | | C e C++ | Dall'algoritmo al codice · Primi passi in C++ · La selezione in C++ · L'iterazione in C++ |
-| | Arduino | Arduino ed elettronica · Arduino: output e input digitali · Arduino: sensori, PWM e attuatori |
+| | Arduino | Arduino ed elettronica · Arduino: output e input digitali · Arduino: sensori, PWM e attuatori · Arduino: variabili, condizioni e tempo |
 | | Office automation | Fogli di calcolo · Documenti e presentazioni |
 | Informatica, 2° anno | C++: funzioni, array e stringhe | Le funzioni in C++ · Gli array in C++ · Le stringhe in C++ · Le struct in C++ |
 | Informatica, 3° anno | Java: le basi | Da C++ a Java · Tipi, variabili e input · Selezione e cicli in Java |

@@ -153,3 +153,59 @@ function huntSens() {
     { t: 'Deve calcolare la temperatura con il TMP36. Quale riga è sbagliata?', lines: ['int v = analogRead(A0);', 'float volt = v * 5.0 / 1023.0;', 'float gradi = volt * 100;'], bad: 2, why: 'Il TMP36 vale 0,5 V a 0 °C: la formula giusta è (volt - 0.5) * 100.' }
   ]);
 }
+
+/* Variabile globale o locale: quanto vale dopo n giri di loop() */
+function varGen() {
+  const glob = rnd(0, 1) === 1, n = rnd(3, 6), k = pick([1, 2, 5]), exp = glob ? n * k : k;
+  const code = glob ? `int conta = 0;\nvoid loop() {\n  conta = conta + ${k};\n  Serial.println(conta);\n}` : `void loop() {\n  int conta = 0;\n  conta = conta + ${k};\n  Serial.println(conta);\n}`;
+  return {
+    q: `<pre>${code}</pre>Che numero stampa al giro numero ${n} di <code>loop()</code>?`,
+    fields: [{ label: 'Stampa', kind: 'num', exp, tol: 0 }],
+    sl: 'Spiegazione', sol: glob ? P(`conta è globale: resta tra un giro e l'altro\ndopo ${n} giri: ${n} x ${k} = ${exp}`) : P(`conta è dichiarata dentro loop(): a ogni giro rinasce a 0\nstampa sempre 0 + ${k} = ${k}`)
+  };
+}
+
+/* Il fronte: contare le pressioni da una serie di letture */
+function contaGen() {
+  const L = [0]; for (let i = 0; i < 11; i++) L.push(rnd(0, 9) < 5 ? L[L.length - 1] : 1 - L[L.length - 1]);
+  if (!L.includes(1)) L[4] = L[5] = 1;
+  const alti = L.filter(x => x).length, fronti = L.filter((x, i) => i && x && !L[i - 1]).length;
+  return {
+    q: `Ecco che cosa legge <code>digitalRead(2)</code> in 12 giri di <code>loop()</code> di fila (1 = premuto):<pre>${L.join(' ')}</pre>Quanto vale <code>conta</code> alla fine con <code>if (ora == HIGH) conta++;</code>? E con il fronte, <code>if (ora == HIGH &amp;&amp; prima == LOW) conta++;</code>?`,
+    fields: [{ label: 'Senza fronte', kind: 'num', exp: alti, tol: 0 }, { label: 'Con il fronte', kind: 'num', exp: fronti, tol: 0 }],
+    sl: 'Spiegazione', sol: P(`senza fronte si conta ogni 1: ${alti}\ncon il fronte si conta solo quando 0 diventa 1: ${fronti}\n(le pressioni vere sono ${fronti})`)
+  };
+}
+
+/* Soglie con else if */
+function sogliaGen() {
+  const a = pick([15, 16, 18, 20]), b = a + pick([5, 6, 8]), t = rnd(a - 6, b + 6);
+  const r = t < a ? 'blu' : t < b ? 'verde' : 'rosso';
+  return {
+    q: `<pre>if (gradi &lt; ${a}) {\n  accendi(BLU);\n} else if (gradi &lt; ${b}) {\n  accendi(VERDE);\n} else {\n  accendi(ROSSO);\n}</pre>Con <code>gradi = ${t}</code> quale LED si accende?`,
+    fields: [{ label: 'LED', kind: 'choice', opts: ['', 'blu', 'verde', 'rosso'], exp: r }],
+    sl: 'Spiegazione', sol: P(`${t} < ${a}? ${t < a ? 'sì: blu, il resto si salta' : 'no'}${t < a ? '' : `\n${t} < ${b}? ${t < b ? 'sì: verde' : 'no: resta l\'else, rosso'}`}`)
+  };
+}
+
+/* millis() e delay(): conti sui tempi */
+function millisGen() {
+  const I = pick([250, 500, 1000, 2000]), T = pick([5, 6, 10, 12]), d = pick([500, 1000, 2000, 3000]);
+  return {
+    q: `Il LED cambia stato con <code>if (millis() - prima &gt;= ${I})</code>. Quante volte cambia nei primi ${T} secondi? In un altro sketch <code>loop()</code> finisce con <code>delay(${d})</code> e legge il pulsante solo all'inizio: quanto può aspettare al massimo una pressione prima di essere letta (ms)?`,
+    fields: [{ label: 'Cambi di stato', kind: 'num', exp: T * 1000 / I, tol: 0 }, { label: 'Attesa massima (ms)', kind: 'num', exp: d, tol: 0 }],
+    sl: 'Procedimento', sol: P(`${T} s = ${T * 1000} ms; ${T * 1000} / ${I} = ${T * 1000 / I} cambi\ncon delay(${d}) la scheda è ferma: una pressione appena dopo la lettura aspetta fino a ${d} ms`)
+  };
+}
+
+/* Caccia all'errore: variabili, condizioni e tempo */
+function huntLogica() {
+  return pick([
+    { t: 'Deve contare le pressioni, ma stampa sempre 1. Quale riga è sbagliata?', lines: ['void loop() {', '  int conta = 0;', '  if (digitalRead(2) == HIGH && prima == LOW) conta++;', '  Serial.println(conta);', '}'], bad: 1, why: 'conta è dichiarata dentro loop(): a ogni giro torna a 0. Va dichiarata fuori, come variabile globale.' },
+    { t: 'Tenendo premuto il pulsante il numero sale senza fermarsi. Quale riga è sbagliata?', lines: ['int ora = digitalRead(2);', 'if (ora == HIGH) {', '  conta++;', '}', 'prima = ora;'], bad: 1, why: 'Manca il controllo del fronte: serve if (ora == HIGH && prima == LOW).' },
+    { t: 'Il LED verde non si accende mai. Quale riga è sbagliata?', lines: ['if (gradi < 30) {', '  accendi(ROSSO);', '} else if (gradi < 20) {', '  accendi(VERDE);', '}'], bad: 0, why: 'Le soglie sono in ordine sbagliato: ogni numero minore di 20 è già minore di 30 e prende il primo ramo. Si parte dalla soglia più bassa.' },
+    { t: 'Il LED deve lampeggiare ogni secondo senza delay(). Quale riga è sbagliata?', lines: ['if (millis() - prima >= 1000) {', '  stato = !stato;', '  digitalWrite(13, stato);', '}'], bad: 0, why: 'Manca prima = millis(); dentro l\'if: senza aggiornare prima, dopo il primo secondo la condizione resta sempre vera.' },
+    { t: 'Dopo circa 32 secondi il lampeggio impazzisce. Quale riga è sbagliata?', lines: ['int prima = 0;', 'void loop() {', '  if (millis() - prima >= 500) {', '    prima = millis();', '  }', '}'], bad: 0, why: 'millis() cresce in fretta: un int arriva solo a 32 767. Per i tempi si usa unsigned long.' },
+    { t: 'Il LED deve accendersi con poca luce. Quale riga è sbagliata?', lines: ['int luce = analogRead(A0);', 'if (luce > 400) {', '  digitalWrite(13, HIGH);', '} else {', '  digitalWrite(13, LOW);', '}'], bad: 1, why: 'Poca luce vuol dire un valore basso: la condizione giusta è luce < 400.' }
+  ]);
+}

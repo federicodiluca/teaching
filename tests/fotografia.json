@@ -2893,6 +2893,112 @@
   },
   "st": "{\"g\":{\"Dal segnale analogico al numero\":{\"ok\":0,\"tot\":1},\"Il convertitore ADC\":{\"ok\":0,\"tot\":1},\"La funzione map()\":{\"ok\":0,\"tot\":1},\"Fotoresistenza e temperatura\":{\"ok\":0,\"tot\":1},\"Il sensore a ultrasuoni\":{\"ok\":0,\"tot\":1},\"Quale sensore scegliere\":{\"ok\":0,\"tot\":1},\"PWM vero o falso\":{\"ok\":0,\"tot\":1},\"Il duty cycle\":{\"ok\":0,\"tot\":1},\"Attuatori del kit\":{\"ok\":0,\"tot\":1},\"Il sensore di parcheggio\":{\"ok\":0,\"tot\":1},\"Motori e IoT\":{\"ok\":0,\"tot\":1},\"Trova l'errore (sensori)\":{\"ok\":1,\"tot\":1},\"PWM e servo\":{\"ok\":0,\"tot\":0},\"Vero o falso\":{\"ok\":0,\"tot\":1},\"Risposta multipla\":{\"ok\":0,\"tot\":1}},\"m\":{\"Sfida finale\":{\"pts\":0,\"t\":\"00:00\",\"count\":12}}}"
  },
+ "informatica-1/arduino/arduino-variabili-condizioni-e-tempo": {
+  "nav": [],
+  "sez": {
+   "inizio": {
+    "nav": "Inizio\nVariabili\nIl pulsante\nSoglie\nIl tempo\nArduino virtuale\nCaccia all'errore\nQuiz\nSfida finale\nRisultato",
+    "testo": "Contatore con il fronte\nContatore senza fronte (sbagliato)\nLuce automatica\nTermometro a tre LED\nBlink con millis() e pulsante\n▶ Avvia\n⏮ Riavvia\nlento\nnormale\nveloce\n\nOgni pressione conta una volta sola: si conta solo quando il pulsante passa da LOW a HIGH. Tenete premuto: il numero non sale.\n\nint conta = 0;\nint prima = LOW;\nvoid setup() {\n  pinMode(2, INPUT);\n  Serial.begin(9600);\n}\nvoid loop() {\n  int ora = digitalRead(2);\n  if (ora == HIGH && prima == LOW) {\n    conta++;\n    Serial.println(conta);\n  }\n  prima = ora;\n}\nARDUINO UNO\n13\n12\n11\n10\n9\n8\n7\n6\n5\n4\n3\n2\nL\npin 2\nTieni premuto il pulsante\nVARIABILI\nconta = 0\nprima = 0\nMONITOR SERIALE\n\nPremete «Avvia»: prima si esegue setup() una volta, poi loop() all'infinito.\n\nDAL VIVO\nArduino virtuale\nLo sketch gira riga per riga accanto alla scheda\nSe il LED è acceso o spento, per farlo lampeggiare\nQuante volte è stato premuto il pulsante\nLo stato del pulsante al giro precedente\nLa temperatura appena calcolata con map()\nLa lettura del sensore in questo giro\nIl valore di digitalRead da confrontare subito\nIl momento dell'ultimo cambio del LED (millis)\nUn indice del for che accende i LED in fila\nGlobale\nfuori da loop(): resta tra un giro e l'altro\n0\nLocale\ndentro loop(): serve solo in questo giro\n0\nCarte da smistare: 8. Errori: 0.\nRicomincia\nGIOCO\nVariabili\nGlobale o locale · Quanto vale\npremuto\nrilasciato\nconta\n0\n1\n1\n1\n1\n0\n0\n2\n1\n1\n0\n3\n1\n1\n0\nIl fronte di salita: si conta solo quando la lettura passa da 0 a 1. Qui il pulsante resta premuto per più giri, ma le pressioni sono 3.\n\nEcco che cosa legge digitalRead(2) in 12 giri di loop() di fila (1 = premuto):\n\n0 0 1 0 1 0 0 0 0 1 0 1\nQuanto vale conta alla fine con if (ora == HIGH) conta++;? E con il fronte, if (ora == HIGH && prima == LOW) conta++;?\n\nSenza fronte\nCon il fronte\nControlla\nMostra la spiegazione\nAltro esercizio\nEsatti: 0 su 0\nGIOCO\nIl pulsante\nContare le pressioni: il fronte\n\nif (gradi < 20) {\n  accendi(BLU);\n} else if (gradi < 28) {\n  accendi(VERDE);\n} else {\n  accendi(ROSSO);\n}\nCon gradi = 27 quale LED si accende?\n\nLED\nblu\nverde\nrosso\nControlla\nMostra la spiegazione\nAltro esercizio\nEsatti: 0 su 0\nGIOCO\nSoglie\nLe soglie con else if\n\nSituazione: Due LED che lampeggiano a ritmi diversi\n\nSi usa\ndelay()\nmillis()\nControlla\nMostra la spiegazione\nAltro esercizio\nEsatti: 0 su 0\nGIOCO\nIl tempo\ndelay o millis · Conti con millis()\n\nDopo circa 32 secondi il lampeggio impazzisce. Quale riga è sbagliata?\n\nint prima = 0;\nvoid loop() {\nif (millis() - prima >= 500) {\nprima = millis();\n}\n}\nAltro esercizio\nTrovati: 0 su 0\nGIOCO\nCaccia all'errore\nQUIZ\nQuiz\nVero o falso · Risposta multipla\nSFIDA\nSfida finale"
+   },
+   "a1": {
+    "nav": "Inizio\nVariabili\nIl pulsante\nSoglie\nIl tempo\nArduino virtuale\nCaccia all'errore\nQuiz\nSfida finale\nRisultato\n1 Globale o locale\n2 Quanto vale?",
+    "testo": "Globale o locale?\n\nChe cosa deve ricordare il programma da un giro all'altro? Fate clic su una carta e poi sulla categoria giusta.\n\nSe il LED è acceso o spento, per farlo lampeggiare\nQuante volte è stato premuto il pulsante\nLo stato del pulsante al giro precedente\nLa temperatura appena calcolata con map()\nLa lettura del sensore in questo giro\nIl valore di digitalRead da confrontare subito\nIl momento dell'ultimo cambio del LED (millis)\nUn indice del for che accende i LED in fila\nGlobale\nfuori da loop(): resta tra un giro e l'altro\n0\nLocale\ndentro loop(): serve solo in questo giro\n0\nCarte da smistare: 8. Errori: 0.\nRicomincia"
+   },
+   "a2": {
+    "nav": "Inizio\nVariabili\nIl pulsante\nSoglie\nIl tempo\nArduino virtuale\nCaccia all'errore\nQuiz\nSfida finale\nRisultato\n1 Globale o locale\n2 Quanto vale?",
+    "testo": "Quanto vale la variabile?\n\nPremete «Altro esercizio» per cambiare i numeri.\n\nint conta = 0;\nvoid loop() {\n  conta = conta + 5;\n  Serial.println(conta);\n}\nChe numero stampa al giro numero 6 di loop()?\n\nStampa\nControlla\nMostra la spiegazione\nAltro esercizio\nEsatti: 0 su 0"
+   },
+   "b1": {
+    "nav": "Inizio\nVariabili\nIl pulsante\nSoglie\nIl tempo\nArduino virtuale\nCaccia all'errore\nQuiz\nSfida finale\nRisultato",
+    "testo": "Contare le pressioni: il fronte\n\nSenza il fronte una pressione lunga conta molte volte. Premete «Altro esercizio» per cambiare i numeri.\n\npremuto\nrilasciato\nconta\n0\n1\n1\n1\n1\n0\n0\n2\n1\n1\n0\n3\n1\n1\n0\nIl fronte di salita: si conta solo quando la lettura passa da 0 a 1. Qui il pulsante resta premuto per più giri, ma le pressioni sono 3.\n\nEcco che cosa legge digitalRead(2) in 12 giri di loop() di fila (1 = premuto):\n\n0 0 1 0 1 0 0 0 0 1 0 1\nQuanto vale conta alla fine con if (ora == HIGH) conta++;? E con il fronte, if (ora == HIGH && prima == LOW) conta++;?\n\nSenza fronte\nCon il fronte\nControlla\nMostra la spiegazione\nAltro esercizio\nEsatti: 0 su 0"
+   },
+   "c1": {
+    "nav": "Inizio\nVariabili\nIl pulsante\nSoglie\nIl tempo\nArduino virtuale\nCaccia all'errore\nQuiz\nSfida finale\nRisultato",
+    "testo": "Le soglie con else if\n\nPremete «Altro esercizio» per cambiare i numeri.\n\nif (gradi < 20) {\n  accendi(BLU);\n} else if (gradi < 28) {\n  accendi(VERDE);\n} else {\n  accendi(ROSSO);\n}\nCon gradi = 27 quale LED si accende?\n\nLED\nblu\nverde\nrosso\nControlla\nMostra la spiegazione\nAltro esercizio\nEsatti: 0 su 0"
+   },
+   "d1": {
+    "nav": "Inizio\nVariabili\nIl pulsante\nSoglie\nIl tempo\nArduino virtuale\nCaccia all'errore\nQuiz\nSfida finale\nRisultato\n1 delay o millis?\n2 Conti con millis()",
+    "testo": "delay() o millis()?\n\nLeggete la situazione e scegliete.\n\nSituazione: Due LED che lampeggiano a ritmi diversi\n\nSi usa\ndelay()\nmillis()\nControlla\nMostra la spiegazione\nAltro esercizio\nEsatti: 0 su 0"
+   },
+   "d2": {
+    "nav": "Inizio\nVariabili\nIl pulsante\nSoglie\nIl tempo\nArduino virtuale\nCaccia all'errore\nQuiz\nSfida finale\nRisultato\n1 delay o millis?\n2 Conti con millis()",
+    "testo": "I conti con millis()\n\nPremete «Altro esercizio» per cambiare i numeri.\n\nIl LED cambia stato con if (millis() - prima >= 250). Quante volte cambia nei primi 6 secondi? In un altro sketch loop() finisce con delay(500) e legge il pulsante solo all'inizio: quanto può aspettare al massimo una pressione prima di essere letta (ms)?\n\nCambi di stato\nAttesa massima (ms)\nControlla\nMostra la spiegazione\nAltro esercizio\nEsatti: 0 su 0"
+   },
+   "sim": {
+    "nav": "Inizio\nVariabili\nIl pulsante\nSoglie\nIl tempo\nArduino virtuale\nCaccia all'errore\nQuiz\nSfida finale\nRisultato",
+    "testo": "Arduino virtuale\n\nLo sketch gira riga per riga accanto alla scheda: guardate le variabili cambiare, tenete premuto il pulsante e spostate il cursore del sensore.\n\nContatore con il fronte\nContatore senza fronte (sbagliato)\nLuce automatica\nTermometro a tre LED\nBlink con millis() e pulsante\n▶ Avvia\n⏮ Riavvia\nlento\nnormale\nveloce\n\nOgni pressione conta una volta sola: si conta solo quando il pulsante passa da LOW a HIGH. Tenete premuto: il numero non sale.\n\nint conta = 0;\nint prima = LOW;\nvoid setup() {\n  pinMode(2, INPUT);\n  Serial.begin(9600);\n}\nvoid loop() {\n  int ora = digitalRead(2);\n  if (ora == HIGH && prima == LOW) {\n    conta++;\n    Serial.println(conta);\n  }\n  prima = ora;\n}\nARDUINO UNO\n13\n12\n11\n10\n9\n8\n7\n6\n5\n4\n3\n2\nL\npin 2\nTieni premuto il pulsante\nVARIABILI\nconta = 0\nprima = 0\nMONITOR SERIALE\n\nPremete «Avvia»: prima si esegue setup() una volta, poi loop() all'infinito."
+   },
+   "e1": {
+    "nav": "Inizio\nVariabili\nIl pulsante\nSoglie\nIl tempo\nArduino virtuale\nCaccia all'errore\nQuiz\nSfida finale\nRisultato",
+    "testo": "Caccia all'errore\n\nNello sketch c'è un errore: fate clic sulla riga sbagliata.\n\nDopo circa 32 secondi il lampeggio impazzisce. Quale riga è sbagliata?\n\nint prima = 0;\nvoid loop() {\nif (millis() - prima >= 500) {\nprima = millis();\n}\n}\nAltro esercizio\nTrovati: 0 su 0"
+   },
+   "qz1": {
+    "nav": "Inizio\nVariabili\nIl pulsante\nSoglie\nIl tempo\nArduino virtuale\nCaccia all'errore\nQuiz\nSfida finale\nRisultato\n1 Vero o falso\n2 Risposta multipla",
+    "testo": "Vero o falso?\n\nScegliete e premete «Controlla». Dopo ogni risposta potete leggere la spiegazione.\n\nVero o falso? Una variabile dichiarata dentro loop() riparte da capo a ogni giro.\n\nRisposta\nVero\nFalso\nControlla\nMostra la spiegazione\nAltro esercizio\nEsatti: 0 su 0"
+   },
+   "qz2": {
+    "nav": "Inizio\nVariabili\nIl pulsante\nSoglie\nIl tempo\nArduino virtuale\nCaccia all'errore\nQuiz\nSfida finale\nRisultato\n1 Vero o falso\n2 Risposta multipla",
+    "testo": "Risposta multipla\n\nScegliete una risposta e premete «Controlla».\n\nChe cosa restituisce millis()?\n\nRisposta\nIl numero di giri di loop()\nI secondi di delay()\nL'ora del giorno\nI millisecondi dall'accensione\nControlla\nMostra la spiegazione\nAltro esercizio\nEsatti: 0 su 0"
+   },
+   "fin": {
+    "nav": "Inizio\nVariabili\nIl pulsante\nSoglie\nIl tempo\nArduino virtuale\nCaccia all'errore\nQuiz\nSfida finale\nRisultato",
+    "testo": "Sfida finale\n\nDodici domande miste su tutto l'argomento, a tempo. Ogni domanda vale 1 punto se giusta al primo controllo.\n\nInizia la sfida finale"
+   },
+   "res": {
+    "nav": "Inizio\nVariabili\nIl pulsante\nSoglie\nIl tempo\nArduino virtuale\nCaccia all'errore\nQuiz\nSfida finale\nRisultato",
+    "testo": "Risultato\n\nRifate i giochi in cui avete sbagliato di più e poi riprovate la sfida finale."
+   }
+  },
+  "dopo": {
+   "inizio": "Contatore con il fronte\nContatore senza fronte (sbagliato)\nLuce automatica\nTermometro a tre LED\nBlink con millis() e pulsante\n▶ Avvia\n⏮ Riavvia\nlento\nnormale\nveloce\n\nOgni pressione conta una volta sola: si conta solo quando il pulsante passa da LOW a HIGH. Tenete premuto: il numero non sale.\n\nint conta = 0;\nint prima = LOW;\nvoid setup() {\n  pinMode(2, INPUT);\n  Serial.begin(9600);\n}\nvoid loop() {\n  int ora = digitalRead(2);\n  if (ora == HIGH && prima == LOW) {\n    conta++;\n    Serial.println(conta);\n  }\n  prima = ora;\n}\nARDUINO UNO\n13\n12\n11\n10\n9\n8\n7\n6\n5\n4\n3\n2\nL\npin 2\nTieni premuto il pulsante\nVARIABILI\nconta = 0\nprima = 0\nMONITOR SERIALE\n\nPremete «Avvia»: prima si esegue setup() una volta, poi loop() all'infinito.\n\nDAL VIVO\nArduino virtuale\nLo sketch gira riga per riga accanto alla scheda\nSe il LED è acceso o spento, per farlo lampeggiare\nQuante volte è stato premuto il pulsante\nLo stato del pulsante al giro precedente\nLa temperatura appena calcolata con map()\nLa lettura del sensore in questo giro\nIl valore di digitalRead da confrontare subito\nIl momento dell'ultimo cambio del LED (millis)\nUn indice del for che accende i LED in fila\nGlobale\nfuori da loop(): resta tra un giro e l'altro\n0\nLocale\ndentro loop(): serve solo in questo giro\n0\nCarte da smistare: 8. Errori: 0.\nRicomincia\nGIOCO\nVariabili\nGlobale o locale · Quanto vale\npremuto\nrilasciato\nconta\n0\n1\n1\n1\n1\n0\n0\n2\n1\n1\n0\n3\n1\n1\n0\nIl fronte di salita: si conta solo quando la lettura passa da 0 a 1. Qui il pulsante resta premuto per più giri, ma le pressioni sono 3.\n\nEcco che cosa legge digitalRead(2) in 12 giri di loop() di fila (1 = premuto):\n\n0 0 1 0 1 0 0 0 0 1 0 1\nQuanto vale conta alla fine con if (ora == HIGH) conta++;? E con il fronte, if (ora == HIGH && prima == LOW) conta++;?\n\nSenza fronte\nCon il fronte\nControlla\nMostra la spiegazione\nAltro esercizio\nEsatti: 0 su 0\nGIOCO\nIl pulsante\nContare le pressioni: il fronte\n\nif (gradi < 20) {\n  accendi(BLU);\n} else if (gradi < 28) {\n  accendi(VERDE);\n} else {\n  accendi(ROSSO);\n}\nCon gradi = 27 quale LED si accende?\n\nLED\nblu\nverde\nrosso\nControlla\nMostra la spiegazione\nAltro esercizio\nEsatti: 0 su 0\nGIOCO\nSoglie\nLe soglie con else if\n\nSituazione: Due LED che lampeggiano a ritmi diversi\n\nSi usa\ndelay()\nmillis()\nControlla\nMostra la spiegazione\nAltro esercizio\nEsatti: 0 su 0\nGIOCO\nIl tempo\ndelay o millis · Conti con millis()\n\nDopo circa 32 secondi il lampeggio impazzisce. Quale riga è sbagliata?\n\nint prima = 0;\nvoid loop() {\nif (millis() - prima >= 500) {\nprima = millis();\n}\n}\nAltro esercizio\nTrovati: 0 su 0\nGIOCO\nCaccia all'errore\nQUIZ\nQuiz\nVero o falso · Risposta multipla\nSFIDA\nSfida finale",
+   "a1": "Globale o locale?\n\nChe cosa deve ricordare il programma da un giro all'altro? Fate clic su una carta e poi sulla categoria giusta.\n\nGlobale\nfuori da loop(): resta tra un giro e l'altro\n4\nSe il LED è acceso o spento, per farlo lampeggiare\nQuante volte è stato premuto il pulsante\nLo stato del pulsante al giro precedente\nIl momento dell'ultimo cambio del LED (millis)\nLocale\ndentro loop(): serve solo in questo giro\n4\nLa temperatura appena calcolata con map()\nLa lettura del sensore in questo giro\nIl valore di digitalRead da confrontare subito\nUn indice del for che accende i LED in fila\nFinito! Errori: 4.\nRicomincia",
+   "a2": "Quanto vale la variabile?\n\nPremete «Altro esercizio» per cambiare i numeri.\n\nint conta = 0;\nvoid loop() {\n  conta = conta + 5;\n  Serial.println(conta);\n}\nChe numero stampa al giro numero 6 di loop()?\n\nStampa\nControlla\nMostra la spiegazione\nAltro esercizio\nNon ancora: controllate i campi rossi o aprite il procedimento.\nEsatti: 0 su 1",
+   "b1": "Contare le pressioni: il fronte\n\nSenza il fronte una pressione lunga conta molte volte. Premete «Altro esercizio» per cambiare i numeri.\n\npremuto\nrilasciato\nconta\n0\n1\n1\n1\n1\n0\n0\n2\n1\n1\n0\n3\n1\n1\n0\nIl fronte di salita: si conta solo quando la lettura passa da 0 a 1. Qui il pulsante resta premuto per più giri, ma le pressioni sono 3.\n\nEcco che cosa legge digitalRead(2) in 12 giri di loop() di fila (1 = premuto):\n\n0 0 1 0 1 0 0 0 0 1 0 1\nQuanto vale conta alla fine con if (ora == HIGH) conta++;? E con il fronte, if (ora == HIGH && prima == LOW) conta++;?\n\nSenza fronte\nCon il fronte\nControlla\nMostra la spiegazione\nAltro esercizio\nNon ancora: controllate i campi rossi o aprite il procedimento.\nEsatti: 0 su 1",
+   "c1": "Le soglie con else if\n\nPremete «Altro esercizio» per cambiare i numeri.\n\nif (gradi < 20) {\n  accendi(BLU);\n} else if (gradi < 28) {\n  accendi(VERDE);\n} else {\n  accendi(ROSSO);\n}\nCon gradi = 27 quale LED si accende?\n\nLED\nblu\nverde\nrosso\nControlla\nMostra la spiegazione\nAltro esercizio\nNon ancora: controllate i campi rossi o aprite il procedimento.\nEsatti: 0 su 1",
+   "d1": "delay() o millis()?\n\nLeggete la situazione e scegliete.\n\nSituazione: Due LED che lampeggiano a ritmi diversi\n\nSi usa\ndelay()\nmillis()\nControlla\nMostra la spiegazione\nAltro esercizio\nNon ancora: controllate i campi rossi o aprite il procedimento.\nEsatti: 0 su 1",
+   "d2": "I conti con millis()\n\nPremete «Altro esercizio» per cambiare i numeri.\n\nIl LED cambia stato con if (millis() - prima >= 250). Quante volte cambia nei primi 6 secondi? In un altro sketch loop() finisce con delay(500) e legge il pulsante solo all'inizio: quanto può aspettare al massimo una pressione prima di essere letta (ms)?\n\nCambi di stato\nAttesa massima (ms)\nControlla\nMostra la spiegazione\nAltro esercizio\nNon ancora: controllate i campi rossi o aprite il procedimento.\nEsatti: 0 su 1",
+   "sim": "Arduino virtuale\n\nLo sketch gira riga per riga accanto alla scheda: guardate le variabili cambiare, tenete premuto il pulsante e spostate il cursore del sensore.\n\nContatore con il fronte\nContatore senza fronte (sbagliato)\nLuce automatica\nTermometro a tre LED\nBlink con millis() e pulsante\n▶ Avvia\n⏮ Riavvia\nlento\nnormale\nveloce\n\nOgni pressione conta una volta sola: si conta solo quando il pulsante passa da LOW a HIGH. Tenete premuto: il numero non sale.\n\nint conta = 0;\nint prima = LOW;\nvoid setup() {\n  pinMode(2, INPUT);\n  Serial.begin(9600);\n}\nvoid loop() {\n  int ora = digitalRead(2);\n  if (ora == HIGH && prima == LOW) {\n    conta++;\n    Serial.println(conta);\n  }\n  prima = ora;\n}\nARDUINO UNO\n13\n12\n11\n10\n9\n8\n7\n6\n5\n4\n3\n2\nL\npin 2\nTieni premuto il pulsante\nVARIABILI\nconta = 0\nprima = 0\nMONITOR SERIALE\n\nPremete «Avvia»: prima si esegue setup() una volta, poi loop() all'infinito.",
+   "e1": "Caccia all'errore\n\nNello sketch c'è un errore: fate clic sulla riga sbagliata.\n\nDopo circa 32 secondi il lampeggio impazzisce. Quale riga è sbagliata?\n\nint prima = 0;\nvoid loop() {\nif (millis() - prima >= 500) {\nprima = millis();\n}\n}\nTrovato! millis() cresce in fretta: un int arriva solo a 32 767. Per i tempi si usa unsigned long.\nAltro esercizio\nTrovati: 1 su 1",
+   "qz1": "Vero o falso?\n\nScegliete e premete «Controlla». Dopo ogni risposta potete leggere la spiegazione.\n\nVero o falso? Una variabile dichiarata dentro loop() riparte da capo a ogni giro.\n\nRisposta\nVero\nFalso\nControlla\nMostra la spiegazione\nAltro esercizio\nNon ancora: controllate i campi rossi o aprite il procedimento.\nEsatti: 0 su 1",
+   "qz2": "Risposta multipla\n\nScegliete una risposta e premete «Controlla».\n\nChe cosa restituisce millis()?\n\nRisposta\nIl numero di giri di loop()\nI secondi di delay()\nL'ora del giorno\nI millisecondi dall'accensione\nControlla\nMostra la spiegazione\nAltro esercizio\nNon ancora: controllate i campi rossi o aprite il procedimento.\nEsatti: 0 su 1",
+   "fin": "Sfida finale\n\nDodici domande miste su tutto l'argomento, a tempo. Ogni domanda vale 1 punto se giusta al primo controllo.\n\nRiprova la sfida finale\n\nFinita: 0 su 12 in 00:00.",
+   "res": "Risultato\n\nNessun gioco ancora completato\n0 di 1 attività svolte\nSfida finale\nnon ancora fatta\nCopia il risultato\nStampa\nRicomincia da capo\n\nRifate i giochi in cui avete sbagliato di più e poi riprovate la sfida finale."
+  },
+  "giocati": {
+   "a1": [
+    "smistamento"
+   ],
+   "a2": [
+    "controlla"
+   ],
+   "b1": [
+    "controlla"
+   ],
+   "c1": [
+    "controlla"
+   ],
+   "d1": [
+    "controlla"
+   ],
+   "d2": [
+    "controlla"
+   ],
+   "sim": [],
+   "e1": [
+    "caccia"
+   ],
+   "qz1": [
+    "controlla"
+   ],
+   "qz2": [
+    "controlla"
+   ],
+   "fin": [
+    "missione"
+   ]
+  },
+  "st": "{\"g\":{\"Globale o locale\":{\"ok\":0,\"tot\":1},\"Quanto vale la variabile\":{\"ok\":0,\"tot\":1},\"Il fronte\":{\"ok\":0,\"tot\":1},\"Le soglie\":{\"ok\":0,\"tot\":1},\"delay o millis\":{\"ok\":0,\"tot\":1},\"I conti con millis\":{\"ok\":0,\"tot\":1},\"Trova l'errore (logica)\":{\"ok\":1,\"tot\":1},\"Arduino virtuale\":{\"ok\":0,\"tot\":0},\"Vero o falso\":{\"ok\":0,\"tot\":1},\"Risposta multipla\":{\"ok\":0,\"tot\":1}},\"m\":{\"Sfida finale\":{\"pts\":0,\"t\":\"00:00\",\"count\":12}}}"
+ },
  "informatica-1/office-automation/fogli-di-calcolo": {
   "nav": [],
   "sez": {
