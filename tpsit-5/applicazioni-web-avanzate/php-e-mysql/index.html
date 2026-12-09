@@ -1,4 +1,4 @@
-<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PHP e MySQL</title><meta name="description" content="Connessione con PDO, query preparate, lettura dei risultati e protezione dalla SQL injection."><link rel="stylesheet" href="../../../assets/giochi.css"><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/teaching.css"><script src="../../../assets/catalogo.js" defer></script><script src="../../../assets/teaching.js" defer></script></head>
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PHP e MySQL</title><meta name="description" content="Query SQL dal vivo su un database di prova, connessione con PDO, query preparate, lettura dei risultati e protezione dalla SQL injection."><link rel="stylesheet" href="../../../assets/giochi.css"><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/teaching.css"><script src="../../../assets/catalogo.js" defer></script><script src="../../../assets/teaching.js" defer></script></head>
 <body class="tg-act" data-solo="1"><header><h1>PHP e MySQL</h1></header><nav id="nav"></nav><main>
 
 <section id="inizio" data-g="Inizio" data-t="Inizio"><div class="tg-cop"></div></section>
@@ -7,11 +7,12 @@
 <section id="g2" data-g="Leggere dal database" data-t="Leggere dal database"><h2>Leggere gli studenti di una classe</h2><p class="lead">Mettete in ordine le righe per leggere gli studenti di una classe. Trascinate le righe (oppure usate le frecce), poi premete «Verifica».</p><div id="ord"></div></section>
 <section id="g3" data-g="Caccia all'errore" data-t="Caccia all'errore"><h2>Caccia all'errore</h2><p class="lead">In ogni esercizio una sola riga è sbagliata: fate clic su quella.</p><div id="hunt"></div></section>
 <section id="g4" data-vivo data-g="La SQL injection dal vivo" data-t="La SQL injection dal vivo"><h2>La SQL injection dal vivo</h2><p class="lead">Un login su una tabella di utenti: con la query concatenata provate a entrare senza password, poi passate alla query preparata e riprovate. Guardate la query che arriva al database.</p><div id="inj"></div></section>
+<section id="g5" data-vivo data-g="Le query dal vivo" data-t="Le query dal vivo"><h2>Le query dal vivo</h2><p class="lead">Un piccolo database di una scuola, con tre tabelle collegate. Scrivete la query che risponde alla domanda e premete «Esegui»: vedete subito il risultato, o l'errore spiegato. Si parte dalla SELECT più semplice e si arriva a JOIN, GROUP BY e alle istruzioni che modificano i dati.</p><div id="sql"></div></section>
 <section id="qz1" data-g="Quiz" data-t="1 Vero o falso"><h2>Vero o falso?</h2><p class="lead">Scegliete e premete «Controlla». Dopo ogni risposta potete leggere la spiegazione.</p><div id="vf"></div></section>
 <section id="qz2" data-g="Quiz" data-t="2 Risposta multipla"><h2>Risposta multipla</h2><p class="lead">Scegliete una risposta e premete «Controlla».</p><div id="mc"></div></section>
 <section id="fin" data-g="Sfida finale" data-t="Sfida finale"><h2>Sfida finale</h2><p class="lead">Domande miste su tutto l'argomento, a tempo. Ogni domanda vale 1 punto se giusta al primo controllo.</p><div id="tot"></div></section>
 <section id="res" data-g="Risultato" data-t="Risultato"><h2>Risultato</h2><p id="who" class="lead"></p><table class="res" id="restab"></table><p class="msg" id="rmsg"></p></section>
-</main><script src="../../../assets/giochi.js"></script><script src="../temi/php.js"></script><script>
+</main><script src="../../../assets/giochi.js"></script><script src="../../../assets/sql.js"></script><script src="../temi/php.js"></script><script>
 /* Dati del ripasso. L'ultimo argomento di ogni gioco è la sua etichetta: è la chiave dei progressi salvati. */
 const D = {
  "SORT": [
@@ -263,6 +264,7 @@ orderGame($('#ord'), asOrder(D.ORD), 'In ordine', false);
 let lastH = -1;
 hunt($('#hunt'), () => { let i; do { i = rnd(0, D.HUNT.length - 1) } while (i === lastH && D.HUNT.length > 1); lastH = i; return D.HUNT[i]; }, 'Caccia all\'errore');
 injLab($('#inj'),'La SQL injection dal vivo');
+sqlLab($('#sql'), { db: SQL_SCUOLA, sfide: SQ_SFIDE }, 'Le query dal vivo');
 quiz();
 const SFIDA = [...mcAll(), ...vfAll()];
 mission($('#tot'), SFIDA, 'Sfida finale', Math.min(10, SFIDA.length));

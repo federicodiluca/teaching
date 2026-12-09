@@ -110,6 +110,9 @@ assets/
                            (traccia), con i modi Guarda (per spiegare) e Prevedi (per ripassare), e laboratorio
                            dal vivo per HTML, CSS e JavaScript con anteprima, console e controlli automatici,
                            completa il codice e riordina le righe
+  sql.js                   motore SQL scritto da noi (dopo giochi.js): SELECT con JOIN, GROUP BY, HAVING, ORDER BY,
+                           LIMIT e sottoquery, INSERT, UPDATE e DELETE con chiavi primarie ed esterne, errori in
+                           italiano; laboratorio delle query dal vivo con le sfide e il database d'esempio di una scuola
   qr.js                    generatore di QR code (Kazuhiko Arase, licenza MIT), caricato solo al clic su "QR"
 <corso>/index.html         elenco delle attività del corso
 <corso>/<unità>/index.html elenco delle attività dell'unità
@@ -137,7 +140,7 @@ tpsit-5/json-markdown-e-yaml/temi/formati.js  il percorso nel JSON: dall'espress
 tpsit-5/xml-e-regex/temi/regex.js  tester di espressioni regolari: matches() sulle stringhe date, find() su un testo libero
 tpsit-5/xml-e-regex/temi/xml.js  l'albero XML: si scrive il documento e si vede l'albero, con le missioni sul ben formato, il validatore XML Schema
 tpsit-5/applicazioni-web-avanzate/temi/rest.js  client REST con un server finto (/api/studenti): metodi, codici di stato, JSON
-tpsit-5/applicazioni-web-avanzate/temi/php.js  che cosa arriva al browser? (il PHP resta sul server), l'array PHP dal vivo (chiavi, unset, foreach), il viaggio del form (GET, POST, cookie e sessione), la SQL injection dal vivo (query concatenata e preparata)
+tpsit-5/applicazioni-web-avanzate/temi/php.js  che cosa arriva al browser? (il PHP resta sul server), l'array PHP dal vivo (chiavi, unset, foreach), il viaggio del form (GET, POST, cookie e sessione), la SQL injection dal vivo (query concatenata e preparata), le sfide delle query dal vivo (SQ_SFIDE)
 tpsit-5/socket-e-tcp-udp/temi/tcp.js  handshake TCP su un diagramma di sequenza: flag, seq e ack da prevedere
 informatica-1/computer-e-codici/temi/circuiti.js  circuiti con porte AND, OR e NOT in SVG: si prevede il LED, poi si simula
 informatica-1/computer-e-codici/temi/informazione.js  generatori su bit, byte, prefissi e ASCII, e il download dal vivo (quanto ci vuole a scaricare un file, gara tra ADSL e fibra)
@@ -167,6 +170,7 @@ gpoi/project-management/temi/pm.js  earned value sulla curva a S (BCWS, BCWP, AC
 strumenti/nuova.js         npm run nuova: prepara una nuova attività (non fa parte del sito)
 tests/                     controlli automatici (Playwright), non fanno parte del sito
 .github/workflows/         i controlli girano su GitHub a ogni push
+CLAUDE.md                  regole di lavoro con le issue (la to-do list del progetto sono le issue aperte del repo)
 ```
 
 ## Controlli automatici
