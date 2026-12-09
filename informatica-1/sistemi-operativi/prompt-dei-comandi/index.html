@@ -24,11 +24,11 @@ body.tg-act .trm .trm-p{min-width:0;font-weight:400;margin:0}
 <table class="cmdt"><tr><td>dir</td><td>mostra il contenuto della cartella corrente</td></tr><tr><td>cd cartella</td><td>entra in una cartella (<code>cd ..</code> sale, <code>cd \</code> va alla radice)</td></tr><tr><td>tree /f</td><td>albero delle cartelle, con i file</td></tr><tr><td>mkdir nome</td><td>crea una cartella (anche <code>md</code>)</td></tr><tr><td>rd nome</td><td>elimina una cartella vuota (<code>rd /s</code> anche piena)</td></tr><tr><td>copy file destinazione</td><td>copia un file</td></tr><tr><td>move file destinazione</td><td>sposta un file o una cartella</td></tr><tr><td>ren file nuovo</td><td>rinomina</td></tr><tr><td>del file</td><td>elimina un file</td></tr><tr><td>type file</td><td>mostra il testo di un file</td></tr><tr><td>cls, help</td><td>pulisce lo schermo, elenca i comandi</td></tr></table></section>
 <section id="s2" data-vivo data-t="2 Missioni"><h2>2. Missioni</h2><p class="lead">Ogni missione ricomincia da un albero nuovo. Appena il compito è svolto, compare il segno di spunta.</p><div class="mp" id="mp"></div><p class="q" id="mt"></p><div id="mis"></div><div class="row"><button class="btn sec" id="mis-r">Ricomincia questa missione</button><span class="msg" id="mis-m"></span></div></section>
 <section id="s3" data-t="3 Che comando è?"><h2>3. Che comando è?</h2><p class="lead">Toccate un comando e poi il gruppo a cui appartiene.</p><div id="sg"></div></section>
-<section id="s4" data-t="4 Allenatore"><h2>4. Allenatore</h2><p class="lead">Scegliete il tipo e il livello.</p><div id="all"></div></section>
+<section id="s4" data-t="4 Allenatore"><h2>4. Allenatore</h2><p class="lead">Scegliete il tipo e il livello.</p><figure class="schema" data-s="cd"></figure><div id="all"></div></section>
 <section id="s5" data-t="5 Caccia all'errore"><h2>5. Caccia all'errore</h2><p class="lead">Tre comandi per fare la stessa cosa: uno solo non funziona. Quale?</p><div id="hu"></div></section>
 <section id="ms-sec" data-t="Missione finale"><h2>Missione finale</h2><p class="lead">Dieci domande miste. Il tempo parte con il primo clic. Ogni domanda vale 1 punto se giusta al primo controllo.</p><div id="ms"></div></section><section id="res" data-t="Risultato"><h2>Risultato</h2><p id="who" class="lead"></p><table class="res" id="restab"></table><p class="msg" id="rmsg"></p></section>
 </main>
-<script src="../../../assets/giochi.js"></script>
+<script src="../../../assets/giochi.js"></script><script src="../../../assets/schemi.js"></script>
 <script src="../temi/filesystem.js"></script>
 <script src="../temi/prompt.js"></script>
 <script>

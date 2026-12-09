@@ -200,6 +200,44 @@ const SCHEMI = {
       [[0, '0 V', '0'], [0.5, '2,5 V', '512'], [1, '5 V', '1023']].map(([f, a, b]) => { const x = 80 + f * 480;
         const an = f === 1 ? 'end' : 'start', dx = f === 1 ? -6 : 6;
         return `<path class="sc-l sc-sottile" d="M${x} 62 L${x} 118" style="stroke-dasharray:5 5;opacity:.6"/><text class="sc-m" x="${x + dx}" y="76" style="text-anchor:${an};font-size:14px">${a}</text><text class="sc-m" x="${x + dx}" y="104" style="text-anchor:${an};font-size:14px">${b}</text>`; }).join('') }),
+  'for': () => {
+    const P = [['for (', ''], ['int i = 0', 'sc-c1'], ['; ', ''], ['i < 5', 'sc-c2'], ['; ', ''], ['i++', 'sc-c3'], [')', '']], cw = 13.2;
+    let x = (640 - P.reduce((n, [t]) => n + t.length, 0) * cw) / 2, s = '';
+    P.forEach(([t, c]) => { const w = t.length * cw; s += `<text class="sc-u ${c}" x="${x + w / 2}" y="36" style="white-space:pre">${t}</text>`;
+      if (c) s += `<path class="sc-l ${c}" d="M${x + 2} 58 L${x + 2} 66 L${x + w - 2} 66 L${x + w - 2} 58"/>`; x += w; });
+    s += [['partenza', 'eseguita una volta sola, prima del primo giro', 'sc-c1'], ['condizione', 'controllata prima di ogni giro: se è falsa il ciclo finisce', 'sc-c2'], ['passo', 'eseguito alla fine di ogni giro', 'sc-c3']]
+      .map(([n, d, c], i) => `<text class="sc-s ${c}" x="120" y="${96 + i * 26}" style="text-anchor:start;font-weight:700">${n}</text><text class="sc-s" x="210" y="${96 + i * 26}" style="text-anchor:start">${d}</text>`).join('');
+    return { w: 640, h: 170, nota: 'Le tre parti del for. Questo ciclo fa 5 giri, con i che vale 0, 1, 2, 3 e 4.', svg: s };
+  },
+  'variabili': () => {
+    const V = [['int', 'eta', '15', 'numero intero'], ['double', 'media', '7.5', 'numero con la virgola'], ['char', 'iniziale', "'A'", 'un carattere'], ['bool', 'promosso', 'true', 'vero o falso']];
+    return { w: 640, h: 160, nota: 'Una variabile è un cassetto con un nome: il tipo dice che cosa ci può stare dentro.',
+      svg: V.map(([t, n, v, d], i) => { const x = 85 + i * 157;
+        return `<rect class="sc-acc" x="${x - 62}" y="10" width="124" height="66" rx="10"/><text class="sc-u" x="${x}" y="44">${v}</text>` +
+          `<text class="sc-t" x="${x}" y="98" style="font-size:15px">${n}</text><text class="sc-s sc-c1" x="${x}" y="122" style="font-weight:700">${t}</text><text class="sc-s" x="${x}" y="142">${d}</text>`; }).join('') };
+  },
+  'riferimenti': () => {
+    const p = 'rf' + (++scN), C = ['', 'A', 'B', 'C'], cw = 86, ch = 32, x0 = 20, y0 = 20;
+    const V = { A1: '10', B1: '2', A2: '20', A3: '30', C1: '=A1*$B$1', C2: '=A2*$B$1', C3: '=A3*$B$1' }, K = { A1: 'sc-ev1', A2: 'sc-ev1', A3: 'sc-ev1', B1: 'sc-ev3', C1: 'sc-acc', C2: 'sc-acc', C3: 'sc-acc' };
+    let s = `<defs>${scFreccia(p, 'sc-pf')}</defs>`;
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { const x = x0 + c * cw - (c ? 0 : 0), y = y0 + r * ch, w = c ? cw : 40, xx = c ? x0 + 40 + (c - 1) * cw : x0, id = C[c] + r;
+      const h = !r || !c; s += `<rect class="${h ? 'sc-box' : (K[id] || 'sc-cella')}" x="${xx}" y="${y}" width="${w}" height="${ch}"/>`;
+      const t = !r ? C[c] : !c ? r : (V[id] || ''); if (t !== '') s += `<text class="sc-m" x="${xx + w / 2}" y="${y + ch / 2}" style="font-size:${h ? 13 : 12}px">${t}</text>`; }
+    s += `<path class="sc-l" d="M${x0 + 40 + 3 * cw + 10} ${y0 + ch * 1.5} C${x0 + 40 + 3 * cw + 40} ${y0 + ch * 1.5} ${x0 + 40 + 3 * cw + 40} ${y0 + ch * 3.5} ${x0 + 40 + 3 * cw + 14} ${y0 + ch * 3.5}" marker-end="url(#${p})"/><text class="sc-s" x="${x0 + 40 + 3 * cw + 48}" y="${y0 + ch * 2.5}" style="text-anchor:start">trascino in giù</text>`;
+    s += [['A1', 'relativo: copiando la formula cambia (A2, A3)', 'sc-c1'], ['$B$1', 'assoluto: il $ lo blocca, non cambia mai', 'sc-c3'], ['$A1  A$1', 'misti: si blocca solo la colonna o solo la riga', '']]
+      .map(([r, d, c], i) => `<text class="sc-m ${c}" x="30" y="${170 + i * 24}" style="text-anchor:start;font-size:14px">${r}</text><text class="sc-s" x="130" y="${170 + i * 24}" style="text-anchor:start">${d}</text>`).join('');
+    return { w: 640, h: 230, nota: 'Riferimenti relativi e assoluti: la formula scritta in C1 e copiata in C2 e C3.', svg: s };
+  },
+  'cd': () => {
+    const p = 'cd' + (++scN), F = c => `marker-end="url(#${p + c})"`, R = [['C:\\', 40, 30], ['Documenti', 100, 90], ['Scuola', 160, 150]];
+    return { w: 640, h: 200, nota: 'Muoversi tra le cartelle con cd: si scende scrivendo il nome della cartella, si sale di un livello con cd .. e si torna alla radice con cd \\.',
+      svg: `<defs>${scFreccia(p + 1, 'sc-pf1')}${scFreccia(p + 2, 'sc-pf2')}${scFreccia(p + 3, 'sc-pf3')}</defs><path class="sc-l sc-sottile" d="M60 46 L60 90 L96 90 M120 106 L120 150 L156 150"/>` +
+        R.map(([t, x, y]) => `<rect class="sc-box" x="${x}" y="${y - 15}" width="${t.length * 9 + 22}" height="30" rx="6"/><text class="sc-m" x="${x + 11}" y="${y}" style="text-anchor:start;font-size:14px">${t}</text>`).join('') +
+        [90, 150, 30].map(y => `<path class="sc-l sc-sottile" d="M${y === 30 ? 90 : y === 90 ? 210 : 240} ${y} L610 ${y}" style="stroke-dasharray:3 6;opacity:.45"/>`).join('') +
+        `<line class="sc-l sc-c1" x1="360" y1="96" x2="360" y2="142" ${F(1)}/><text class="sc-m sc-c1" x="370" y="120" style="text-anchor:start">cd Scuola</text>` +
+        `<line class="sc-l sc-c2" x1="480" y1="144" x2="480" y2="98" ${F(2)}/><text class="sc-m sc-c2" x="490" y="120" style="text-anchor:start">cd ..</text>` +
+        `<line class="sc-l sc-c3" x1="570" y1="144" x2="570" y2="38" ${F(3)}/><text class="sc-m sc-c3" x="580" y="90" style="text-anchor:start">cd \\</text>` };
+  },
   'pwm': () => {
     const T = 120;
     return { w: 640, h: 220, nota: 'Il PWM: l\'onda è sempre lunga uguale, cambia solo quanto resta accesa. È il duty cycle.',

@@ -2036,3 +2036,6 @@ text.sc-ca { fill: var(--tg-acc); } .sc-l.sc-ca { stroke: var(--tg-acc); }
 .sc-solco { fill: var(--tg-paper); stroke: var(--tg-line); }
 .sc-scala1 { fill: color-mix(in srgb, #3b82f6 35%, var(--tg-paper)); stroke: #3b82f6; stroke-width: 1.5; }
 .sc-scala2 { fill: color-mix(in srgb, #10b981 35%, var(--tg-paper)); stroke: #10b981; stroke-width: 1.5; }
+.sc-cella { fill: var(--tg-paper); stroke: var(--tg-line); stroke-width: 1; }
+.sc-ev1 { fill: color-mix(in srgb, #3b82f6 25%, var(--tg-paper)); stroke: #3b82f6; stroke-width: 1.5; }
+.sc-ev3 { fill: color-mix(in srgb, #f59e0b 25%, var(--tg-paper)); stroke: #f59e0b; stroke-width: 1.5; }
