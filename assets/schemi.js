@@ -276,6 +276,64 @@ const SCHEMI = {
       .map(([e, d, c], i) => `<text class="sc-m ${c}" x="40" y="${90 + i * 26}" style="text-anchor:start;font-size:15px">${e}</text><text class="sc-s" x="200" y="${90 + i * 26}" style="text-anchor:start">${d}</text>`).join('');
     return { w: 640, h: 160, nota: 'Divisione intera e resto: 17 palline in gruppi da 5.', svg: s };
   },
+  'javafx': () => ({ w: 640, h: 250, nota: 'In JavaFX ogni cosa sta dentro un\'altra: lo Stage (la finestra) contiene la Scene, la Scene contiene il layout, il layout contiene i controlli.',
+    svg: `<rect class="sc-box" x="10" y="10" width="620" height="230" rx="12"/><text class="sc-t" x="30" y="30" style="text-anchor:start;font-size:15px">Stage</text><text class="sc-s" x="96" y="30" style="text-anchor:start">la finestra</text>` +
+      `<rect class="sc-acc" x="30" y="46" width="580" height="180" rx="10"/><text class="sc-t" x="50" y="66" style="text-anchor:start;font-size:15px">Scene</text><text class="sc-s" x="112" y="66" style="text-anchor:start">il contenuto</text>` +
+      `<rect class="sc-ev1" x="50" y="82" width="540" height="130" rx="8"/><text class="sc-t sc-c1" x="70" y="100" style="text-anchor:start;font-size:15px;fill:#3b82f6">VBox</text><text class="sc-s" x="120" y="100" style="text-anchor:start">il layout: mette i figli in colonna</text>` +
+      `<rect class="sc-box" x="70" y="116" width="220" height="26" rx="5"/><text class="sc-m" x="80" y="129" style="text-anchor:start">Label: Nome</text>` +
+      `<rect class="sc-cella" x="70" y="148" width="220" height="26" rx="5"/><text class="sc-m" x="80" y="161" style="text-anchor:start;opacity:.6">TextField</text>` +
+      `<rect class="sc-ev3" x="70" y="180" width="110" height="26" rx="13"/><text class="sc-m" x="125" y="193">Button</text>` +
+      `<text class="sc-s" x="440" y="160">i controlli: Label, TextField, Button</text>` }),
+  'fxml': () => {
+    const p = 'fx' + (++scN), F = c => `marker-end="url(#${p + c})"`;
+    return { w: 640, h: 230, nota: 'Il file FXML descrive la finestra, il controller dice che cosa fare. Si collegano con fx:id (i controlli) e onAction (i metodi).',
+      svg: `<defs>${scFreccia(p + 1, 'sc-pf1')}${scFreccia(p + 2, 'sc-pf2')}</defs>` +
+        `<rect class="sc-box" x="10" y="10" width="270" height="200" rx="12"/><text class="sc-t" x="145" y="30" style="font-size:15px">Vista.fxml</text>` +
+        `<text class="sc-m" x="24" y="70" style="text-anchor:start;font-size:12px">&lt;TextField</text><text class="sc-m sc-c1" x="24" y="90" style="text-anchor:start;font-size:12px">  fx:id="campoNome"/&gt;</text>` +
+        `<text class="sc-m" x="24" y="130" style="text-anchor:start;font-size:12px">&lt;Button text="Aggiungi"</text><text class="sc-m sc-c2" x="24" y="150" style="text-anchor:start;font-size:12px">  onAction="#aggiungi"/&gt;</text>` +
+        `<rect class="sc-acc" x="360" y="10" width="270" height="200" rx="12"/><text class="sc-t" x="495" y="30" style="font-size:15px">Controller.java</text>` +
+        `<text class="sc-m" x="374" y="70" style="text-anchor:start;font-size:12px">@FXML</text><text class="sc-m sc-c1" x="374" y="90" style="text-anchor:start;font-size:12px">TextField campoNome;</text>` +
+        `<text class="sc-m" x="374" y="130" style="text-anchor:start;font-size:12px">@FXML</text><text class="sc-m sc-c2" x="374" y="150" style="text-anchor:start;font-size:12px">void aggiungi() { ... }</text>` +
+        `<line class="sc-l sc-c1" x1="224" y1="90" x2="366" y2="90" ${F(1)}/><line class="sc-l sc-c2" x1="216" y1="150" x2="370" y2="150" ${F(2)}/>` +
+        `<text class="sc-s sc-c1" x="320" y="76" style="font-weight:700">fx:id</text><text class="sc-s sc-c2" x="320" y="136" style="font-weight:700">onAction</text>` };
+  },
+  'classe-oggetti': () => {
+    const p = 'co' + (++scN), F = `marker-end="url(#${p})"`, O = [['s1', 'Anna', '7.5'], ['s2', 'Luca', '8.0']];
+    return { w: 640, h: 230, nota: 'La classe è lo stampo, gli oggetti sono le copie fatte con new: ognuno ha i suoi valori negli attributi.',
+      svg: `<defs>${scFreccia(p, 'sc-pf')}</defs><rect class="sc-acc" x="10" y="20" width="230" height="190" rx="10"/><text class="sc-t" x="125" y="42">Studente</text><path class="sc-l sc-sottile" d="M10 58 L240 58 M10 122 L240 122"/>` +
+        `<text class="sc-m sc-c1" x="24" y="80" style="text-anchor:start">- nome: String</text><text class="sc-m sc-c1" x="24" y="102" style="text-anchor:start">- media: double</text>` +
+        `<text class="sc-m sc-c2" x="24" y="144" style="text-anchor:start">+ Studente(nome)</text><text class="sc-m sc-c2" x="24" y="166" style="text-anchor:start">+ getMedia()</text><text class="sc-m sc-c2" x="24" y="188" style="text-anchor:start">+ setMedia(m)</text>` +
+        O.map(([n, a, m], i) => { const y = 20 + i * 104;
+          return `<line class="sc-l" x1="244" y1="115" x2="${396}" y2="${y + 43}" ${F}/><text class="sc-m" x="320" y="${i ? 158 : 74}" style="font-size:13px">new</text>` +
+            `<rect class="sc-box" x="400" y="${y}" width="230" height="86" rx="10"/><text class="sc-t" x="515" y="${y + 20}" style="font-size:15px">${n}: Studente</text>` +
+            `<text class="sc-m sc-c1" x="416" y="${y + 48}" style="text-anchor:start">nome = "${a}"</text><text class="sc-m sc-c1" x="416" y="${y + 70}" style="text-anchor:start">media = ${m}</text>`; }).join('') };
+  },
+  'lista': () => {
+    const C = (x, y, v, c) => `<rect class="${c}" x="${x}" y="${y}" width="44" height="40" rx="4"/><text class="sc-u" x="${x + 22}" y="${y + 21}" style="font-size:18px">${v}</text>`;
+    return { w: 640, h: 210, nota: 'L\'array ha una lunghezza fissa decisa con new; l\'ArrayList cresce e si accorcia con add e remove.',
+      svg: `<text class="sc-m" x="20" y="22" style="text-anchor:start;font-size:14px">int[] a = new int[4];</text>` + [5, 2, 8, 0].map((v, i) => C(20 + i * 46, 36, v, 'sc-box')).join('') + `<text class="sc-s" x="230" y="56" style="text-anchor:start">sempre 4 posti</text>` +
+        `<text class="sc-m sc-c2" x="20" y="112" style="text-anchor:start;font-size:14px">ArrayList&lt;Integer&gt; l = new ArrayList&lt;&gt;();</text>` + [5, 2, 8].map((v, i) => C(20 + i * 46, 126, v, 'sc-acc')).join('') +
+        `<rect class="sc-ev3" x="158" y="126" width="44" height="40" rx="4" style="stroke-dasharray:5 4"/><text class="sc-u sc-c3" x="180" y="147" style="font-size:18px">+</text>` +
+        `<text class="sc-m sc-c3" x="230" y="140" style="text-anchor:start;font-size:14px">l.add(7);</text><text class="sc-s" x="230" y="162" style="text-anchor:start">size() passa da 3 a 4</text>` };
+  },
+  'eccezione': () => {
+    const p = 'ec' + (++scN), L = [['main()', 'try { ... } catch (...)', 'sc-acc'], ['registra()', '', 'sc-box'], ['calcolaMedia()', 'qui nasce l\'eccezione', 'sc-ev3']];
+    return { w: 640, h: 220, nota: 'Un\'eccezione risale da un metodo a chi lo ha chiamato, finché non trova un catch che la gestisce. Se nessuno la cattura, il programma si ferma.',
+      svg: `<defs>${scFreccia(p, 'sc-pf3')}</defs>` + L.map(([n, s, c], i) => `<rect class="${c}" x="60" y="${14 + i * 66}" width="300" height="54" rx="8"/><text class="sc-m" x="80" y="${i ? 41 + i * 66 - (s ? 9 : 0) : 32}" style="text-anchor:start;font-size:15px">${n}</text>` + (s ? `<text class="sc-s" x="80" y="${i ? 50 + i * 66 : 54}" style="text-anchor:start">${s}</text>` : '')).join('') +
+        `<path class="sc-l sc-c3" d="M370 170 C470 170 470 104 370 104" marker-end="url(#${p})"/><path class="sc-l sc-c3" d="M370 104 C470 104 470 41 370 41" marker-end="url(#${p})"/>` +
+        `<text class="sc-s sc-c3" x="470" y="138" style="text-anchor:start;font-weight:700">risale</text><text class="sc-s sc-c3" x="470" y="72" style="text-anchor:start;font-weight:700">risale</text>` +
+        `<text class="sc-s sc-c2" x="470" y="24" style="text-anchor:start;font-weight:700">catturata qui</text>` };
+  },
+  'ereditarieta': () => {
+    const p = 'ed' + (++scN), F = `marker-end="url(#${p})"`;
+    const K = (x, y, n, a, c) => `<rect class="${c}" x="${x}" y="${y}" width="190" height="${30 + a.length * 22}" rx="8"/><text class="sc-t" x="${x + 95}" y="${y + 16}" style="font-size:15px">${n}</text>` +
+      a.map(([t, k], i) => `<text class="sc-m ${k}" x="${x + 14}" y="${y + 44 + i * 22}" style="text-anchor:start">${t}</text>`).join('');
+    return { w: 640, h: 230, nota: 'Cane e Gatto ereditano da Animale: hanno già nome e mangia(), ridefiniscono verso() a modo loro e possono aggiungere metodi nuovi.',
+      svg: `<defs>${scFreccia(p, 'sc-pfv')}</defs>` + K(225, 6, 'Animale', [['nome', ''], ['mangia()', ''], ['verso()', '']], 'sc-acc') +
+        K(40, 130, 'Cane', [['verso(): "Bau"', 'sc-c3'], ['riporta()', 'sc-c2']], 'sc-box') + K(410, 130, 'Gatto', [['verso(): "Miao"', 'sc-c3'], ['fusa()', 'sc-c2']], 'sc-box') +
+        `<path class="sc-l" d="M135 128 L135 112 L320 112 L320 104" ${F}/><path class="sc-l" d="M505 128 L505 112 L320 112"/>` +
+        `<text class="sc-s sc-c3" x="320" y="176" style="font-weight:700">ridefinito</text><text class="sc-s sc-c2" x="320" y="198" style="font-weight:700">nuovo</text>` };
+  },
   'pwm': () => {
     const T = 120;
     return { w: 640, h: 220, nota: 'Il PWM: l\'onda è sempre lunga uguale, cambia solo quanto resta accesa. È il duty cycle.',

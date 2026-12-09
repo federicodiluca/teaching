@@ -2041,3 +2041,4 @@ text.sc-ca { fill: var(--tg-acc); } .sc-l.sc-ca { stroke: var(--tg-acc); }
 .sc-ev3 { fill: color-mix(in srgb, #f59e0b 25%, var(--tg-paper)); stroke: #f59e0b; stroke-width: 1.5; }
 .sc-pallino1 { fill: #3b82f6; } .sc-pallino3 { fill: #f59e0b; }
 .sc-l.sc-c1 { fill: none; } rect.sc-l { fill: none; }
+.sc-pfv { fill: var(--tg-paper); stroke: var(--tg-ink); stroke-width: 1.2; }
