@@ -1,0 +1,51 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SQL: modificare i dati</title><meta name="description" content="INSERT, UPDATE e DELETE, chiavi primarie e vincoli di chiave esterna, provati dal vivo."><link rel="stylesheet" href="../../../assets/giochi.css"><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/teaching.css"><script src="../../../assets/catalogo.js" defer></script><script src="../../../assets/teaching.js" defer></script></head>
+<body class="tg-act" data-solo="1"><header><h1>SQL: modificare i dati</h1></header><nav id="nav"></nav><main>
+
+<section id="inizio" data-g="Inizio" data-t="Inizio"><div class="tg-cop"></div></section>
+
+<section id="g1" data-vivo data-g="Le modifiche dal vivo" data-t="Le modifiche dal vivo"><h2>Le modifiche dal vivo</h2><p class="lead">Lo stesso negozio online: adesso i dati si cambiano. Scrivete l'istruzione, premete «Esegui» e guardate la tabella: le righe nuove o cambiate si colorano. «Ricomincia la sfida» rimette a posto il database.</p><div id="sql"></div></section>
+<section id="g2" data-g="Funziona o si blocca?" data-t="Funziona o si blocca?"><h2>Funziona o si blocca?</h2><p class="lead">Il database ha la chiave primaria id in ogni tabella e le chiavi esterne ordini.cliente_id, righe.ordine_id e righe.prodotto_id. Che cosa succede con ogni operazione? Fate clic su una carta e poi sulla categoria giusta.</p><div id="srt"></div></section>
+<section id="g3" data-g="Caccia all'errore" data-t="Caccia all'errore"><h2>Caccia all'errore</h2><p class="lead">In ogni istruzione una sola riga è sbagliata: fate clic su quella.</p><div id="hunt"></div></section>
+<section id="qz1" data-g="Quiz" data-t="1 Vero o falso"><h2>Vero o falso?</h2><p class="lead">Scegliete e premete «Controlla». Dopo ogni risposta potete leggere la spiegazione.</p><div id="vf"></div></section>
+<section id="qz2" data-g="Quiz" data-t="2 Risposta multipla"><h2>Risposta multipla</h2><p class="lead">Scegliete una risposta e premete «Controlla».</p><div id="mc"></div></section>
+<section id="fin" data-g="Sfida finale" data-t="Sfida finale"><h2>Sfida finale</h2><p class="lead">Domande miste su tutto l'argomento, a tempo. Ogni domanda vale 1 punto se giusta al primo controllo.</p><div id="tot"></div></section>
+<section id="res" data-g="Risultato" data-t="Risultato"><h2>Risultato</h2><p id="who" class="lead"></p><table class="res" id="restab"></table><p class="msg" id="rmsg"></p></section>
+</main><script src="../../../assets/giochi.js"></script><script src="../../../assets/sql.js"></script><script src="../../../assets/diagrammi.js"></script><script src="../temi/basi.js"></script><script>
+const cacciaDa = L => () => { const h = pick(L); return { t: h[0], lines: h[1], bad: h[2], why: h[3] }; };
+
+const D = {
+  SORT: [
+    ["Inserire un cliente senza id (lo sceglie il database)", "ok"], ["Cambiare il prezzo di un prodotto", "ok"], ["Cancellare un prodotto che nessuno ha mai ordinato", "ok"], ["Cancellare le righe di un ordine", "ok"],
+    ["Inserire un prodotto con id 3, che c'è già", "pk"], ["Cambiare l'id di un cliente in uno già usato", "pk"],
+    ["Inserire un ordine per il cliente 99, che non esiste", "fk"], ["Cancellare un cliente che ha degli ordini", "fk"], ["Inserire una riga per il prodotto 50, che non esiste", "fk"]
+  ],
+  SORT_BK: [{ id: "ok", t: "Funziona", s: "nessun vincolo violato" }, { id: "pk", t: "Errore di chiave primaria", s: "il valore della chiave c'è già" }, { id: "fk", t: "Errore di chiave esterna", s: "si punterebbe a una riga che non esiste" }],
+  HUNT: [
+    ["Aumentare del 10% solo i monitor.", ["UPDATE prodotti", "SET prezzo = prezzo * 1.1", "WHERE categoria = Monitor"], 2, "Monitor è un testo: va tra apici, 'Monitor'. Senza apici il database lo cerca come colonna."],
+    ["Inserire la cliente Giulia Rinaldi di Bologna.", ["INSERT INTO clienti (nome, cognome, citta)", "VALUE ('Giulia', 'Rinaldi', 'Bologna')"], 1, "La parola è VALUES, al plurale."],
+    ["Cancellare il prodotto 6.", ["DELETE prodotti", "WHERE id = 6"], 0, "Si scrive DELETE FROM prodotti."],
+    ["Spostare il cliente 4 a Firenze.", ["UPDATE clienti", "SET citta = 'Firenze'", "WHERE citta = 'Roma'"], 2, "Così si spostano tutti i clienti di Roma: la condizione giusta è WHERE id = 4."],
+    ["Inserire il prodotto Tappetino a 7,90 euro.", ["INSERT INTO prodotti (nome, prezzo)", "VALUES ('Tappetino', 7,90)"], 1, "Nei numeri decimali si usa il punto: 7.90. Con la virgola sembrano due valori."]
+  ],
+  VF: [
+    ["UPDATE senza WHERE modifica tutte le righe della tabella.", true, "Per questo prima di eseguirlo conviene controllare la condizione."],
+    ["DELETE FROM clienti cancella la tabella clienti.", false, "Cancella tutte le righe, ma la tabella resta, vuota."],
+    ["Con INSERT si possono elencare solo alcune colonne: le altre restano NULL (o prendono il valore automatico).", true, "Per esempio l'id che sceglie il database."],
+    ["Il vincolo di chiave esterna impedisce di inserire un ordine per un cliente che non esiste.", true, "La chiave esterna deve sempre puntare a una riga vera."],
+    ["Per cancellare un ordine con delle righe si cancella prima l'ordine e poi le righe.", false, "Il contrario: prima le righe che lo usano, poi l'ordine."],
+    ["SET scorta = scorta - 1 diminuisce di uno la scorta.", true, "A destra si usa il valore vecchio della colonna."]
+  ],
+  MC: [
+    ["Quale istruzione aggiunge una riga?", ["INSERT", "UPDATE", "SELECT", "ALTER"], "INSERT", "UPDATE cambia righe che ci sono già."],
+    ["UPDATE prodotti SET scorta = 0 WHERE categoria = 'Audio' cambia…", ["la scorta dei prodotti Audio", "la scorta di tutti i prodotti", "la categoria dei prodotti", "niente"], "la scorta dei prodotti Audio", "WHERE sceglie le righe, SET cambia le colonne."],
+    ["Si prova a cancellare un cliente che ha degli ordini. Che cosa succede?", ["il database lo impedisce", "si cancellano anche gli ordini", "gli ordini restano senza cliente", "il cliente diventa NULL"], "il database lo impedisce", "È il vincolo di chiave esterna (salvo regole diverse, come ON DELETE CASCADE)."],
+    ["Due istruzioni nella stessa casella si separano con…", ["il punto e virgola", "la virgola", "AND", "un a capo"], "il punto e virgola", "Come in molti linguaggi, il ; chiude l'istruzione."]
+  ]
+};
+sqlLab($('#sql'), { db: SQL_NEGOZIO, sfide: SQ5_MODIFICHE }, 'Le modifiche dal vivo');
+SG('#srt', D.SORT, D.SORT_BK, 'Funziona o si blocca?');
+hunt($('#hunt'), cacciaDa(D.HUNT), 'Caccia all\'errore');
+quiz();
+const SFIDA = [...mcAll(), ...vfAll()];
+mission($('#tot'), SFIDA, 'Sfida finale', 10);
+</script></body></html>

@@ -1,0 +1,60 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dallo schema ER alle tabelle</title><meta name="description" content="Il modello logico: ogni entità diventa una tabella, le associazioni diventano chiavi esterne o tabelle in più."><link rel="stylesheet" href="../../../assets/giochi.css"><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/teaching.css"><script src="../../../assets/catalogo.js" defer></script><script src="../../../assets/teaching.js" defer></script></head>
+<body class="tg-act" data-solo="1"><header><h1>Dallo schema ER alle tabelle</h1></header><nav id="nav"></nav><main>
+
+<section id="inizio" data-g="Inizio" data-t="Inizio"><div class="tg-cop"></div></section>
+
+<section id="g1" data-vivo data-g="Le associazioni" data-t="Le associazioni"><h2>Dallo schema alle tabelle</h2><p class="lead">Ogni entità diventa una tabella. E le associazioni? Guardate le cardinalità e scegliete come diventano: una chiave esterna da una parte o dall'altra, oppure una tabella in più.</p><div id="tr"></div></section>
+<section id="g2" data-g="Le colonne" data-t="Le colonne"><h2>Che colonna è?</h2><p class="lead">Nelle tabelle del negozio: studenti(<u>id</u>, nome, classe_id), ordini(<u>id</u>, cliente_id, data), righe(<u>id</u>, ordine_id, prodotto_id, quantita). Fate clic su una colonna e poi sul suo ruolo.</p><div id="srt"></div></section>
+<section id="g3" data-g="Caccia all'errore" data-t="Caccia all'errore"><h2>Caccia all'errore</h2><p class="lead">In ogni schema logico una sola riga è sbagliata: fate clic su quella.</p><div id="hunt"></div></section>
+<section id="g4" data-g="Le regole" data-t="Le regole"><h2>Le regole, in ordine</h2><p class="lead">Mettete in ordine i passi per passare dallo schema ER alle tabelle, poi premete «Verifica».</p><div id="ord"></div></section>
+<section id="qz1" data-g="Quiz" data-t="1 Vero o falso"><h2>Vero o falso?</h2><p class="lead">Scegliete e premete «Controlla». Dopo ogni risposta potete leggere la spiegazione.</p><div id="vf"></div></section>
+<section id="qz2" data-g="Quiz" data-t="2 Risposta multipla"><h2>Risposta multipla</h2><p class="lead">Scegliete una risposta e premete «Controlla».</p><div id="mc"></div></section>
+<section id="fin" data-g="Sfida finale" data-t="Sfida finale"><h2>Sfida finale</h2><p class="lead">Domande miste su tutto l'argomento, a tempo. Ogni domanda vale 1 punto se giusta al primo controllo.</p><div id="tot"></div></section>
+<section id="res" data-g="Risultato" data-t="Risultato"><h2>Risultato</h2><p id="who" class="lead"></p><table class="res" id="restab"></table><p class="msg" id="rmsg"></p></section>
+</main><script src="../../../assets/giochi.js"></script><script src="../../../assets/sql.js"></script><script src="../../../assets/diagrammi.js"></script><script src="../temi/basi.js"></script><script>
+const cacciaDa = L => () => { const h = pick(L); return { t: h[0], lines: h[1], bad: h[2], why: h[3] }; };
+
+const D = {
+  SORT: [
+    ["studenti.id", "pk"], ["ordini.id", "pk"], ["righe.id", "pk"],
+    ["studenti.classe_id", "fk"], ["ordini.cliente_id", "fk"], ["righe.ordine_id", "fk"], ["righe.prodotto_id", "fk"],
+    ["studenti.nome", "x"], ["ordini.data", "x"], ["righe.quantita", "x"]
+  ],
+  SORT_BK: [{ id: "pk", t: "Chiave primaria", s: "distingue ogni riga" }, { id: "fk", t: "Chiave esterna", s: "punta alla chiave di un'altra tabella" }, { id: "x", t: "Colonna normale", s: "un dato e basta" }],
+  HUNT: [
+    ["Studente (0,1) Frequenta (0,N) Classe", ["classi(id, nome, aula)", "studenti(id, nome, cognome, classe_id → classi)", "classi(id, nome, aula, studente_id → studenti)"], 2, "Uno a molti: la chiave esterna va solo dalla parte del «1», cioè in studenti. In classi servirebbe una colonna per ogni studente."],
+    ["Libro (1,N) Scrive (1,N) Autore", ["libri(isbn, titolo, anno)", "autori(id, nome, cognome)", "libri(isbn, titolo, anno, autore_id → autori)"], 2, "Molti a molti: una chiave esterna in libri permetterebbe un solo autore. Serve la tabella scrive(isbn, autore_id)."],
+    ["Ordine (1,N) Contiene (0,N) Prodotto, con quantità", ["ordini(id, data, cliente_id → clienti)", "prodotti(id, nome, prezzo, quantita)", "righe(ordine_id → ordini, prodotto_id → prodotti, quantita)"], 1, "La quantità è dell'associazione: va nella tabella righe, non in prodotti."],
+    ["Dipendente (1,1) Lavora in (1,N) Reparto", ["reparti(codice, nome)", "dipendenti(matricola, nome, reparto_codice → reparti)", "dipendenti(matricola, nome, reparto_codice)"], 2, "La colonna c'è, ma senza il vincolo verso reparti non è una chiave esterna: il database accetterebbe un reparto che non esiste."],
+    ["Cliente (0,N) Effettua (1,1) Ordine", ["clienti(id, nome, citta)", "ordini(id, data, cliente_id → clienti)", "clienti(id, nome, citta, ordine_id → ordini)"], 2, "Ogni cliente ha tanti ordini: la chiave esterna va in ordini, dalla parte del «1»."]
+  ],
+  ORD: [
+    ["Ogni entità diventa una tabella", "Gli attributi diventano colonne."],
+    ["La chiave primaria dell'entità diventa la chiave primaria della tabella", "Si sottolinea nello schema logico."],
+    ["Le associazioni uno a molti diventano una chiave esterna", "Dalla parte della cardinalità massima 1."],
+    ["Le associazioni molti a molti diventano una tabella in più", "Con le due chiavi esterne e gli attributi dell'associazione."],
+    ["Si controllano i vincoli", "Ogni chiave esterna deve puntare a una chiave primaria che esiste."]
+  ],
+  VF: [
+    ["Nel modello logico ogni entità diventa una tabella.", true, "E ogni attributo diventa una colonna."],
+    ["In un'associazione uno a molti la chiave esterna va dalla parte del «molti».", false, "Va dalla parte della cardinalità massima 1: ogni studente punta alla sua unica classe."],
+    ["Un'associazione molti a molti diventa una tabella in più.", true, "Con le chiavi esterne verso le due tabelle."],
+    ["Una chiave esterna può valere NULL, se la cardinalità minima è 0.", true, "Per esempio lo studente appena iscritto, che non ha ancora la classe."],
+    ["Il vincolo di chiave esterna impedisce di cancellare una classe che ha ancora studenti.", true, "Altrimenti gli studenti punterebbero a una classe che non c'è più."],
+    ["La tabella di un'associazione molti a molti non può avere altre colonne oltre alle due chiavi esterne.", false, "Ci vanno anche gli attributi dell'associazione, come la quantità o la data."]
+  ],
+  MC: [
+    ["Studente (0,1) Frequenta (0,N) Classe. Dove va la chiave esterna?", ["in studenti", "in classi", "in una tabella in più", "in tutte e due"], "in studenti", "Uno a molti: dalla parte del «1»."],
+    ["Film (0,N) Proiezione (0,N) Sala, con data e ora. Quante tabelle servono?", ["3", "2", "1", "4"], "3", "Film, sale e la tabella proiezioni per l'associazione molti a molti."],
+    ["Che cos'è una chiave esterna?", ["una colonna che punta alla chiave primaria di un'altra tabella", "la chiave primaria di una tabella esterna al database", "una seconda chiave primaria", "una colonna che non può essere NULL"], "una colonna che punta alla chiave primaria di un'altra tabella", "Collega le righe di due tabelle."],
+    ["Nella tabella scrive(isbn, autore_id), quale può essere la chiave primaria?", ["la coppia isbn e autore_id", "solo isbn", "solo autore_id", "nessuna"], "la coppia isbn e autore_id", "Lo stesso libro ha più autori e lo stesso autore più libri: è la coppia a non ripetersi."]
+  ]
+};
+traduciLab($('#tr'), 'Dallo schema alle tabelle');
+SG('#srt', D.SORT, D.SORT_BK, 'Che colonna è?');
+hunt($('#hunt'), cacciaDa(D.HUNT), 'Caccia all\'errore');
+orderGame($('#ord'), asOrder(D.ORD), 'Le regole, in ordine', false);
+quiz();
+const SFIDA = [...mcAll(), ...vfAll()];
+mission($('#tot'), SFIDA, 'Sfida finale', 10);
+</script></body></html>

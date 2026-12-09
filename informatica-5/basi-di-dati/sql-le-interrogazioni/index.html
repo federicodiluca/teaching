@@ -1,0 +1,53 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SQL: le interrogazioni</title><meta name="description" content="SELECT, WHERE, ORDER BY, LIKE, DISTINCT e funzioni di gruppo, con le query eseguite dal vivo su un negozio online."><link rel="stylesheet" href="../../../assets/giochi.css"><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/teaching.css"><script src="../../../assets/catalogo.js" defer></script><script src="../../../assets/teaching.js" defer></script></head>
+<body class="tg-act" data-solo="1"><header><h1>SQL: le interrogazioni</h1></header><nav id="nav"></nav><main>
+
+<section id="inizio" data-g="Inizio" data-t="Inizio"><div class="tg-cop"></div></section>
+
+<section id="g1" data-vivo data-g="Le query dal vivo" data-t="Le query dal vivo"><h2>Le query dal vivo</h2><p class="lead">Il database di un negozio online, con clienti, prodotti, ordini e righe. Scrivete la query che risponde alla domanda e premete «Esegui»: vedete subito il risultato, o l'errore spiegato.</p><div id="sql"></div></section>
+<section id="g2" data-g="Che cosa restituisce?" data-t="Che cosa restituisce?"><h2>Che cosa restituisce?</h2><p class="lead">Leggete la query e prevedete il risultato senza eseguirla. Se vi servono, aprite le tabelle.</p><div id="pv"></div></section>
+<section id="g3" data-g="L'ordine delle clausole" data-t="L'ordine delle clausole"><h2>L'ordine delle clausole</h2><p class="lead">Mettete in ordine le parti di una SELECT come vanno scritte, poi premete «Verifica».</p><div id="ord"></div></section>
+<section id="g4" data-g="WHERE o HAVING?" data-t="WHERE o HAVING?"><h2>WHERE o HAVING?</h2><p class="lead">Ogni condizione va in WHERE (riga per riga) o in HAVING (sui gruppi, dopo GROUP BY)? Fate clic su una carta e poi sulla categoria giusta.</p><div id="srt"></div></section>
+<section id="qz1" data-g="Quiz" data-t="1 Vero o falso"><h2>Vero o falso?</h2><p class="lead">Scegliete e premete «Controlla». Dopo ogni risposta potete leggere la spiegazione.</p><div id="vf"></div></section>
+<section id="qz2" data-g="Quiz" data-t="2 Risposta multipla"><h2>Risposta multipla</h2><p class="lead">Scegliete una risposta e premete «Controlla».</p><div id="mc"></div></section>
+<section id="fin" data-g="Sfida finale" data-t="Sfida finale"><h2>Sfida finale</h2><p class="lead">Domande miste su tutto l'argomento, a tempo. Ogni domanda vale 1 punto se giusta al primo controllo.</p><div id="tot"></div></section>
+<section id="res" data-g="Risultato" data-t="Risultato"><h2>Risultato</h2><p id="who" class="lead"></p><table class="res" id="restab"></table><p class="msg" id="rmsg"></p></section>
+</main><script src="../../../assets/giochi.js"></script><script src="../../../assets/sql.js"></script><script src="../../../assets/diagrammi.js"></script><script src="../temi/basi.js"></script><script>
+const D = {
+  ORD: [
+    ["SELECT", "Le colonne (o le espressioni) da mostrare."],
+    ["FROM", "La tabella da cui si leggono le righe."],
+    ["WHERE", "Il filtro sulle righe."],
+    ["GROUP BY", "Le righe si raccolgono in gruppi."],
+    ["HAVING", "Il filtro sui gruppi."],
+    ["ORDER BY", "L'ordine del risultato."],
+    ["LIMIT", "Quante righe tenere."]
+  ],
+  SORT: [
+    ["prezzo < 50", "w"], ["categoria = 'Monitor'", "w"], ["citta = 'Roma'", "w"], ["nome LIKE 'M%'", "w"],
+    ["COUNT(*) >= 2", "h"], ["AVG(prezzo) > 50", "h"], ["SUM(quantita) > 3", "h"], ["MAX(prezzo) < 100", "h"]
+  ],
+  SORT_BK: [{ id: "w", t: "WHERE", s: "una condizione su ogni riga" }, { id: "h", t: "HAVING", s: "una condizione su un gruppo" }],
+  VF: [
+    ["SELECT * mostra tutte le colonne della tabella.", true, "L'asterisco vuol dire «tutte le colonne»."],
+    ["In SQL i testi si scrivono tra apici: 'Milano'.", true, "Senza apici Milano sarebbe il nome di una colonna."],
+    ["Per cercare i valori NULL si scrive WHERE colonna = NULL.", false, "Con NULL si usa IS NULL: il confronto con = non è mai vero."],
+    ["ORDER BY prezzo ordina dal più caro al più economico.", false, "Senza DESC l'ordine è crescente, dal più economico."],
+    ["COUNT(*) conta le righe.", true, "Anche quelle con dei NULL."],
+    ["WHERE può contenere COUNT, SUM e AVG.", false, "Le funzioni di gruppo vanno in HAVING (o nella SELECT)."],
+    ["LIKE 'M%' trova i testi che iniziano con M.", true, "Il simbolo % vale qualunque sequenza di caratteri."]
+  ],
+  MC: [
+    ["Quale query mostra i prodotti sotto i 20 euro?", ["SELECT * FROM prodotti WHERE prezzo < 20", "SELECT * FROM prodotti HAVING prezzo < 20", "SELECT prezzo < 20 FROM prodotti", "SELECT * WHERE prezzo < 20 FROM prodotti"], "SELECT * FROM prodotti WHERE prezzo < 20", "Prima FROM, poi WHERE con la condizione sulle righe."],
+    ["Che cosa fa DISTINCT?", ["toglie le righe ripetute dal risultato", "ordina il risultato", "conta le righe diverse", "cancella i doppioni dalla tabella"], "toglie le righe ripetute dal risultato", "Non modifica la tabella: cambia solo quello che si vede."],
+    ["SELECT AVG(prezzo) FROM prodotti restituisce…", ["una riga con un valore", "una riga per prodotto", "nessuna riga", "una riga per categoria"], "una riga con un valore", "Senza GROUP BY tutte le righe formano un unico gruppo."],
+    ["Per avere i tre prodotti più cari si scrive…", ["ORDER BY prezzo DESC LIMIT 3", "ORDER BY prezzo LIMIT 3", "LIMIT 3 ORDER BY prezzo DESC", "WHERE prezzo = MAX(prezzo) LIMIT 3"], "ORDER BY prezzo DESC LIMIT 3", "Prima si ordina dal più caro, poi si tengono le prime tre righe."]
+  ]
+};
+sqlLab($('#sql'), { db: SQL_NEGOZIO, sfide: SQ5_INTERROGAZIONI }, 'Le query dal vivo');
+mount($('#pv'), prevediSql, 'Che cosa restituisce?');
+orderGame($('#ord'), asOrder(D.ORD), 'L\'ordine delle clausole', false);
+SG('#srt', D.SORT, D.SORT_BK, 'WHERE o HAVING?');
+quiz();
+const SFIDA = [...mcAll(), ...vfAll(), ...Array(4).fill(prevediSql)];
+mission($('#tot'), SFIDA, 'Sfida finale', 10);
+</script></body></html>

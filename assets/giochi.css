@@ -1935,3 +1935,24 @@ select.mt.nasc, select.ml.nasc { display: none; }
 .dg-chk small { color: var(--tg-mute); font-weight: 400; }
 @media (max-width: 760px) { .dg-foglio { overflow-x: auto; touch-action: pan-x; } .dg-foglio svg { min-width: 720px; } }
 .dg-p, .dg-lab { touch-action: none; }
+
+/* ---------- basi di dati (informatica-5/basi-di-dati/temi/basi.js) ---------- */
+.tr-er { display: block; width: 100%; max-width: 640px; height: auto; margin: 6px auto 4px; }
+.tr-er text { font: 700 15px var(--tg-mono); fill: var(--tg-ink); text-anchor: middle; }
+.tr-er .tr-card { font-size: 14px; fill: var(--tg-acc); }
+.tr-ent { fill: color-mix(in srgb, #3b82f6 16%, var(--tg-paper)); stroke: #3b82f6; stroke-width: 2; }
+.tr-rel { fill: color-mix(in srgb, #f59e0b 18%, var(--tg-paper)); stroke: #f59e0b; stroke-width: 2; }
+.tr-lin { stroke: var(--tg-mute); stroke-width: 2; }
+.tr-ops { display: grid; gap: 8px; margin: 8px 0; }
+.tr-op { text-align: left; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--tg-line); background: var(--tg-paper); color: var(--tg-ink); font: 15px var(--tg-sans); cursor: pointer; }
+.tr-op:hover:not(:disabled) { border-color: var(--tg-acc); }
+.tr-op.ok { background: var(--tg-ok-soft); border-color: var(--tg-ok); }
+.tr-op.no { background: var(--tg-ko-soft); border-color: var(--tg-ko); animation: sh .35s; }
+.tr-op:disabled { opacity: .55; cursor: default; }
+.tr-tab { display: grid; gap: 6px; }
+.tr-tab code { display: block; padding: 8px 12px; border-radius: 8px; background: #0d1117; color: #e6edf3; font: 14px var(--tg-mono); overflow-wrap: anywhere; animation: sq-nuova 1s ease-out; }
+.tr-tab code b { color: #fbbf24; }
+.tr-tit { font: 500 11px var(--tg-mono); color: var(--tg-mute); text-transform: uppercase; letter-spacing: .08em; }
+.pv-sql { margin: 4px 0 8px; padding: 10px 14px; border-radius: 10px; background: #0d1117; color: #e6edf3; font: 15px/1.5 var(--tg-mono); white-space: pre-wrap; }
+.pv-tab summary { cursor: pointer; color: var(--tg-acc); font-weight: 600; margin: 4px 0; }
+.pv-tab .sq-scroll { max-height: 220px; }

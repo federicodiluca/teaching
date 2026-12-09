@@ -1,0 +1,67 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Il modello ER</title><meta name="description" content="Entità, attributi, chiavi, associazioni e cardinalità: dalla situazione reale allo schema ER, da costruire sul foglio."><link rel="stylesheet" href="../../../assets/giochi.css"><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/teaching.css"><script src="../../../assets/catalogo.js" defer></script><script src="../../../assets/teaching.js" defer></script></head>
+<body class="tg-act" data-solo="1"><header><h1>Il modello ER</h1></header><nav id="nav"></nav><main>
+
+<section id="inizio" data-g="Inizio" data-t="Inizio"><div class="tg-cop"></div></section>
+
+<section id="g1" data-g="Gli elementi" data-t="1 Entità, attributo o associazione?"><h2>Entità, attributo o associazione?</h2><p class="lead">Leggete ogni parola pensando a una scuola o a un negozio. Fate clic su una carta e poi sulla categoria giusta.</p><div id="srt"></div></section>
+<section id="g2" data-g="Gli elementi" data-t="2 Che cardinalità?"><h2>Che cardinalità?</h2><p class="lead">Leggete la frase e scegliete la cardinalità dell'entità in grassetto nell'associazione: quante volte, al minimo e al massimo, partecipa?</p><div id="card"></div></section>
+<section id="g3" data-vivo data-g="Lo schema ER" data-t="Lo schema ER"><h2>Lo schema ER</h2><p class="lead">Leggete la situazione e costruite lo schema: entità, associazioni, attributi con la chiave primaria e cardinalità. «Controlla» vi dice che cosa manca.</p><div id="er"></div></section>
+<section id="g4" data-g="Progettare" data-t="Progettare"><h2>Come si progetta uno schema</h2><p class="lead">Mettete in ordine i passi con cui si passa dalla situazione reale allo schema ER, poi premete «Verifica».</p><div id="ord"></div></section>
+<section id="qz1" data-g="Quiz" data-t="1 Vero o falso"><h2>Vero o falso?</h2><p class="lead">Scegliete e premete «Controlla». Dopo ogni risposta potete leggere la spiegazione.</p><div id="vf"></div></section>
+<section id="qz2" data-g="Quiz" data-t="2 Risposta multipla"><h2>Risposta multipla</h2><p class="lead">Scegliete una risposta e premete «Controlla».</p><div id="mc"></div></section>
+<section id="fin" data-g="Sfida finale" data-t="Sfida finale"><h2>Sfida finale</h2><p class="lead">Domande miste su tutto l'argomento, a tempo. Ogni domanda vale 1 punto se giusta al primo controllo.</p><div id="tot"></div></section>
+<section id="res" data-g="Risultato" data-t="Risultato"><h2>Risultato</h2><p id="who" class="lead"></p><table class="res" id="restab"></table><p class="msg" id="rmsg"></p></section>
+</main><script src="../../../assets/giochi.js"></script><script src="../../../assets/sql.js"></script><script src="../../../assets/diagrammi.js"></script><script src="../temi/basi.js"></script><script>
+const D = {
+  SORT: [
+    ["Studente", "e"], ["Prodotto", "e"], ["Libro", "e"], ["Reparto", "e"], ["Film", "e"],
+    ["cognome", "a"], ["prezzo", "a"], ["data di nascita", "a"], ["titolo", "a"], ["matricola", "a"],
+    ["Frequenta", "r"], ["Scrive", "r"], ["Contiene", "r"], ["Lavora in", "r"], ["Prende in prestito", "r"]
+  ],
+  SORT_BK: [{ id: "e", t: "Entità", s: "una cosa o una persona di cui si registrano dati" }, { id: "a", t: "Attributo", s: "un dato che descrive un'entità" }, { id: "r", t: "Associazione", s: "un legame tra entità, di solito un verbo" }],
+  CARD: [
+    ["Ogni <b>studente</b> frequenta una sola classe, e appena iscritto può non averla ancora.", "(0,1)"],
+    ["Ogni <b>voto</b> è ricevuto da uno e un solo studente.", "(1,1)"],
+    ["Un <b>cliente</b> può fare tanti ordini, ma anche nessuno.", "(0,N)"],
+    ["Ogni <b>libro</b> è scritto da almeno un autore, anche da più di uno.", "(1,N)"],
+    ["Ogni <b>reparto</b> ha almeno un dipendente, di solito molti.", "(1,N)"],
+    ["Un <b>dipendente</b> dirige al massimo un reparto, e quasi tutti non ne dirigono nessuno.", "(0,1)"],
+    ["Ogni <b>ordine</b> è effettuato da un solo cliente.", "(1,1)"],
+    ["Un <b>film</b> può essere proiettato in tante sale, o in nessuna se non è ancora uscito.", "(0,N)"],
+    ["Ogni <b>cittadino</b> maggiorenne ha esattamente una carta d'identità valida.", "(1,1)"],
+    ["Un <b>prodotto</b> può comparire in tanti ordini, ma anche in nessuno.", "(0,N)"]
+  ],
+  ORD: [
+    ["Leggere la situazione e sottolineare i nomi", "Le persone e le cose di cui servono dati sono le candidate a diventare entità."],
+    ["Scegliere le entità", "Si tengono solo quelle di cui si registrano più dati; le altre diventano attributi."],
+    ["Dare a ogni entità i suoi attributi", "I dati che si possono calcolare (media, totale) non si salvano."],
+    ["Scegliere la chiave primaria di ogni entità", "Un attributo, o più di uno, che distingue ogni istanza dalle altre."],
+    ["Trovare le associazioni tra le entità", "Di solito sono i verbi del testo: frequenta, scrive, contiene."],
+    ["Fissare le cardinalità", "Per ogni entità: quante volte partecipa all'associazione, al minimo e al massimo."]
+  ],
+  VF: [
+    ["Un'entità è un insieme di oggetti dello stesso tipo, di cui si registrano dati.", true, "Per esempio Studente: ogni studente è un'istanza dell'entità."],
+    ["La chiave primaria può avere lo stesso valore in due istanze diverse.", false, "La chiave serve proprio a distinguere ogni istanza: non si ripete mai."],
+    ["Un attributo come la media dei voti, che si può calcolare, di solito non si salva.", true, "Si calcola quando serve: salvarlo vorrebbe dire tenerlo sempre aggiornato."],
+    ["La cardinalità (0,N) vuol dire che l'entità partecipa almeno una volta.", false, "Lo 0 è il minimo: può anche non partecipare mai."],
+    ["Anche un'associazione può avere attributi.", true, "Per esempio la quantità in Contiene, o la data e l'ora in Proiezione."],
+    ["Tra le stesse due entità ci può essere una sola associazione.", false, "Dipendente e Reparto possono essere legati da Lavora in e anche da Dirige."],
+    ["In un'associazione uno a molti una delle due cardinalità massime è 1 e l'altra è N.", true, "Per esempio uno studente in una sola classe, una classe con tanti studenti."]
+  ],
+  MC: [
+    ["Nello schema ER il rombo rappresenta…", ["un'associazione", "un'entità", "un attributo", "una chiave"], "un'associazione", "Le entità sono rettangoli, gli attributi pallini, le associazioni rombi."],
+    ["Quale di questi è il miglior candidato a chiave primaria di Studente?", ["la matricola", "il cognome", "la data di nascita", "la classe"], "la matricola", "Cognomi e date si possono ripetere; la matricola è diversa per ogni studente."],
+    ["Libro (1,N) Scrive (1,N) Autore: che tipo di associazione è?", ["molti a molti", "uno a molti", "uno a uno", "nessuna delle tre"], "molti a molti", "Le due cardinalità massime sono N."],
+    ["Ogni ordine è di un solo cliente, un cliente ha tanti ordini. La cardinalità di Ordine è…", ["(1,1)", "(0,N)", "(1,N)", "(0,1)"], "(1,1)", "Ogni ordine partecipa una e una sola volta."],
+    ["Dove sta l'attributo «quantità» in Ordine, Contiene, Prodotto?", ["nell'associazione Contiene", "in Ordine", "in Prodotto", "in tutte e due le entità"], "nell'associazione Contiene", "La quantità dipende dalla coppia ordine e prodotto, non da uno solo dei due."]
+  ]
+};
+SG('#srt', D.SORT, D.SORT_BK, 'Entità, attributo o associazione?');
+const cardGen = () => { const [t, c] = pick(D.CARD); return { q: `<p>${t}</p>`, fields: [{ label: 'Cardinalità', kind: 'choice', exp: c, opts: shuffle(['(0,1)', '(1,1)', '(0,N)', '(1,N)']) }], sol: `<p>${c}: il primo numero è il minimo (0 se può non partecipare), il secondo il massimo (N se può partecipare tante volte).</p>`, sl: 'Spiegazione' }; };
+mount($('#card'), cardGen, 'Che cardinalità?');
+diagLab($('#er'), { tipo: 'er', sfide: ER5_SFIDE }, 'Lo schema ER');
+orderGame($('#ord'), asOrder(D.ORD), 'Come si progetta uno schema', false);
+quiz();
+const SFIDA = [...mcAll(), ...vfAll(), ...Array(4).fill(cardGen)];
+mission($('#tot'), SFIDA, 'Sfida finale', 10);
+</script></body></html>

@@ -1,0 +1,52 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SQL: JOIN e raggruppamenti</title><meta name="description" content="JOIN tra più tabelle, LEFT JOIN, GROUP BY, HAVING e sottoquery, sulle query dal vivo del negozio online."><link rel="stylesheet" href="../../../assets/giochi.css"><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/teaching.css"><script src="../../../assets/catalogo.js" defer></script><script src="../../../assets/teaching.js" defer></script></head>
+<body class="tg-act" data-solo="1"><header><h1>SQL: JOIN e raggruppamenti</h1></header><nav id="nav"></nav><main>
+
+<section id="inizio" data-g="Inizio" data-t="Inizio"><div class="tg-cop"></div></section>
+
+<section id="g1" data-vivo data-g="Le query dal vivo" data-t="Le query dal vivo"><h2>Le query dal vivo</h2><p class="lead">Lo stesso negozio online: adesso le domande chiedono dati che stanno in più tabelle. Scrivete la query e premete «Esegui».</p><div id="sql"></div></section>
+<section id="g2" data-g="Che cosa restituisce?" data-t="Che cosa restituisce?"><h2>Che cosa restituisce?</h2><p class="lead">Leggete la query e prevedete il risultato senza eseguirla. Se vi servono, aprite le tabelle.</p><div id="pv"></div></section>
+<section id="g3" data-g="Quale JOIN?" data-t="Quale JOIN?"><h2>INNER JOIN o LEFT JOIN?</h2><p class="lead">Per ogni richiesta: basta la JOIN normale o serve LEFT JOIN, che tiene anche le righe senza corrispondenza? Fate clic su una carta e poi sulla categoria giusta.</p><div id="srt"></div></section>
+<section id="g4" data-g="Caccia all'errore" data-t="Caccia all'errore"><h2>Caccia all'errore</h2><p class="lead">In ogni query una sola riga è sbagliata: fate clic su quella.</p><div id="hunt"></div></section>
+<section id="qz1" data-g="Quiz" data-t="1 Vero o falso"><h2>Vero o falso?</h2><p class="lead">Scegliete e premete «Controlla». Dopo ogni risposta potete leggere la spiegazione.</p><div id="vf"></div></section>
+<section id="qz2" data-g="Quiz" data-t="2 Risposta multipla"><h2>Risposta multipla</h2><p class="lead">Scegliete una risposta e premete «Controlla».</p><div id="mc"></div></section>
+<section id="fin" data-g="Sfida finale" data-t="Sfida finale"><h2>Sfida finale</h2><p class="lead">Domande miste su tutto l'argomento, a tempo. Ogni domanda vale 1 punto se giusta al primo controllo.</p><div id="tot"></div></section>
+<section id="res" data-g="Risultato" data-t="Risultato"><h2>Risultato</h2><p id="who" class="lead"></p><table class="res" id="restab"></table><p class="msg" id="rmsg"></p></section>
+</main><script src="../../../assets/giochi.js"></script><script src="../../../assets/sql.js"></script><script src="../../../assets/diagrammi.js"></script><script src="../temi/basi.js"></script><script>
+const cacciaDa = L => () => { const h = pick(L); return { t: h[0], lines: h[1], bad: h[2], why: h[3] }; };
+
+const D = {
+  SORT: [
+    ["Gli ordini con il cognome del cliente", "i"], ["Le righe d'ordine con il nome del prodotto", "i"], ["I clienti che hanno comprato un monitor", "i"], ["Il totale di ogni ordine", "i"],
+    ["Tutti i clienti, anche chi non ha ordinato", "l"], ["I prodotti mai venduti", "l"], ["Il numero di ordini di ogni cliente, zero compreso", "l"], ["Le classi senza studenti", "l"]
+  ],
+  SORT_BK: [{ id: "i", t: "JOIN", s: "solo le righe che hanno una corrispondenza" }, { id: "l", t: "LEFT JOIN", s: "anche le righe senza corrispondenza" }],
+  HUNT: [
+    ["Gli ordini con il cognome del cliente.", ["SELECT o.id, c.cognome", "FROM ordini o", "JOIN clienti c ON o.id = c.id"], 2, "La JOIN collega la chiave esterna alla chiave primaria: ON o.cliente_id = c.id."],
+    ["Quanti ordini ha fatto ogni cliente.", ["SELECT c.cognome, COUNT(*)", "FROM clienti c JOIN ordini o ON o.cliente_id = c.id", "ORDER BY c.cognome"], 2, "Manca il raggruppamento: serve GROUP BY c.id, c.cognome prima di ORDER BY."],
+    ["I clienti con più di un ordine.", ["SELECT c.cognome, COUNT(*)", "FROM clienti c JOIN ordini o ON o.cliente_id = c.id", "WHERE COUNT(*) > 1 GROUP BY c.cognome"], 2, "Una condizione su COUNT va in HAVING, dopo GROUP BY: GROUP BY c.cognome HAVING COUNT(*) > 1."],
+    ["I clienti che non hanno mai ordinato.", ["SELECT c.cognome", "FROM clienti c JOIN ordini o ON o.cliente_id = c.id", "WHERE o.id IS NULL"], 1, "Con la JOIN normale i clienti senza ordini spariscono: serve LEFT JOIN."],
+    ["Il totale di ogni ordine.", ["SELECT r.ordine_id, SUM(r.quantita * p.prezzo)", "FROM righe r JOIN prodotti p ON r.prodotto_id = p.id", "GROUP BY p.nome"], 2, "Il totale è per ordine: GROUP BY r.ordine_id."]
+  ],
+  VF: [
+    ["La JOIN normale (INNER) tiene solo le righe che hanno una corrispondenza nell'altra tabella.", true, "Le altre spariscono dal risultato."],
+    ["Con LEFT JOIN le colonne della tabella di destra valgono NULL quando non c'è corrispondenza.", true, "Per questo si cercano con IS NULL."],
+    ["La condizione dopo ON di solito confronta una chiave esterna con una chiave primaria.", true, "Per esempio o.cliente_id = c.id."],
+    ["Con GROUP BY ogni colonna della SELECT deve stare nel GROUP BY o dentro una funzione di gruppo.", true, "Altrimenti non si saprebbe quale valore mostrare per il gruppo."],
+    ["Una sottoquery dentro IN deve restituire una sola colonna.", true, "IN confronta un valore con un elenco di valori."],
+    ["Per unire tre tabelle serve una sola JOIN.", false, "Ne servono due: ogni JOIN aggiunge una tabella."]
+  ],
+  MC: [
+    ["Che cosa succede se si scrive una JOIN senza la condizione ON giusta?", ["si ottengono combinazioni di righe che non c'entrano", "il database dà sempre errore", "non succede niente", "si ottiene una riga sola"], "si ottengono combinazioni di righe che non c'entrano", "Il confronto sbagliato abbina righe a caso."],
+    ["Per avere la spesa di ogni cliente servono…", ["JOIN e GROUP BY", "solo WHERE", "solo ORDER BY", "DISTINCT"], "JOIN e GROUP BY", "La JOIN porta i dati insieme, GROUP BY li somma cliente per cliente."],
+    ["WHERE prezzo > (SELECT AVG(prezzo) FROM prodotti) trova…", ["i prodotti più cari della media", "il prezzo medio", "i prodotti con il prezzo medio", "un errore"], "i prodotti più cari della media", "La sottoquery calcola un valore, poi lo si confronta riga per riga."],
+    ["In clienti c LEFT JOIN ordini o, quali clienti compaiono?", ["tutti", "solo quelli con ordini", "solo quelli senza ordini", "nessuno"], "tutti", "LEFT JOIN tiene tutte le righe della tabella di sinistra."]
+  ]
+};
+sqlLab($('#sql'), { db: SQL_NEGOZIO, sfide: SQ5_JOIN }, 'Le query dal vivo');
+mount($('#pv'), prevediSql, 'Che cosa restituisce?');
+SG('#srt', D.SORT, D.SORT_BK, 'INNER JOIN o LEFT JOIN?');
+hunt($('#hunt'), cacciaDa(D.HUNT), 'Caccia all\'errore');
+quiz();
+const SFIDA = [...mcAll(), ...vfAll(), ...Array(3).fill(prevediSql)];
+mission($('#tot'), SFIDA, 'Sfida finale', 10);
+</script></body></html>
