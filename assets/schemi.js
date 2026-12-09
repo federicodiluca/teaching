@@ -794,6 +794,65 @@ const SCHEMI = {
       scCodice(24, 36, [[['&lt;xs:element name="studente"&gt;', 'sc-c3']], [['  &lt;xs:complexType&gt;', 'sc-c3']], '    &lt;xs:sequence&gt;', [['      &lt;xs:element name="nome" type="xs:string"/&gt;', 'sc-c1']], [['      &lt;xs:element name="voto" type="xs:int"/&gt;', 'sc-c1']], '    &lt;/xs:sequence&gt;', '  &lt;/xs:complexType&gt;', '&lt;/xs:element&gt;'], 22, 10) +
       `<text class="sc-s sc-c3" x="410" y="50" style="text-anchor:start;font-weight:700">tipo complesso</text><text class="sc-s" x="410" y="70" style="text-anchor:start">studente contiene</text><text class="sc-s" x="410" y="88" style="text-anchor:start">nome e voto, in ordine</text>` +
       `<text class="sc-s sc-c1" x="410" y="130" style="text-anchor:start;font-weight:700">tipi semplici</text><text class="sc-s" x="410" y="150" style="text-anchor:start">nome è una stringa,</text><text class="sc-s" x="410" y="168" style="text-anchor:start">voto un intero</text>` }),
+  'ciclo-gestione': () => {
+    const p = 'cg' + (++scN), F = `marker-end="url(#${p})"`, N = [['finanziamento', 'si trovano i soldi', 320, 30], ['investimento', 'si comprano i fattori', 540, 110], ['trasformazione', 'si produce', 320, 190], ['vendita', 'si incassa', 100, 110]];
+    return { w: 640, h: 225, nota: 'Le operazioni della gestione si ripetono in cerchio: con i ricavi della vendita si finanzia il ciclo successivo.',
+      svg: `<defs>${scFreccia(p, 'sc-pf')}</defs>` + N.map(([t, d, x, y], i) => `<rect class="${i % 2 ? 'sc-box' : 'sc-acc'}" x="${x - 85}" y="${y - 24}" width="170" height="48" rx="24"/><text class="sc-t" x="${x}" y="${y - 7}" style="font-size:14px">${t}</text><text class="sc-s" x="${x}" y="${y + 11}">${d}</text>`).join('') +
+        `<path class="sc-l" d="M410 40 Q520 50 540 82" ${F}/><path class="sc-l" d="M540 138 Q520 180 410 188" ${F}/><path class="sc-l" d="M230 188 Q120 180 100 138" ${F}/><path class="sc-l" d="M100 82 Q120 50 230 40" ${F}/>` };
+  },
+  'domanda-offerta': () => ({ w: 640, h: 230, nota: 'La domanda scende quando il prezzo sale, l\'offerta sale. Dove le due curve si incontrano ci sono il prezzo e la quantità di equilibrio.',
+    svg: `<path class="sc-l sc-sottile" d="M80 10 L80 200 L470 200"/><text class="sc-s" x="70" y="20" style="text-anchor:end">prezzo</text><text class="sc-s" x="470" y="216" style="text-anchor:end">quantità</text>` +
+      `<path class="sc-l sc-c1" d="M110 30 L440 180"/><path class="sc-l sc-c2" d="M110 180 L440 30"/><text class="sc-t sc-c1" x="452" y="184" style="text-anchor:start;fill:#3b82f6;font-size:15px">domanda</text><text class="sc-t" x="452" y="30" style="text-anchor:start;fill:#10b981;font-size:15px">offerta</text>` +
+      `<path class="sc-l sc-sottile sc-c3" d="M80 105 L275 105 L275 200" style="stroke-dasharray:5 5"/><circle class="sc-pallino3" cx="275" cy="105" r="7"/><text class="sc-s sc-c3" x="70" y="105" style="text-anchor:end;font-weight:700">P*</text><text class="sc-s sc-c3" x="275" y="216" style="font-weight:700">Q*</text><text class="sc-s sc-c3" x="290" y="92" style="text-anchor:start;font-weight:700">equilibrio</text>` }),
+  'organigramma': () => {
+    const B = (x, y, w, t, c) => `<rect class="${c}" x="${x - w / 2}" y="${y}" width="${w}" height="40" rx="6"/><text class="sc-t" x="${x}" y="${y + 20}" style="font-size:14px">${t}</text>`, X = [100, 253, 406, 559];
+    return { w: 640, h: 190, nota: 'Un organigramma con struttura funzionale: sotto la direzione, un\'area per ogni funzione aziendale. Ogni casella è una posizione, le linee dicono chi dipende da chi.',
+      svg: `<path class="sc-l sc-sottile" d="M320 54 L320 82 M${X[0]} 82 L${X[3]} 82 ${X.map(x => `M${x} 82 L${x} 104`).join(' ')} M${X[1]} 144 L${X[1]} 150"/>` + B(320, 14, 200, 'direzione generale', 'sc-acc') +
+        ['produzione', 'commerciale', 'amministrazione', 'personale'].map((t, i) => B(X[i], 104, 146, t, 'sc-box')).join('') + `<text class="sc-s" x="320" y="176">una linea per ogni rapporto di dipendenza</text>` };
+  },
+  'dato-informazione': () => ({ w: 640, h: 190, nota: 'Un dato da solo dice poco; elaborato e messo in un contesto diventa un\'informazione, che serve a decidere.',
+    svg: scCatena('di' + (++scN), [['dati', '120, 95, 143, 88'], ['elaborazione', 'media, confronto', 'sc-acc'], ['informazione', 'vendite in calo a marzo'], ['decisione', 'campagna sconti']], 20, 70) +
+      `<text class="sc-s" x="320" y="128">il sistema informativo raccoglie, conserva, elabora e distribuisce le informazioni</text>` }),
+  'requisiti': () => ({ w: 640, h: 200, nota: 'I requisiti utente dicono che cosa serve, con parole semplici; i requisiti di sistema dicono in dettaglio che cosa farà il software.',
+    svg: `<rect class="sc-box" x="10" y="10" width="300" height="180" rx="10"/><text class="sc-t" x="160" y="32" style="font-size:15px">requisito utente</text>` +
+      `<text class="sc-s" x="30" y="70" style="text-anchor:start;fill:var(--tg-ink)">«Il docente deve poter</text><text class="sc-s" x="30" y="92" style="text-anchor:start;fill:var(--tg-ink)">inserire i voti della classe.»</text><text class="sc-s" x="160" y="150">per il cliente: linguaggio naturale</text>` +
+      `<rect class="sc-acc" x="330" y="10" width="300" height="180" rx="10"/><text class="sc-t" x="480" y="32" style="font-size:15px">requisiti di sistema</text>` +
+      ['1. accesso con nome utente e password', '2. scelta della classe da un elenco', '3. voto da 1 a 10, anche con mezzi voti', '4. salvataggio con data e materia'].map((t, i) => `<text class="sc-s" x="346" y="${64 + i * 22}" style="text-anchor:start;fill:var(--tg-ink)">${t}</text>`).join('') +
+      `<text class="sc-s" x="480" y="172">per chi sviluppa: preciso e verificabile</text>` }),
+  'wbs': () => {
+    const B = (x, y, w, t, c) => `<rect class="${c}" x="${x - w / 2}" y="${y}" width="${w}" height="34" rx="6"/><text class="sc-m" x="${x}" y="${y + 17}" style="font-size:12px">${t}</text>`;
+    const L1 = [[110, '1 analisi'], [320, '2 sviluppo'], [530, '3 collaudo']], L2 = [[250, '2.1 database'], [390, '2.2 interfaccia']];
+    return { w: 640, h: 210, nota: 'La WBS scompone il progetto in parti sempre più piccole fino ai work package, abbastanza piccoli da stimarne tempi e costi. Ogni livello contiene il 100% del livello sopra.',
+      svg: `<path class="sc-l sc-sottile" d="M320 48 L320 64 M110 64 L530 64 M110 64 L110 80 M320 64 L320 80 M530 64 L530 80 M320 114 L320 130 M250 130 L390 130 M250 130 L250 146 M390 130 L390 146"/>` +
+        B(320, 14, 200, 'progetto: registro online', 'sc-acc') + L1.map(([x, t]) => B(x, 80, 140, t, 'sc-box')).join('') + L2.map(([x, t]) => B(x, 146, 130, t, 'sc-ev1')).join('') +
+        `<text class="sc-s sc-c1" x="320" y="198" style="font-weight:700">work package</text>` };
+  },
+  'cascata': () => {
+    const p = 'cs' + (++scN), F = ['analisi', 'progettazione', 'sviluppo', 'collaudo', 'rilascio', 'manutenzione'];
+    return { w: 640, h: 230, nota: 'Il modello a cascata: ogni fase parte quando la precedente è finita, e il suo risultato è il punto di partenza della successiva.',
+      svg: `<defs>${scFreccia(p, 'sc-pf')}</defs>` + F.map((t, i) => `<rect class="${i % 2 ? 'sc-box' : 'sc-acc'}" x="${10 + i * 100}" y="${10 + i * 34}" width="120" height="30" rx="6"/><text class="sc-m" x="${70 + i * 100}" y="${25 + i * 34}" style="font-size:12px">${t}</text>` +
+        (i < 5 ? `<path class="sc-l sc-sottile" d="M${130 + i * 100} ${25 + i * 34} L${150 + i * 100} ${25 + i * 34} L${150 + i * 100} ${40 + i * 34}" marker-end="url(#${p})"/>` : '')).join('') };
+  },
+  'matrice': () => {
+    const C = ['informatica', 'marketing', 'acquisti'], R = ['progetto A', 'progetto B'];
+    return { w: 640, h: 210, nota: 'La struttura a matrice: le persone restano nella loro funzione (colonne) ma lavorano anche per un progetto (righe), con due capi, il responsabile di funzione e il project manager.',
+      svg: C.map((t, i) => `<rect class="sc-ev1" x="${180 + i * 150}" y="10" width="140" height="190" rx="8" style="opacity:.8"/><text class="sc-t" x="${250 + i * 150}" y="28" style="font-size:14px">${t}</text>`).join('') +
+        R.map((t, r) => `<rect class="sc-ev3" x="20" y="${70 + r * 64}" width="610" height="44" rx="8" style="opacity:.75"/><text class="sc-t" x="90" y="${92 + r * 64}" style="font-size:14px">${t}</text>` +
+          C.map((_, i) => `<circle class="sc-acc" cx="${250 + i * 150}" cy="${92 + r * 64}" r="13"/>`).join('')).join('') };
+  },
+  'vincoli': () => ({ w: 640, h: 220, nota: 'Il triangolo dei vincoli: tempi, costi e ambito si tengono insieme; se ne cambia uno, cambiano anche gli altri, e ne risente la qualità al centro.',
+    svg: `<path class="sc-acc" d="M320 20 L150 190 L490 190 Z"/><text class="sc-t" x="320" y="135" style="font-size:15px">qualità</text>` +
+      `<text class="sc-t sc-c1" x="320" y="12" style="fill:#3b82f6;font-size:15px">ambito</text><text class="sc-t" x="130" y="206" style="fill:#10b981;font-size:15px">tempi</text><text class="sc-t" x="510" y="206" style="fill:#f59e0b;font-size:15px">costi</text>` +
+      `<text class="sc-s" x="560" y="80">più funzioni</text><text class="sc-s" x="560" y="98">vuol dire più tempo</text><text class="sc-s" x="560" y="116">o più soldi</text>` }),
+  'earned-value': () => {
+    const L = (d, c) => `<path class="sc-l ${c}" d="${d}"/>`;
+    return { w: 640, h: 220, nota: 'A metà progetto: BCWS è il lavoro previsto, BCWP il valore del lavoro fatto, ACWP quanto si è speso davvero. Qui si è in ritardo (BCWP sotto BCWS) e si spende troppo (ACWP sopra BCWP).',
+      svg: `<path class="sc-l sc-sottile" d="M60 10 L60 190 L480 190"/><text class="sc-s" x="52" y="18" style="text-anchor:end">€</text><text class="sc-s" x="480" y="206" style="text-anchor:end">tempo</text><path class="sc-l sc-sottile" d="M300 14 L300 190" style="stroke-dasharray:4 4"/><text class="sc-s" x="300" y="206">oggi</text>` +
+        L('M60 190 C160 170 300 110 460 30', 'sc-c1') + L('M60 190 C150 180 230 150 300 140', 'sc-c2') + L('M60 190 C140 170 230 110 300 90', 'sc-c3') +
+        `<text class="sc-m sc-c1" x="470" y="30" style="text-anchor:start">BCWS</text><text class="sc-m sc-c2" x="310" y="146" style="text-anchor:start">BCWP</text><text class="sc-m sc-c3" x="310" y="86" style="text-anchor:start">ACWP</text>` +
+        `<text class="sc-s" x="500" y="100" style="text-anchor:start">previsto</text><text class="sc-s" x="500" y="122" style="text-anchor:start">fatto</text><text class="sc-s" x="500" y="144" style="text-anchor:start">speso</text>` +
+        `<rect class="sc-ev1" x="486" y="92" width="8" height="16"/><rect x="486" y="114" width="8" height="16" style="fill:#10b981"/><rect class="sc-ev3" x="486" y="136" width="8" height="16"/>` };
+  },
   'pwm': () => {
     const T = 120;
     return { w: 640, h: 220, nota: 'Il PWM: l\'onda è sempre lunga uguale, cambia solo quanto resta accesa. È il duty cycle.',
