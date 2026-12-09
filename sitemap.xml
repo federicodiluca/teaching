@@ -43,6 +43,7 @@
   <url><loc>https://teaching.federicodiluca.com/informatica-4/interfacce-grafiche-con-javafx/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://teaching.federicodiluca.com/informatica-5/basi-di-dati/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://teaching.federicodiluca.com/informatica-2/funzioni-array-e-stringhe/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://teaching.federicodiluca.com/informatica-2/matrici-ricorsione-e-file/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://teaching.federicodiluca.com/informatica-1/computer-e-codici/numeri-e-basi/</loc><lastmod>2026-11-19</lastmod></url>
   <url><loc>https://teaching.federicodiluca.com/informatica-1/computer-e-codici/aritmetica-binaria/</loc><lastmod>2026-11-19</lastmod></url>
   <url><loc>https://teaching.federicodiluca.com/informatica-1/computer-e-codici/logica-e-tavole-di-verita/</loc><lastmod>2026-11-19</lastmod></url>
@@ -173,4 +174,7 @@
   <url><loc>https://teaching.federicodiluca.com/informatica-2/funzioni-array-e-stringhe/gli-array-in-cpp/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://teaching.federicodiluca.com/informatica-2/funzioni-array-e-stringhe/le-stringhe-in-cpp/</loc><lastmod>2026-12-09</lastmod></url>
   <url><loc>https://teaching.federicodiluca.com/informatica-2/funzioni-array-e-stringhe/le-struct-in-cpp/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://teaching.federicodiluca.com/informatica-2/matrici-ricorsione-e-file/le-matrici-in-cpp/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://teaching.federicodiluca.com/informatica-2/matrici-ricorsione-e-file/la-ricorsione-in-cpp/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://teaching.federicodiluca.com/informatica-2/matrici-ricorsione-e-file/i-file-di-testo-in-cpp/</loc><lastmod>2026-12-09</lastmod></url>
 </urlset>

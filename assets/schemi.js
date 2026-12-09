@@ -915,6 +915,31 @@ const SCHEMI = {
     return { w: 700, h: 150, nota: 'Il fronte di salita: si conta solo quando la lettura passa da 0 a 1. Qui il pulsante resta premuto per più giri, ma le pressioni sono 3.',
       svg: `<defs>${scFreccia('fr1', 'sc-pf')}</defs><text class="sc-s" x="50" y="24">premuto</text><text class="sc-s" x="50" y="74">rilasciato</text><text class="sc-s" x="50" y="126">conta</text><path class="sc-l sc-c1" style="fill:none" d="${p}"/>` + f };
   },
+  'matrice': () => {
+    const m = [[4, 7, 1, 9], [2, 8, 5, 3], [6, 0, 7, 2]], x0 = 150, y0 = 40, c = 64, h = 44;
+    let s = '';
+    for (let j = 0; j < 4; j++) s += `<text class="sc-s sc-c3" x="${x0 + j * c + c / 2}" y="${y0 - 12}">col ${j}</text>`;
+    m.forEach((r, i) => { s += `<text class="sc-s sc-c1" x="${x0 - 40}" y="${y0 + i * h + h / 2 + 4}">riga ${i}</text>`;
+      r.forEach((v, j) => { const on = i === 1 && j === 2; s += `<rect class="${on ? 'sc-acc' : 'sc-cella'}" x="${x0 + j * c}" y="${y0 + i * h}" width="${c}" height="${h}" rx="4"/><text class="sc-t" x="${x0 + j * c + c / 2}" y="${y0 + i * h + h / 2 + 5}">${v}</text>`; }); });
+    s += scCodice(440, 70, [[['int ', 'sc-c1'], ['m[3][4];', '']], '', [['m[', ''], ['1', 'sc-c1'], ['][', ''], ['2', 'sc-c3'], ['] vale 5', '']]], 26, 15);
+    return { w: 640, h: 190, nota: 'Una matrice è una tabella: il primo indice sceglie la riga, il secondo la colonna. Entrambi partono da 0.', svg: s };
+  },
+  'ricorsione': () => {
+    const n = 4, w = 150; let s = `<defs>${scFreccia('ri1', 'sc-pf')}</defs>`, r = 1;
+    for (let k = n; k >= 1; k--) { const i = n - k, x = 20 + i * 40, y = 10 + i * 54, h = 38;
+      s += scBox(x, y, w, h, `fatt(${k})`, '', k === 1 ? 'sc-acc' : 'sc-box');
+      if (k > 1) s += `<line class="sc-l" x1="${x + 60}" y1="${y + h + 1}" x2="${x + 60}" y2="${y + 52}" marker-end="url(#ri1)"/>`;
+      s += `<text class="sc-s" x="${x + w + 120}" y="${y + 25}">${k === 1 ? 'caso base: restituisce 1' : `${k} x fatt(${k - 1})`}</text>`; }
+    const v = [24, 6, 2, 1];
+    v.forEach((x, i) => { const y = 10 + i * 54 + 25; s += `<text class="sc-t sc-c2" x="${560}" y="${y}">= ${x}</text>`; });
+    s += `<line class="sc-l sc-c2" x1="600" y1="180" x2="600" y2="30" marker-end="url(#ri1)"/><text class="sc-s sc-c2" x="620" y="110" style="writing-mode:vertical-rl">ritorno</text>`;
+    return { w: 640, h: 214, nota: 'La ricorsione: fatt(4) chiama fatt(3), che chiama fatt(2)... fino al caso base. Poi i risultati tornano su.', svg: s };
+  },
+  'file-flussi': () => ({ w: 640, h: 150, nota: 'Il programma parla con i file attraverso i flussi: ofstream per scrivere, ifstream per leggere. Servono #include <fstream>.',
+    svg: `<defs>${scFreccia('ff1', 'sc-pf')}</defs>` + scBox(20, 20, 170, 80, 'programma', 'variabili in RAM') + scBox(450, 20, 170, 80, 'voti.txt', 'sul disco', 'sc-acc') +
+      `<line class="sc-l sc-c3" x1="195" y1="42" x2="444" y2="42" marker-end="url(#ff1)"/><text class="sc-m sc-c3" x="320" y="32" style="font-size:13px">ofstream f &lt;&lt; x</text>` +
+      `<line class="sc-l sc-c1" x1="444" y1="82" x2="195" y2="82" marker-end="url(#ff1)"/><text class="sc-m sc-c1" x="320" y="104" style="font-size:13px">ifstream f &gt;&gt; x</text>` +
+      `<text class="sc-s" x="320" y="136">ios::app aggiunge in fondo invece di riscrivere</text>` }),
   'pwm': () => {
     const T = 120;
     return { w: 640, h: 220, nota: 'Il PWM: l\'onda è sempre lunga uguale, cambia solo quanto resta accesa. È il duty cycle.',
