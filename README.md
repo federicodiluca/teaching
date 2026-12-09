@@ -18,6 +18,7 @@ senza installare nulla, senza account e senza raccogliere dati degli studenti.
 | | C e C++ | Dall'algoritmo al codice · Primi passi in C++ · La selezione in C++ · L'iterazione in C++ |
 | | Arduino | Arduino ed elettronica · Arduino: output e input digitali · Arduino: sensori, PWM e attuatori |
 | | Office automation | Fogli di calcolo · Documenti e presentazioni |
+| Informatica, 2° anno | C++: funzioni, array e stringhe | Le funzioni in C++ · Gli array in C++ · Le stringhe in C++ · Le struct in C++ |
 | Informatica, 3° anno | Java: le basi | Da C++ a Java · Tipi, variabili e input · Selezione e cicli in Java |
 | | Metodi, array e stringhe | I metodi · Gli array · Le stringhe |
 | Informatica, 4° anno | Programmazione a oggetti | Classi e oggetti · Ereditarietà e polimorfismo · ArrayList ed eccezioni |

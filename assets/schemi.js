@@ -878,6 +878,35 @@ const SCHEMI = {
       `<rect class="sc-box" x="330" y="10" width="300" height="190" rx="10"/><text class="sc-t" x="480" y="30" style="font-size:15px">realtà aumentata</text>` +
       `<rect class="sc-acc" x="420" y="46" width="120" height="110" rx="12"/><rect x="430" y="56" width="100" height="90" rx="4" style="fill:color-mix(in srgb,#10b981 25%,var(--tg-paper))"/><path d="M430 146 L460 106 L485 126 L505 96 L530 146 Z" style="fill:#10b981;opacity:.6"/>` +
       `<rect class="sc-ev3" x="470" y="66" width="52" height="24" rx="5"/><text class="sc-m" x="496" y="78" style="font-size:10px">info</text><text class="sc-s" x="480" y="176">telefono: il mondo vero più oggetti digitali</text>` }),
+  'funzione-cpp': () => {
+    const P = [['int', 'sc-c1'], [' ', ''], ['somma', 'sc-c2'], ['(', ''], ['int a, int b', 'sc-c3'], [') {', '']], cw = 13.2;
+    let x = 140, s = '';
+    P.forEach(([t, c]) => { const w = t.length * cw; s += `<text class="sc-u ${c}" x="${x + w / 2}" y="30" style="white-space:pre">${t}</text>`;
+      if (c) s += `<path class="sc-l ${c}" d="M${x + 2} 50 L${x + 2} 58 L${x + w - 2} 58 L${x + w - 2} 50"/>`; x += w; });
+    s += scCodice(140, 84, [[['    return ', 'sc-ca'], ['a + b;', '']], '}'], 26, 22).replace(/font-size:22px/g, 'font-size:22px;font-weight:700');
+    s += [['tipo restituito', 'int, double, bool... oppure void se non restituisce niente', 'sc-c1'], ['nome', 'si usa per chiamarla: somma(3, 4)', 'sc-c2'], ['parametri', 'ricevono una copia degli argomenti (con & un riferimento)', 'sc-c3'], ['return', 'restituisce il valore e termina la funzione', 'sc-ca']]
+      .map(([n, d, c], i) => `<text class="sc-s ${c}" x="20" y="${150 + i * 24}" style="text-anchor:start;font-weight:700${c === 'sc-ca' ? ';fill:var(--tg-acc)' : ''}">${n}</text><text class="sc-s" x="140" y="${150 + i * 24}" style="text-anchor:start">${d}</text>`).join('');
+    return { w: 640, h: 235, nota: 'Le parti di una funzione C++.', svg: s };
+  },
+  'array-cpp': () => {
+    const V = [7, 3, 9, 1, 5], x0 = 170, cw = 64;
+    return { w: 640, h: 180, nota: 'int a[5]: cinque posti dello stesso tipo, uno dopo l\'altro. Gli indici vanno da 0 a 4: a[5] è già fuori dall\'array.',
+      svg: `<text class="sc-m" x="${x0 - 14}" y="55" style="text-anchor:end;font-size:16px">a</text>` + V.map((v, i) => `<rect class="${i === 2 ? 'sc-acc sc-evid' : 'sc-box'}" x="${x0 + i * cw}" y="30" width="${cw}" height="50" rx="4"/><text class="sc-u" x="${x0 + i * cw + cw / 2}" y="56">${v}</text><text class="sc-m sc-c1" x="${x0 + i * cw + cw / 2}" y="98">${i}</text>`).join('') +
+        `<rect class="sc-box sc-tratt" x="${x0 + 5 * cw}" y="30" width="${cw}" height="50" rx="4" style="opacity:.5"/><text class="sc-m sc-c3" x="${x0 + 5.5 * cw}" y="56" style="font-size:12px">a[5] ✗</text>` +
+        `<text class="sc-s sc-c1" x="${x0 - 14}" y="98" style="text-anchor:end;font-weight:700">indice</text>` +
+        scCodice(x0, 132, [[['int a[5] = {7, 3, 9, 1, 5};', '']], [['a[2]', 'sc-c2'], [' vale 9', '']]], 24, 15) };
+  },
+  'stringa-cpp': () => {
+    const S = 'CIAO MONDO', x0 = 90, cw = 46;
+    return { w: 640, h: 190, nota: 'Una string è una fila di caratteri numerati da 0; s[i] è un char, tra apici singoli.',
+      svg: [...S].map((c, i) => `<rect class="${i === 5 ? 'sc-acc sc-evid' : i < 4 ? 'sc-ev1' : 'sc-box'}" x="${x0 + i * cw}" y="20" width="${cw}" height="48" rx="4"/><text class="sc-u" x="${x0 + i * cw + cw / 2}" y="45">${c === ' ' ? '␣' : c}</text><text class="sc-m" x="${x0 + i * cw + cw / 2}" y="84" style="opacity:.75">${i}</text>`).join('') +
+        scCodice(x0, 120, [[['s.substr(0, 4)', 'sc-c1'], [' vale "CIAO"', '']], [['s[5]', 'sc-c2'], [" vale 'M'", '']], [['s.length()', ''], [' vale 10', '']]], 26, 15) };
+  },
+  'struct': () => ({ w: 640, h: 210, nota: 'Una struct mette insieme dati di tipo diverso che descrivono la stessa cosa. Ai campi si arriva con il punto.',
+    svg: `<rect class="sc-box" x="10" y="10" width="290" height="190" rx="10"/>` +
+      scCodice(24, 40, [[['struct ', 'sc-c3'], ['Studente {', '']], [['    string ', 'sc-c1'], ['nome;', '']], [['    int ', 'sc-c1'], ['classe;', '']], [['    double ', 'sc-c1'], ['media;', '']], '};'], 28, 15) +
+      `<rect class="sc-acc" x="340" y="10" width="290" height="190" rx="10"/><text class="sc-t" x="485" y="32" style="font-size:15px">Studente s</text>` +
+      [['s.nome', '"Anna"'], ['s.classe', '2'], ['s.media', '7.5']].map(([k, v], i) => `<rect class="sc-cella" x="360" y="${52 + i * 46}" width="250" height="38" rx="6"/><text class="sc-m sc-c2" x="374" y="${71 + i * 46}" style="text-anchor:start;font-size:14px">${k}</text><text class="sc-m" x="596" y="${71 + i * 46}" style="text-anchor:end;font-size:14px">${v}</text>`).join('') }),
   'pwm': () => {
     const T = 120;
     return { w: 640, h: 220, nota: 'Il PWM: l\'onda è sempre lunga uguale, cambia solo quanto resta accesa. È il duty cycle.',
