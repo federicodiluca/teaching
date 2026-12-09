@@ -1,0 +1,99 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Accessibilità</title><meta name="description" content="Pagine che si usano anche senza vedere o senza mouse: testi alternativi, etichette, titoli in ordine, pulsanti veri, link chiari e contrasto."><link rel="stylesheet" href="../../../assets/giochi.css"><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/teaching.css"><script src="../../../assets/catalogo.js" defer></script><script src="../../../assets/teaching.js" defer></script></head>
+<body class="tg-act" data-solo="1"><header><h1>Accessibilità</h1></header><nav id="nav"></nav><main>
+
+<section id="inizio" data-g="Inizio" data-t="Inizio"><div class="tg-cop"></div></section>
+<section id="g1" data-g="Per tutti" data-t="1 Aiuta o ostacola?"><h2>Aiuta o ostacola?</h2><p class="lead">Una pagina accessibile si usa anche con un lettore di schermo, con la sola tastiera o con la vista che non aiuta. Fate clic su una carta e poi sulla categoria giusta.</p><div id="srt"></div></section>
+<section id="g2" data-g="Per tutti" data-t="2 Che cosa si usa?"><h2>Che cosa si usa?</h2><p class="lead">Leggete che cosa serve e scegliete l'elemento o l'attributo giusto.</p><div id="pr"></div></section>
+<section id="g3" data-g="Per tutti" data-t="3 Caccia all'errore"><h2>Caccia all'errore</h2><p class="lead">In ogni pezzo di codice c'è una riga che rende la pagina difficile da usare per qualcuno. Fate clic sulla riga sbagliata.</p><div id="hunt"></div></section>
+<section id="lb" data-vivo data-g="Laboratorio" data-t="Laboratorio"><h2>Laboratorio</h2><p class="lead">Correggete il codice a sinistra: i controlli sotto si spuntano da soli quando la pagina diventa accessibile. Provate anche a usare l'anteprima solo con la tastiera, con il tasto Tab.</p><div id="lab"></div></section>
+<section id="qz1" data-g="Quiz" data-t="1 Vero o falso"><h2>Vero o falso?</h2><p class="lead">Scegliete e premete «Controlla». Dopo ogni risposta potete leggere la spiegazione.</p><div id="vf"></div></section>
+<section id="qz2" data-g="Quiz" data-t="2 Risposta multipla"><h2>Risposta multipla</h2><p class="lead">Scegliete una risposta e premete «Controlla».</p><div id="mc"></div></section>
+<section id="fin" data-g="Sfida finale" data-t="Sfida finale"><h2>Sfida finale</h2><p class="lead">Domande miste su tutto l'argomento, a tempo. Ogni domanda vale 1 punto se giusta al primo controllo.</p><div id="tot"></div></section>
+<section id="res" data-g="Risultato" data-t="Risultato"><h2>Risultato</h2><p id="who" class="lead"></p><table class="res" id="restab"></table><p class="msg" id="rmsg"></p></section>
+</main><script src="../../../assets/giochi.js"></script><script src="../../../assets/codice.js"></script><script>
+const D = {
+  SORT: [
+    ["Un testo alternativo che descrive il grafico", "s"], ["Ogni campo del modulo ha la sua etichetta", "s"], ["I titoli vanno da h1 a h2 a h3 senza saltare", "s"], ["Il link dice dove porta: «Il regolamento d'istituto»", "s"], ["Il focus si vede quando si usa il tasto Tab", "s"],
+    ["Testo grigio chiaro su sfondo bianco", "n"], ["Un div con onclick al posto di un pulsante", "n"], ["Tre link che dicono tutti «clicca qui»", "n"], ["Gli errori del modulo segnalati solo con il colore rosso", "n"], ["Un video senza sottotitoli", "n"]
+  ],
+  SORT_BK: [{ id: "s", t: "Aiuta", s: "la pagina si usa anche senza vedere o senza mouse" }, { id: "n", t: "Ostacola", s: "qualcuno resta fuori" }],
+  PR: [
+    ["descrivere un'immagine a chi non la vede", "alt", "il lettore di schermo legge il testo alternativo"],
+    ["collegare un'etichetta al suo campo", "label for", "for ha lo stesso valore dell'id del campo; cliccando l'etichetta si va nel campo"],
+    ["dire in che lingua è la pagina", "lang", "si mette su html: il lettore di schermo sceglie la pronuncia giusta"],
+    ["dare un nome a un pulsante che ha solo un'icona", "aria-label", "il nome viene letto al posto dell'icona"],
+    ["un elemento che si clicca per fare un'azione", "button", "si raggiunge con Tab e si attiva con Invio e Spazio, senza codice in più"],
+    ["nascondere ai lettori di schermo un'icona solo decorativa", "aria-hidden", "con aria-hidden=\"true\" l'elemento non viene letto"],
+    ["le celle di intestazione di una tabella", "th", "il lettore di schermo le ripete quando legge le celle"],
+    ["la parte principale della pagina", "main", "chi usa il lettore di schermo può saltarci direttamente"]
+  ],
+  PR_OPTS: ["alt", "label for", "lang", "aria-label", "button", "aria-hidden", "th", "main"],
+  HUNT: [
+    ["Il modulo di iscrizione", ['<form>', '  <label for="nome">Nome</label>', '  <input id="nome" type="text">', '  <input id="mail" type="email" placeholder="Email">', '  <button>Iscriviti</button>', '</form>'], 3, "Il campo dell'email non ha un'etichetta: il placeholder sparisce quando si scrive e non sempre viene letto."],
+    ["La galleria", ['<figure>', '  <img src=\"classe.jpg\" alt="La 3A in gita a Firenze">', '  <figcaption>Gita di aprile</figcaption>', '</figure>', '<img src=\"logo.png\">'], 4, "Manca alt: il lettore di schermo legge il nome del file. Se l'immagine è decorativa si scrive alt=\"\"."],
+    ["I titoli dell'articolo", ['<h1>Il riciclo a scuola</h1>', '<h2>Perché farlo</h2>', '<p>…</p>', '<h4>Come si fa</h4>', '<p>…</p>'], 3, "Da h2 si salta a h4: i livelli dei titoli non devono saltare, chi naviga per titoli si perde."],
+    ["Il menu", ['<nav>', '  <a href=\"orari.html\">Orari delle lezioni</a>', '  <a href=\"mensa.html\">Il menu della mensa</a>', '  <a href=\"circolari.html\">Clicca qui</a>', '</nav>'], 3, "«Clicca qui» non dice dove porta: chi scorre l'elenco dei link sente solo «clicca qui»."],
+    ["Il pulsante del menu", ['<header>', '  <div class="menu" onclick="apri()">☰</div>', '  <h1>La scuola</h1>', '</header>'], 1, "Un div non si raggiunge con Tab e non ha un nome: serve <button aria-label=\"Apri il menu\">."],
+    ["La pagina", ['<!DOCTYPE html>', '<html>', '<head>', '  <meta charset="utf-8">', '  <title>Orari</title>', '</head>'], 1, "Manca lang=\"it\": il lettore di schermo legge l'italiano con la pronuncia sbagliata."],
+    ["La tabella dei voti", ['<table>', '  <tr><td>Materia</td><td>Voto</td></tr>', '  <tr><td>Storia</td><td>7</td></tr>', '</table>'], 1, "La riga di intestazione usa td: servono th, così il lettore di schermo sa che cosa è ogni colonna."]
+  ],
+  VF: [
+    ["L'accessibilità serve solo a chi non vede.", false, "Serve a chi usa solo la tastiera, a chi vede poco, a chi non sente, a chi è in movimento con il telefono: a tutti."],
+    ["alt=\"\" va bene per un'immagine solo decorativa.", true, "Con alt vuoto il lettore di schermo la salta; senza alt leggerebbe il nome del file."],
+    ["Il placeholder può sostituire l'etichetta di un campo.", false, "Sparisce quando si scrive e spesso ha poco contrasto: serve sempre una label."],
+    ["Un button si può usare con la tastiera senza scrivere codice in più.", true, "Si raggiunge con Tab e si attiva con Invio e Spazio; un div no."],
+    ["Il colore da solo basta per segnalare un errore.", false, "Chi non distingue i colori non lo vede: serve anche un testo o un'icona."],
+    ["Per il testo normale il contrasto minimo consigliato è 4.5 a 1.", true, "È il livello AA delle linee guida WCAG."],
+    ["outline: none sul focus rende la pagina più accessibile.", false, "Toglie l'unico segno di dove si è con la tastiera: se si cambia, va sostituito con un altro stile ben visibile."]
+  ],
+  MC: [
+    ["Che alt scrivete per il logo della scuola che porta alla home?", ["Home page dell'istituto", "logo.png", "immagine", "un'immagine del logo"], "Home page dell'istituto", "Un'immagine dentro un link descrive dove porta il link."],
+    ["Quale ordine di titoli è corretto?", ["h1, h2, h3, h2", "h1, h3, h2", "h2, h1, h4", "h1, h1, h4"], "h1, h2, h3, h2", "Si può tornare su (da h3 a h2) ma non saltare scendendo."],
+    ["Quale testo di link è più accessibile?", ["Scarica il programma di storia (PDF)", "Clicca qui", "Qui", "Link"], "Scarica il programma di storia (PDF)", "Dice dove porta anche letto da solo, fuori dal testo."],
+    ["Che cosa fa il tasto Tab in una pagina?", ["sposta il focus sull'elemento successivo che si può usare", "apre un nuovo tab", "ricarica la pagina", "scorre la pagina in basso"], "sposta il focus sull'elemento successivo che si può usare", "Link, pulsanti e campi si raggiungono con Tab, nell'ordine del codice."],
+    ["Quale coppia di colori ha più contrasto?", ["nero su bianco", "grigio chiaro su bianco", "giallo su bianco", "blu scuro su nero"], "nero su bianco", "Il contrasto è massimo tra nero e bianco: 21 a 1."]
+  ]
+};
+SG('#srt', D.SORT, D.SORT_BK, 'Aiuta o ostacola?');
+const prGen = scGen(D.PR, D.PR_OPTS, 'Che cosa si usa per', 'Elemento o attributo');
+mount($('#pr'), prGen, 'Che cosa si usa?');
+hunt($('#hunt'), () => { const x = pick(D.HUNT); return { t: x[0], lines: x[1], bad: x[2], why: x[3] }; }, 'Caccia all\'errore');
+laboratorio($('#lab'), [
+  { nome: 'Le immagini', t: 'Il grafico mostra gli iscritti alla scuola, cresciuti negli ultimi tre anni: dategli un <b>testo alternativo</b> che lo descriva. L\'onda viola è solo <b>decorativa</b>: dategli <code>alt=""</code>.',
+    html: '<h1>Gli iscritti</h1>\n<img class="grafico" src=\"iscritti.svg\">\n<img class="onda" src=\"onda.svg\">\n', edit: ['html'],
+    controlli: [['il grafico ha un alt che lo descrive (almeno tre parole)', d => { const i = d.querySelector('img.grafico'); return !!i && (i.getAttribute('alt') || '').trim().split(/\s+/).length >= 3; }],
+      ['l\'onda ha alt vuoto', d => { const i = d.querySelector('img.onda'); return !!i && i.getAttribute('alt') === ''; }]],
+    sol: { html: '<h1>Gli iscritti</h1>\n<img class="grafico" src=\"iscritti.svg\" alt="Grafico: gli iscritti sono cresciuti in ognuno degli ultimi tre anni">\n<img class="onda" src=\"onda.svg\" alt="">\n' } },
+  { nome: 'Le etichette', t: 'I campi hanno solo il placeholder. Aggiungete a ognuno una <code>&lt;label&gt;</code> collegata con <code>for</code> e <code>id</code>.',
+    html: '<form>\n  <input id="nome" type="text" placeholder="Nome">\n  <input id="mail" type="email" placeholder="Email">\n  <button>Iscriviti</button>\n</form>\n', edit: ['html'],
+    controlli: [['il campo del nome ha un\'etichetta', d => { const i = d.getElementById('nome'); return !!i && i.labels.length > 0 && i.labels[0].textContent.trim().length > 0; }],
+      ['il campo dell\'email ha un\'etichetta', d => { const i = d.getElementById('mail'); return !!i && i.labels.length > 0 && i.labels[0].textContent.trim().length > 0; }]],
+    sol: { html: '<form>\n  <label for="nome">Nome</label>\n  <input id="nome" type="text">\n  <label for="mail">Email</label>\n  <input id="mail" type="email">\n  <button>Iscriviti</button>\n</form>\n' } },
+  { nome: 'I titoli in ordine', t: 'Sistemate i livelli dei titoli: <b>un solo h1</b> in cima e poi livelli che <b>non saltano</b> scendendo (da h2 si va a h3, non a h4).',
+    html: '<h2>Il riciclo a scuola</h2>\n<h1>Perché farlo</h1>\n<p>Meno rifiuti e meno spreco.</p>\n<h4>Come si fa</h4>\n<p>Quattro bidoni in ogni corridoio.</p>\n<h4>Chi controlla</h4>\n<p>Gli studenti a turno.</p>\n', edit: ['html'],
+    controlli: [['c\'è un solo h1', d => d.querySelectorAll('h1').length === 1],
+      ['il primo titolo è l\'h1', d => { const h = d.querySelector('h1,h2,h3,h4,h5,h6'); return !!h && h.tagName === 'H1'; }],
+      ['nessun salto di livello', d => { const l = [...d.querySelectorAll('h1,h2,h3,h4,h5,h6')].map(h => +h.tagName[1]); return l.length >= 4 && l.every((v, i) => i === 0 || v <= l[i - 1] + 1); }]],
+    sol: { html: '<h1>Il riciclo a scuola</h1>\n<h2>Perché farlo</h2>\n<p>Meno rifiuti e meno spreco.</p>\n<h2>Come si fa</h2>\n<p>Quattro bidoni in ogni corridoio.</p>\n<h3>Chi controlla</h3>\n<p>Gli studenti a turno.</p>\n' } },
+  { nome: 'Un pulsante vero', t: 'Il «pulsante» è un <code>div</code>: con la tastiera non si raggiunge. Trasformatelo in un <code>&lt;button&gt;</code> che funzioni allo stesso modo (stesso <code>id</code>).',
+    html: '<div id="invia" class="btn">Invia</div>\n<p id="esito"></p>\n', edit: ['html'],
+    js: 'document.getElementById("invia").addEventListener("click", () => {\n  document.getElementById("esito").textContent = "Inviato!";\n});\n',
+    controlli: [['#invia è un button', d => { const b = d.getElementById('invia'); return !!b && b.tagName === 'BUTTON'; }],
+      ['si raggiunge con Tab', d => { const b = d.getElementById('invia'); return !!b && b.tabIndex >= 0; }],
+      ['cliccandolo compare «Inviato!»', d => { const b = d.getElementById('invia'); if (!b) return false; b.click(); return d.getElementById('esito').textContent === 'Inviato!'; }]],
+    sol: { html: '<button id="invia" class="btn">Invia</button>\n<p id="esito"></p>\n' } },
+  { nome: 'Link che si capiscono', t: 'Tutti i link dicono «clicca qui». Riscrivete i testi perché dicano <b>dove portano</b>, anche letti da soli (almeno due parole ciascuno).',
+    html: '<p>Per gli orari delle lezioni <a href=\"orari.html\">clicca qui</a>.</p>\n<p>Il menu della mensa: <a href=\"mensa.html\">clicca qui</a>.</p>\n<p>Le circolari sono <a href=\"circolari.html\">qui</a>.</p>\n', edit: ['html'],
+    controlli: [['nessun link dice «clicca qui» o «qui»', d => [...d.querySelectorAll('a')].every(a => !/^(clicca )?qui$/i.test(a.textContent.trim()))],
+      ['ogni link ha almeno due parole', d => { const a = [...d.querySelectorAll('a')]; return a.length === 3 && a.every(x => x.textContent.trim().split(/\s+/).length >= 2); }]],
+    sol: { html: '<p>Leggete <a href=\"orari.html\">gli orari delle lezioni</a>.</p>\n<p>Ecco <a href=\"mensa.html\">il menu della mensa</a>.</p>\n<p>Leggete <a href=\"circolari.html\">le circolari</a>.</p>\n' } },
+  { nome: 'Il contrasto', t: 'Il testo dell\'avviso si legge a fatica. Cambiate il suo <code>color</code> perché il contrasto con lo sfondo arrivi almeno a <b>4.5 a 1</b>.',
+    html: '<p class="avviso">Domani l\'ingresso è alle 9.</p>\n', edit: ['css'],
+    css: '.avviso {\n  background: #fffbeb;\n  color: #fbbf24;\n  padding: 12px;\n  font-size: 18px;\n}\n',
+    controlli: [['contrasto almeno 4.5 a 1', d => { const s = getComputedStyle(d.querySelector('.avviso')); const L = c => { const v = c.match(/[\d.]+/g).slice(0, 3).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }; const a = L(s.color), b = L(s.backgroundColor); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 4.5; }],
+      ['lo sfondo resta chiaro', d => getComputedStyle(d.querySelector('.avviso')).backgroundColor === 'rgb(255, 251, 235)']],
+    sol: { css: '.avviso {\n  background: #fffbeb;\n  color: #92400e;\n  padding: 12px;\n  font-size: 18px;\n}\n' } }
+], 'Laboratorio di accessibilità');
+quiz();
+mission($('#tot'), [...mcAll(), ...vfAll(), prGen, prGen, prGen], 'Sfida finale', 12);
+</script></body></html>

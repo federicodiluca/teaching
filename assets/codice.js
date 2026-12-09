@@ -124,7 +124,7 @@ function traccia(el,gen,label='Passo passo'){const st=stat(label);let ex,P,k,mod
    così possono premere pulsanti e scrivere nei campi senza toccare l'anteprima.
    Ogni funzione riceve (doc, win, log) e restituisce true se il controllo è superato.
    Le funzioni vengono copiate nell'iframe come testo: devono usare solo i loro argomenti.
-   log = elenco dei testi scritti con console.log. Aiuti per i controlli: stile(doc, 'selettore', 'proprietà').
+   log = elenco dei testi scritti con console.log. Aiuti per i controlli: stile(doc, 'selettore', 'proprietà'), rett(doc, 'selettore') (i rettangoli degli elementi).
    Punti: una sfida vale 1 se la si completa senza aprire la soluzione. */
 function laboratorio(el,sfide,label='Laboratorio'){const st=stat(label),id='lab'+Math.random().toString(36).slice(2);let n=0,cod,fatti={},timer,ultimo='';
  const PARTI=[['html','HTML'],['css','CSS'],['js','JavaScript']];
@@ -154,6 +154,7 @@ function laboratorio(el,sfide,label='Laboratorio'){const st=stat(label),id='lab'
    ['log','info','warn','error'].forEach(function(k){var o=console[k];console[k]=function(){var t=testo(arguments);log.push(t);P('log',(k==='error'?'✖ ':k==='warn'?'⚠ ':'')+t);o&&o.apply(console,arguments)}});
    window.onerror=function(m,u,r){P('log','✖ Errore'+(r?' alla riga '+r:'')+': '+m)};
    window.stile=function(doc,sel,pr){var e=doc.querySelector(sel);return e?getComputedStyle(e).getPropertyValue(pr).trim():''};
+   window.rett=function(doc,sel){return Array.prototype.map.call(doc.querySelectorAll(sel),function(e){return e.getBoundingClientRect()})};
    window.__controlla=function(){var C=[${ctl}],r=C.map(function(f){try{return !!f(document,window,log)}catch(e){return false}});P('chk',r)};
    ${chk?"window.addEventListener('load',function(){setTimeout(__controlla,30)});":''}})()<\/script>`;
   const js=cod.js?`<script>${cod.js.replace(/<\/script/gi,'<\\/script')}\n<\/script>`:'';

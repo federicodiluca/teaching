@@ -1,0 +1,102 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Transizioni e animazioni</title><meta name="description" content="transition e i suoi tempi, transform (scale, rotate, translate), @keyframes e animation, le funzioni di temporizzazione."><link rel="stylesheet" href="../../../assets/giochi.css"><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/teaching.css"><script src="../../../assets/catalogo.js" defer></script><script src="../../../assets/teaching.js" defer></script></head>
+<body class="tg-act" data-solo="1"><header><h1>Transizioni e animazioni</h1></header><nav id="nav"></nav><main>
+
+<section id="inizio" data-g="Inizio" data-t="Inizio"><div class="tg-cop"></div></section>
+<section id="g1" data-g="Transition o animation" data-t="1 Transition o animation?"><h2>Transition o animation?</h2><p class="lead">Una <code>transition</code> anima il passaggio tra due stati, quando qualcosa cambia (per esempio con <code>:hover</code>). Una <code>animation</code> segue i fotogrammi di <code>@keyframes</code> e parte da sola. Fate clic su una carta e poi sulla categoria giusta.</p><div id="srt"></div></section>
+<section id="g2" data-g="Transition o animation" data-t="2 Le proprietà"><h2>Le proprietà</h2><p class="lead">Leggete che cosa serve e scegliete la risposta: «Altro esercizio» ne propone un altro.</p><div id="pr"></div></section>
+<section id="g3" data-vivo data-g="La curva del tempo" data-t="La curva del tempo"><h2>La curva del tempo</h2><p class="lead">Le tre palline fanno lo stesso percorso nello stesso tempo, ma con una funzione di temporizzazione diversa: cambia come distribuiscono la velocità. Guardatele bene e riconoscetele.</p><div id="cv"></div></section>
+<section id="lb" data-vivo data-g="Laboratorio" data-t="Laboratorio"><h2>Laboratorio</h2><p class="lead">Scrivete il CSS a sinistra: l'anteprima si aggiorna mentre scrivete e i controlli sotto si spuntano da soli. Passate con il mouse sugli elementi dell'anteprima per provare le transizioni.</p><div id="lab"></div></section>
+<section id="qz1" data-g="Quiz" data-t="1 Vero o falso"><h2>Vero o falso?</h2><p class="lead">Scegliete e premete «Controlla». Dopo ogni risposta potete leggere la spiegazione.</p><div id="vf"></div></section>
+<section id="qz2" data-g="Quiz" data-t="2 Risposta multipla"><h2>Risposta multipla</h2><p class="lead">Scegliete una risposta e premete «Controlla».</p><div id="mc"></div></section>
+<section id="fin" data-g="Sfida finale" data-t="Sfida finale"><h2>Sfida finale</h2><p class="lead">Domande miste su tutto l'argomento, a tempo. Ogni domanda vale 1 punto se giusta al primo controllo.</p><div id="tot"></div></section>
+<section id="res" data-g="Risultato" data-t="Risultato"><h2>Risultato</h2><p id="who" class="lead"></p><table class="res" id="restab"></table><p class="msg" id="rmsg"></p></section>
+</main><script src="../../../assets/giochi.js"></script><script src="../../../assets/codice.js"></script><script src="../temi/css.js"></script><script>
+const D = {
+  SORT: [
+    ["Il pulsante cambia colore piano quando ci passate sopra", "t"], ["Il menu si apre scivolando quando lo cliccate", "t"], ["La carta si ingrandisce un po' al passaggio del mouse", "t"], ["Il campo del modulo si colora quando lo selezionate", "t"],
+    ["La rotellina di caricamento che gira senza fermarsi", "a"], ["Il cuore che batte continuamente", "a"], ["Il titolo che entra da sinistra appena si apre la pagina", "a"], ["La pallina che rimbalza avanti e indietro", "a"]
+  ],
+  SORT_BK: [{ id: "t", t: "transition", s: "da uno stato all'altro, quando qualcosa cambia" }, { id: "a", t: "animation", s: "fotogrammi di @keyframes, parte da sola" }],
+  PR: [
+    ["far durare il cambiamento mezzo secondo", "transition-duration: 0.5s", "la durata si scrive in s o in ms"],
+    ["far partire il cambiamento dopo un secondo", "transition-delay: 1s", "il ritardo aspetta prima di iniziare"],
+    ["animare solo il colore di sfondo", "transition-property: background-color", "le altre proprietà cambiano di colpo"],
+    ["ingrandire un elemento del 20%", "transform: scale(1.2)", "scale moltiplica le dimensioni senza spostare gli altri elementi"],
+    ["ruotare un elemento di un giro intero", "transform: rotate(360deg)", "un giro è 360 gradi"],
+    ["spostare un elemento di 50px a destra", "transform: translateX(50px)", "translate sposta senza toccare il resto della pagina"],
+    ["ripetere un'animazione per sempre", "animation-iteration-count: infinite", "senza infinite l'animazione si fa una volta sola"],
+    ["far tornare indietro l'animazione a ogni giro", "animation-direction: alternate", "un giro avanti, uno indietro"],
+    ["definire i fotogrammi di un'animazione", "@keyframes", "dentro si scrive from/to o le percentuali"],
+    ["far restare l'elemento come all'ultimo fotogramma", "animation-fill-mode: forwards", "senza, alla fine torna come prima"]
+  ],
+  VF: [
+    ["Una transition parte da sola appena si apre la pagina.", false, "Parte solo quando una proprietà cambia valore, per esempio con :hover o con JavaScript."],
+    ["Con ease-out l'elemento rallenta verso la fine.", true, "Parte veloce e frena all'arrivo: è la scelta più naturale per le cose che entrano."],
+    ["transform: scale(1.1) sposta anche gli elementi vicini.", false, "transform non cambia il layout: gli altri elementi restano dove sono."],
+    ["In @keyframes, from vuol dire 0% e to vuol dire 100%.", true, "Si possono anche mescolare con altre percentuali, per esempio 50%."],
+    ["animation: gira 2s linear infinite ripete l'animazione gira all'infinito, a velocità costante.", true, "Nome, durata, funzione di temporizzazione e numero di ripetizioni nella forma breve."],
+    ["Si possono animare tutte le proprietà CSS, anche display.", false, "display cambia di colpo: si animano le proprietà con valori intermedi, come colori, misure, opacity e transform."],
+    ["transition: all 0.3s anima ogni proprietà che cambia.", true, "Comodo, ma meglio indicare solo le proprietà che servono."]
+  ],
+  MC: [
+    ["Dove si scrive di solito la transition?", ["sullo stato normale dell'elemento", "solo dentro :hover", "dentro @keyframes", "nell'HTML"], "sullo stato normale dell'elemento", "Così vale sia all'andata sia al ritorno, quando il mouse se ne va."],
+    ["Che cosa fa steps(4)?", ["divide il movimento in quattro scatti", "ripete l'animazione quattro volte", "dura quattro secondi", "rallenta quattro volte"], "divide il movimento in quattro scatti", "L'elemento salta da una posizione all'altra senza passaggi intermedi."],
+    ["animation: battito 1s ease-in-out 3: quante volte batte?", ["3", "1", "per sempre", "4"], "3", "L'ultimo numero è animation-iteration-count."],
+    ["Quale proprietà conviene animare per far comparire un elemento piano piano?", ["opacity", "display", "visibility", "z-index"], "opacity", "opacity va da 0 a 1 con tutti i valori in mezzo."],
+    ["transition: background-color 0.4s ease 0.1s: che cosa è 0.1s?", ["il ritardo prima di partire", "la durata", "la velocità", "il numero di ripetizioni"], "il ritardo prima di partire", "Il primo tempo è la durata, il secondo il ritardo."]
+  ]
+};
+SG('#srt', D.SORT, D.SORT_BK, 'Transition o animation?');
+const prGen = scGen(D.PR, D.PR.map(x => x[1]), 'Che cosa scrivete per', 'Proprietà');
+mount($('#pr'), prGen, 'Le proprietà');
+curveGioco($('#cv'), 'La curva del tempo');
+laboratorio($('#lab'), [
+  { nome: 'Il colore che cambia piano', t: 'Quando si passa sopra al pulsante lo sfondo diventa blu scuro, ma di colpo. Fate in modo che il <b>colore di sfondo</b> cambi in <b>0.5s</b>.',
+    html: '<button class="btn">Passate qui sopra</button>', edit: ['css'],
+    css: '.btn {\n  background-color: #60a5fa;\n  color: white;\n  border: 0;\n  padding: 14px 22px;\n  border-radius: 10px;\n  font-size: 18px;\n  \n}\n.btn:hover {\n  background-color: #1e3a8a;\n}\n',
+    controlli: [['transition sul colore di sfondo (o su all)', d => { const s = getComputedStyle(d.querySelector('.btn')); return /background-color|all/.test(s.transitionProperty) && s.transitionDuration !== '0s'; }],
+      ['dura 0.5s', d => getComputedStyle(d.querySelector('.btn')).transitionDuration.split(',').some(x => x.trim() === '0.5s')]],
+    sol: { css: '.btn {\n  background-color: #60a5fa;\n  color: white;\n  border: 0;\n  padding: 14px 22px;\n  border-radius: 10px;\n  font-size: 18px;\n  transition: background-color 0.5s;\n}\n.btn:hover {\n  background-color: #1e3a8a;\n}\n' } },
+  { nome: 'La carta che si ingrandisce', t: 'Al passaggio del mouse la carta deve <b>ingrandirsi del 10%</b> con <code>transform</code>, in <b>0.3s</b>.',
+    html: '<div class="carta">Una carta</div>', edit: ['css'],
+    css: '.carta {\n  width: 160px;\n  margin: 30px;\n  padding: 30px 10px;\n  text-align: center;\n  background: #fde68a;\n  border-radius: 12px;\n}\n.carta:hover {\n  \n}\n',
+    controlli: [[':hover con transform: scale(1.1)', d => [...d.styleSheets].some(s => [...s.cssRules].some(r => r.selectorText && r.selectorText.indexOf(':hover') >= 0 && /scale\(\s*1\.1\s*\)/.test(r.style.transform)))],
+      ['transition su transform (o su all)', d => { const s = getComputedStyle(d.querySelector('.carta')); return /transform|all/.test(s.transitionProperty) && s.transitionDuration !== '0s'; }],
+      ['dura 0.3s', d => getComputedStyle(d.querySelector('.carta')).transitionDuration.split(',').some(x => x.trim() === '0.3s')]],
+    sol: { css: '.carta {\n  width: 160px;\n  margin: 30px;\n  padding: 30px 10px;\n  text-align: center;\n  background: #fde68a;\n  border-radius: 12px;\n  transition: transform 0.3s;\n}\n.carta:hover {\n  transform: scale(1.1);\n}\n' } },
+  { nome: 'Il menu che frena', t: 'Il riquadro si allarga quando ci passate sopra. Fate in modo che la transizione <b>parta veloce e freni all\'arrivo</b> e che aspetti <b>0.2s</b> prima di partire.',
+    html: '<div class="menu">Menu</div>', edit: ['css'],
+    css: '.menu {\n  width: 80px;\n  padding: 14px;\n  background: #c4b5fd;\n  border-radius: 10px;\n  transition: width 0.6s;\n}\n.menu:hover {\n  width: 260px;\n}\n',
+    controlli: [['frena all\'arrivo (ease-out)', d => getComputedStyle(d.querySelector('.menu')).transitionTimingFunction.indexOf('ease-out') >= 0],
+      ['aspetta 0.2s', d => getComputedStyle(d.querySelector('.menu')).transitionDelay.split(',').some(x => x.trim() === '0.2s')],
+      ['anima ancora la larghezza', d => /width|all/.test(getComputedStyle(d.querySelector('.menu')).transitionProperty)]],
+    sol: { css: '.menu {\n  width: 80px;\n  padding: 14px;\n  background: #c4b5fd;\n  border-radius: 10px;\n  transition: width 0.6s ease-out 0.2s;\n}\n.menu:hover {\n  width: 260px;\n}\n' } },
+  { nome: 'Il cuore che batte', t: 'Scrivete i fotogrammi <code>@keyframes battito</code> (a metà il cuore è grande <code>scale(1.3)</code>) e applicate l\'animazione al cuore: <b>1s</b>, <b>per sempre</b>.',
+    html: '<div class="cuore">❤</div>', edit: ['css'],
+    css: '.cuore {\n  font-size: 60px;\n  width: 80px;\n  margin: 30px;\n  text-align: center;\n  color: #dc2626;\n  \n}\n',
+    controlli: [['esiste @keyframes battito', d => [...d.styleSheets].some(s => [...s.cssRules].some(r => r.type === 7 && r.name === 'battito'))],
+      ['a un fotogramma c\'è scale(1.3)', d => [...d.styleSheets].some(s => [...s.cssRules].some(r => r.type === 7 && r.name === 'battito' && [...r.cssRules].some(k => /scale\(\s*1\.3\s*\)/.test(k.style.transform))))],
+      ['il cuore usa battito', d => getComputedStyle(d.querySelector('.cuore')).animationName === 'battito'],
+      ['dura 1s', d => getComputedStyle(d.querySelector('.cuore')).animationDuration === '1s'],
+      ['si ripete per sempre', d => getComputedStyle(d.querySelector('.cuore')).animationIterationCount === 'infinite']],
+    sol: { css: '@keyframes battito {\n  from { transform: scale(1); }\n  50% { transform: scale(1.3); }\n  to { transform: scale(1); }\n}\n.cuore {\n  font-size: 60px;\n  width: 80px;\n  margin: 30px;\n  text-align: center;\n  color: #dc2626;\n  animation: battito 1s infinite;\n}\n' } },
+  { nome: 'La rotellina di caricamento', t: 'La rotellina deve fare <b>un giro intero</b> (<code>rotate(360deg)</code>) ogni <b>secondo</b>, a <b>velocità costante</b> e <b>per sempre</b>. Chiamate i fotogrammi <code>gira</code>.',
+    html: '<div class="rotella"></div>', edit: ['css'],
+    css: '.rotella {\n  width: 50px;\n  height: 50px;\n  margin: 30px;\n  border: 8px solid #e5e7eb;\n  border-top-color: #2563eb;\n  border-radius: 50%;\n}\n',
+    controlli: [['@keyframes gira arriva a rotate(360deg)', d => [...d.styleSheets].some(s => [...s.cssRules].some(r => r.type === 7 && r.name === 'gira' && [...r.cssRules].some(k => /rotate\(\s*360deg\s*\)/.test(k.style.transform))))],
+      ['la rotellina usa gira', d => getComputedStyle(d.querySelector('.rotella')).animationName === 'gira'],
+      ['un giro al secondo', d => getComputedStyle(d.querySelector('.rotella')).animationDuration === '1s'],
+      ['velocità costante (linear)', d => getComputedStyle(d.querySelector('.rotella')).animationTimingFunction === 'linear'],
+      ['per sempre', d => getComputedStyle(d.querySelector('.rotella')).animationIterationCount === 'infinite']],
+    sol: { css: '@keyframes gira {\n  to { transform: rotate(360deg); }\n}\n.rotella {\n  width: 50px;\n  height: 50px;\n  margin: 30px;\n  border: 8px solid #e5e7eb;\n  border-top-color: #2563eb;\n  border-radius: 50%;\n  animation: gira 1s linear infinite;\n}\n' } },
+  { nome: 'Avanti e indietro', t: 'La pallina va a destra e poi ricompare a sinistra di colpo. Fate in modo che <b>torni indietro</b> a ogni giro, e che <b>rallenti alle due estremità</b>.',
+    html: '<div class="pallina"></div>', edit: ['css'],
+    css: '@keyframes vai {\n  from { transform: translateX(0); }\n  to { transform: translateX(200px); }\n}\n.pallina {\n  width: 40px;\n  height: 40px;\n  margin: 20px;\n  border-radius: 50%;\n  background: #f97316;\n  animation: vai 1.2s linear infinite;\n}\n',
+    controlli: [['torna indietro (alternate)', d => getComputedStyle(d.querySelector('.pallina')).animationDirection === 'alternate'],
+      ['rallenta all\'inizio e alla fine (ease-in-out)', d => getComputedStyle(d.querySelector('.pallina')).animationTimingFunction === 'ease-in-out'],
+      ['si ripete ancora per sempre', d => getComputedStyle(d.querySelector('.pallina')).animationIterationCount === 'infinite']],
+    sol: { css: '@keyframes vai {\n  from { transform: translateX(0); }\n  to { transform: translateX(200px); }\n}\n.pallina {\n  width: 40px;\n  height: 40px;\n  margin: 20px;\n  border-radius: 50%;\n  background: #f97316;\n  animation: vai 1.2s ease-in-out infinite alternate;\n}\n' } }
+], 'Laboratorio di transizioni e animazioni');
+quiz();
+mission($('#tot'), [...mcAll(), ...vfAll(), prGen, prGen, prGen], 'Sfida finale', 12);
+</script></body></html>

@@ -1,0 +1,98 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Palestra di JavaScript</title><meta name="description" content="Funzioni da scrivere e provare dal vivo, su tre livelli: cicli e condizioni, stringhe e metodi degli array, oggetti e piccoli algoritmi."><link rel="stylesheet" href="../../../assets/giochi.css"><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/teaching.css"><script src="../../../assets/catalogo.js" defer></script><script src="../../../assets/teaching.js" defer></script></head>
+<body class="tg-act" data-solo="1"><header><h1>Palestra di JavaScript</h1></header><nav id="nav"></nav><main>
+
+<section id="inizio" data-g="Inizio" data-t="Inizio"><div class="tg-cop"></div></section>
+<section id="l1" data-vivo data-g="Livello 1" data-t="Livello 1"><h2>Livello 1: variabili, if e cicli</h2><p class="lead">Scrivete la funzione a sinistra: i controlli sotto la provano con dati diversi e si spuntano da soli quando funziona. Con console.log potete fare le vostre prove nella console.</p><div id="lab1"></div></section>
+<section id="l2" data-vivo data-g="Livello 2" data-t="Livello 2"><h2>Livello 2: stringhe e metodi degli array</h2><p class="lead">Scrivete la funzione a sinistra: i controlli sotto la provano con dati diversi e si spuntano da soli quando funziona. Con console.log potete fare le vostre prove nella console. Qui servono map, filter, reduce e i metodi delle stringhe.</p><div id="lab2"></div></section>
+<section id="l3" data-vivo data-g="Livello 3" data-t="Livello 3"><h2>Livello 3: oggetti e piccoli algoritmi</h2><p class="lead">Scrivete la funzione a sinistra: i controlli sotto la provano con dati diversi e si spuntano da soli quando funziona. Con console.log potete fare le vostre prove nella console. Questi sono per chi torna qui in quarta o in quinta: array di oggetti, conteggi, raggruppamenti.</p><div id="lab3"></div></section>
+<section id="qz1" data-g="Quiz" data-t="1 Vero o falso"><h2>Vero o falso?</h2><p class="lead">Scegliete e premete «Controlla». Dopo ogni risposta potete leggere la spiegazione.</p><div id="vf"></div></section>
+<section id="qz2" data-g="Quiz" data-t="2 Risposta multipla"><h2>Risposta multipla</h2><p class="lead">Che cosa restituisce? Scegliete una risposta e premete «Controlla».</p><div id="mc"></div></section>
+<section id="fin" data-g="Sfida finale" data-t="Sfida finale"><h2>Sfida finale</h2><p class="lead">Domande miste a tempo. Ogni domanda vale 1 punto se giusta al primo controllo.</p><div id="tot"></div></section>
+<section id="res" data-g="Risultato" data-t="Risultato"><h2>Risultato</h2><p id="who" class="lead"></p><table class="res" id="restab"></table><p class="msg" id="rmsg"></p></section>
+</main><script src="../../../assets/giochi.js"></script><script src="../../../assets/codice.js"></script><script>
+const D = {
+  VF: [
+    ["Una funzione senza return restituisce undefined.", true, "Per questo, se dimenticate return, i controlli trovano undefined."],
+    ["map restituisce un array lungo quanto quello di partenza.", true, "Trasforma ogni elemento: uno entra, uno esce."],
+    ["filter modifica l'array di partenza.", false, "Restituisce un array nuovo; quello di partenza resta com'è."],
+    ["reduce senza valore iniziale su un array vuoto dà errore.", true, "Per questo si scrive quasi sempre reduce((tot, x) => tot + x, 0)."],
+    ["[3, 10, 2].sort() dà [2, 3, 10].", false, "Senza funzione di confronto sort ordina come testo: [10, 2, 3]. Per i numeri: sort((a, b) => a - b)."],
+    ["=== confronta valore e tipo.", true, "5 === '5' è false, mentre 5 == '5' è true."],
+    ["Un Set non contiene mai due volte lo stesso valore.", true, "Per questo [...new Set(array)] toglie i doppioni."]
+  ],
+  MC: [
+    ["[1, 2, 3].map(x => x * 2)", ["[2, 4, 6]", "[1, 2, 3]", "12", "[2]"], "[2, 4, 6]", "Ogni elemento viene moltiplicato per 2."],
+    ["[5, 8, 1, 4].filter(x => x > 3)", ["[5, 8, 4]", "[8]", "[5, 8, 1, 4]", "3"], "[5, 8, 4]", "Restano gli elementi per cui la condizione è vera."],
+    ["[2, 3, 4].reduce((t, x) => t + x, 0)", ["9", "[2, 3, 4]", "24", "0"], "9", "Si parte da 0 e si somma un elemento alla volta."],
+    ["'ciao mondo'.split(' ').length", ["2", "10", "1", "9"], "2", "split(' ') divide nelle parole: ['ciao', 'mondo']."],
+    ["'anna'.split('').reverse().join('')", ["'anna'", "'nnaa'", "['a','n','n','a']", "undefined"], "'anna'", "È una palindroma: al contrario resta uguale."],
+    ["7 % 2", ["1", "3", "3.5", "0"], "1", "% è il resto della divisione: 7 = 2 × 3 + 1."]
+  ]
+};
+/* Le sfide: si scrive una funzione, i controlli la chiamano per nome con dati diversi. */
+const sfida = (nome, t, firma, prova, controlli, sol) => ({ nome, t, html: '<p>Guardate la console qui sotto.</p>', edit: ['js'],
+  js: `function ${firma} {\n  // scrivete qui\n}\n\nconsole.log(${prova});\n`, controlli, sol: { js: sol + `\n\nconsole.log(${prova});\n` } });
+laboratorio($('#lab1'), [
+  sfida('Il doppio', 'Scrivete <code>doppio(n)</code> che restituisce il doppio di <code>n</code>.', 'doppio(n)', 'doppio(5)',
+    [['doppio(5) vale 10', () => doppio(5) === 10], ['doppio(-3) vale -6', () => doppio(-3) === -6], ['doppio(0.5) vale 1', () => doppio(0.5) === 1]],
+    'function doppio(n) {\n  return n * 2;\n}'),
+  sfida('Il maggiore', 'Scrivete <code>maggiore(a, b)</code> che restituisce il più grande dei due numeri.', 'maggiore(a, b)', 'maggiore(3, 8)',
+    [['maggiore(3, 8) vale 8', () => maggiore(3, 8) === 8], ['maggiore(9, 2) vale 9', () => maggiore(9, 2) === 9], ['maggiore(4, 4) vale 4', () => maggiore(4, 4) === 4], ['funziona con i negativi', () => maggiore(-5, -1) === -1]],
+    'function maggiore(a, b) {\n  if (a > b) {\n    return a;\n  }\n  return b;\n}'),
+  sfida('Pari o dispari', 'Scrivete <code>pariODispari(n)</code> che restituisce la stringa <code>"pari"</code> o <code>"dispari"</code>.', 'pariODispari(n)', 'pariODispari(7)',
+    [['pariODispari(4) è "pari"', () => pariODispari(4) === 'pari'], ['pariODispari(7) è "dispari"', () => pariODispari(7) === 'dispari'], ['pariODispari(0) è "pari"', () => pariODispari(0) === 'pari'], ['pariODispari(-3) è "dispari"', () => pariODispari(-3) === 'dispari']],
+    'function pariODispari(n) {\n  if (n % 2 === 0) {\n    return "pari";\n  }\n  return "dispari";\n}'),
+  sfida('La somma', 'Scrivete <code>somma(numeri)</code> che restituisce la somma di tutti i numeri dell\'array, con un ciclo <code>for</code>.', 'somma(numeri)', 'somma([4, 1, 5])',
+    [['somma([4, 1, 5]) vale 10', () => somma([4, 1, 5]) === 10], ['somma([]) vale 0', () => somma([]) === 0], ['somma([-2, 2, 7]) vale 7', () => somma([-2, 2, 7]) === 7]],
+    'function somma(numeri) {\n  let tot = 0;\n  for (let i = 0; i < numeri.length; i++) {\n    tot += numeri[i];\n  }\n  return tot;\n}'),
+  sfida('Quante volte?', 'Scrivete <code>conta(array, x)</code> che restituisce quante volte <code>x</code> compare nell\'array.', 'conta(array, x)', 'conta([1, 3, 1, 2, 1], 1)',
+    [['conta([1, 3, 1, 2, 1], 1) vale 3', () => conta([1, 3, 1, 2, 1], 1) === 3], ['conta(["a", "b"], "c") vale 0', () => conta(['a', 'b'], 'c') === 0], ['conta([], 5) vale 0', () => conta([], 5) === 0]],
+    'function conta(array, x) {\n  let n = 0;\n  for (const v of array) {\n    if (v === x) {\n      n++;\n    }\n  }\n  return n;\n}'),
+  sfida('Il conto alla rovescia', 'Scrivete <code>rovescia(n)</code> che restituisce un array con i numeri da <code>n</code> fino a 1.', 'rovescia(n)', 'rovescia(5)',
+    [['rovescia(5) è [5,4,3,2,1]', () => JSON.stringify(rovescia(5)) === '[5,4,3,2,1]'], ['rovescia(1) è [1]', () => JSON.stringify(rovescia(1)) === '[1]'], ['rovescia(0) è []', () => JSON.stringify(rovescia(0)) === '[]']],
+    'function rovescia(n) {\n  const r = [];\n  for (let i = n; i >= 1; i--) {\n    r.push(i);\n  }\n  return r;\n}')
+], 'Palestra JS: livello 1');
+laboratorio($('#lab2'), [
+  sfida('Solo i positivi', 'Scrivete <code>soloPositivi(numeri)</code> che restituisce un array nuovo con i soli numeri maggiori di zero. Usate <code>filter</code>.', 'soloPositivi(numeri)', 'soloPositivi([3, -1, 0, 8])',
+    [['soloPositivi([3, -1, 0, 8]) è [3,8]', () => JSON.stringify(soloPositivi([3, -1, 0, 8])) === '[3,8]'], ['l\'array di partenza non cambia', () => { const a = [1, -2]; const r = soloPositivi(a); return Array.isArray(r) && a.length === 2; }], ['usa filter', () => /\.filter\(/.test(soloPositivi.toString())]],
+    'function soloPositivi(numeri) {\n  return numeri.filter(n => n > 0);\n}'),
+  sfida('I quadrati', 'Scrivete <code>quadrati(numeri)</code> che restituisce i quadrati dei numeri. Usate <code>map</code>.', 'quadrati(numeri)', 'quadrati([1, 2, 3])',
+    [['quadrati([1, 2, 3]) è [1,4,9]', () => JSON.stringify(quadrati([1, 2, 3])) === '[1,4,9]'], ['quadrati([]) è []', () => JSON.stringify(quadrati([])) === '[]'], ['usa map', () => /\.map\(/.test(quadrati.toString())]],
+    'function quadrati(numeri) {\n  return numeri.map(n => n * n);\n}'),
+  sfida('La media', 'Scrivete <code>media(voti)</code> che restituisce la media dei voti, oppure 0 se l\'array è vuoto. Usate <code>reduce</code>.', 'media(voti)', 'media([6, 7, 8])',
+    [['media([6, 7, 8]) vale 7', () => media([6, 7, 8]) === 7], ['media([5, 6]) vale 5.5', () => media([5, 6]) === 5.5], ['media([]) vale 0', () => media([]) === 0], ['usa reduce', () => /\.reduce\(/.test(media.toString())]],
+    'function media(voti) {\n  if (voti.length === 0) {\n    return 0;\n  }\n  return voti.reduce((tot, v) => tot + v, 0) / voti.length;\n}'),
+  sfida('Le iniziali', 'Scrivete <code>iniziali(nome)</code> che restituisce le iniziali maiuscole di un nome completo: <code>"mario rossi"</code> diventa <code>"MR"</code>.', 'iniziali(nome)', 'iniziali("mario rossi")',
+    [['iniziali("mario rossi") è "MR"', () => iniziali('mario rossi') === 'MR'], ['iniziali("Anna Maria Neri") è "AMN"', () => iniziali('Anna Maria Neri') === 'AMN'], ['iniziali("luca") è "L"', () => iniziali('luca') === 'L']],
+    'function iniziali(nome) {\n  return nome.split(" ").map(p => p[0].toUpperCase()).join("");\n}'),
+  sfida('Palindroma', 'Scrivete <code>palindroma(testo)</code> che restituisce <code>true</code> se il testo si legge uguale nei due versi, senza contare spazi e maiuscole.', 'palindroma(testo)', 'palindroma("I topi non avevano nipoti")',
+    [['"anna" è palindroma', () => palindroma('anna') === true], ['"I topi non avevano nipoti" è palindroma', () => palindroma('I topi non avevano nipoti') === true], ['"ciao" non lo è', () => palindroma('ciao') === false]],
+    'function palindroma(testo) {\n  const t = testo.toLowerCase().replaceAll(" ", "");\n  return t === t.split("").reverse().join("");\n}'),
+  sfida('La catena', 'Scrivete <code>sommaPariDoppi(numeri)</code>: prende i soli numeri pari, li raddoppia e restituisce la somma. Una catena di <code>filter</code>, <code>map</code> e <code>reduce</code>.', 'sommaPariDoppi(numeri)', 'sommaPariDoppi([1, 2, 3, 4])',
+    [['sommaPariDoppi([1, 2, 3, 4]) vale 12', () => sommaPariDoppi([1, 2, 3, 4]) === 12], ['sommaPariDoppi([1, 3]) vale 0', () => sommaPariDoppi([1, 3]) === 0], ['sommaPariDoppi([10]) vale 20', () => sommaPariDoppi([10]) === 20]],
+    'function sommaPariDoppi(numeri) {\n  return numeri\n    .filter(n => n % 2 === 0)\n    .map(n => n * 2)\n    .reduce((tot, n) => tot + n, 0);\n}')
+], 'Palestra JS: livello 2');
+const CLASSE = '[{ nome: "Sara", voto: 7 }, { nome: "Luca", voto: 5 }, { nome: "Anna", voto: 9 }]';
+laboratorio($('#lab3'), [
+  sfida('I promossi', 'Scrivete <code>promossi(studenti)</code>: riceve un array di oggetti <code>{ nome, voto }</code> e restituisce i <b>nomi</b> di chi ha almeno 6, <b>in ordine alfabetico</b>.', 'promossi(studenti)', 'promossi(' + CLASSE + ')',
+    [['con Sara 7, Luca 5, Anna 9 dà ["Anna","Sara"]', () => JSON.stringify(promossi([{ nome: 'Sara', voto: 7 }, { nome: 'Luca', voto: 5 }, { nome: 'Anna', voto: 9 }])) === '["Anna","Sara"]'], ['6 basta per essere promossi', () => JSON.stringify(promossi([{ nome: 'Ugo', voto: 6 }])) === '["Ugo"]'], ['nessun promosso dà []', () => JSON.stringify(promossi([{ nome: 'Ugo', voto: 4 }])) === '[]']],
+    'function promossi(studenti) {\n  return studenti\n    .filter(s => s.voto >= 6)\n    .map(s => s.nome)\n    .sort();\n}'),
+  sfida('Il più caro', 'Scrivete <code>piuCaro(prodotti)</code>: restituisce l\'oggetto <code>{ nome, prezzo }</code> con il prezzo più alto, oppure <code>null</code> se l\'array è vuoto.', 'piuCaro(prodotti)', 'piuCaro([{ nome: "penna", prezzo: 2 }, { nome: "zaino", prezzo: 35 }])',
+    [['tra penna 2 e zaino 35 dà lo zaino', () => piuCaro([{ nome: 'penna', prezzo: 2 }, { nome: 'zaino', prezzo: 35 }]).nome === 'zaino'], ['funziona se il più caro è il primo', () => piuCaro([{ nome: 'a', prezzo: 9 }, { nome: 'b', prezzo: 1 }]).nome === 'a'], ['con [] dà null', () => piuCaro([]) === null]],
+    'function piuCaro(prodotti) {\n  let max = null;\n  for (const p of prodotti) {\n    if (max === null || p.prezzo > max.prezzo) {\n      max = p;\n    }\n  }\n  return max;\n}'),
+  sfida('Quante parole', 'Scrivete <code>frequenze(testo)</code>: restituisce un oggetto che dice quante volte compare ogni parola, senza distinguere maiuscole e minuscole.', 'frequenze(testo)', 'frequenze("Il gatto e il cane")',
+    [['frequenze("Il gatto e il cane").il vale 2', () => frequenze('Il gatto e il cane').il === 2], ['frequenze("Il gatto e il cane").gatto vale 1', () => frequenze('Il gatto e il cane').gatto === 1], ['frequenze("a a a").a vale 3', () => frequenze('a a a').a === 3]],
+    'function frequenze(testo) {\n  const f = {};\n  for (const p of testo.toLowerCase().split(" ")) {\n    f[p] = (f[p] || 0) + 1;\n  }\n  return f;\n}'),
+  sfida('Per categoria', 'Scrivete <code>raggruppa(prodotti)</code>: riceve oggetti <code>{ nome, categoria }</code> e restituisce un oggetto con una chiave per categoria e l\'array dei nomi.', 'raggruppa(prodotti)', 'raggruppa([{ nome: "mela", categoria: "frutta" }, { nome: "pera", categoria: "frutta" }, { nome: "latte", categoria: "frigo" }])',
+    [['frutta contiene mela e pera', () => JSON.stringify(raggruppa([{ nome: 'mela', categoria: 'frutta' }, { nome: 'pera', categoria: 'frutta' }, { nome: 'latte', categoria: 'frigo' }]).frutta) === '["mela","pera"]'], ['frigo contiene latte', () => JSON.stringify(raggruppa([{ nome: 'mela', categoria: 'frutta' }, { nome: 'latte', categoria: 'frigo' }]).frigo) === '["latte"]'], ['con [] dà un oggetto vuoto', () => JSON.stringify(raggruppa([])) === '{}']],
+    'function raggruppa(prodotti) {\n  const g = {};\n  for (const p of prodotti) {\n    if (!g[p.categoria]) {\n      g[p.categoria] = [];\n    }\n    g[p.categoria].push(p.nome);\n  }\n  return g;\n}'),
+  sfida('FizzBuzz', 'Scrivete <code>fizzbuzz(n)</code>: restituisce un array di stringhe da 1 a n, dove i multipli di 3 diventano <code>"Fizz"</code>, quelli di 5 <code>"Buzz"</code> e quelli di entrambi <code>"FizzBuzz"</code>.', 'fizzbuzz(n)', 'fizzbuzz(15)',
+    [['fizzbuzz(5) è ["1","2","Fizz","4","Buzz"]', () => JSON.stringify(fizzbuzz(5)) === '["1","2","Fizz","4","Buzz"]'], ['il quindicesimo è "FizzBuzz"', () => fizzbuzz(15)[14] === 'FizzBuzz'], ['fizzbuzz(15) ha 15 elementi', () => fizzbuzz(15).length === 15]],
+    'function fizzbuzz(n) {\n  const r = [];\n  for (let i = 1; i <= n; i++) {\n    if (i % 15 === 0) r.push("FizzBuzz");\n    else if (i % 3 === 0) r.push("Fizz");\n    else if (i % 5 === 0) r.push("Buzz");\n    else r.push(String(i));\n  }\n  return r;\n}'),
+  sfida('Senza doppioni', 'Scrivete <code>senzaDoppioni(array)</code>: restituisce un array con gli stessi elementi ma ognuno una volta sola, nell\'ordine in cui compare la prima volta.', 'senzaDoppioni(array)', 'senzaDoppioni([3, 1, 3, 2, 1])',
+    [['senzaDoppioni([3, 1, 3, 2, 1]) è [3,1,2]', () => JSON.stringify(senzaDoppioni([3, 1, 3, 2, 1])) === '[3,1,2]'], ['funziona con le stringhe', () => JSON.stringify(senzaDoppioni(['a', 'b', 'a'])) === '["a","b"]'], ['senzaDoppioni([]) è []', () => JSON.stringify(senzaDoppioni([])) === '[]']],
+    'function senzaDoppioni(array) {\n  return [...new Set(array)];\n}')
+], 'Palestra JS: livello 3');
+quiz();
+mission($('#tot'), [...mcAll(), ...vfAll()], 'Sfida finale', 10);
+</script></body></html>

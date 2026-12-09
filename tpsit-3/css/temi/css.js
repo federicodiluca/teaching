@@ -309,3 +309,100 @@ function mediaLab(el, label = 'Le media query') {
   c.addEventListener('input', e => { if (e.target.matches('.mq-w')) schermo(+e.target.value); });
   up(); nuovo();
 }
+
+/* ---------- dove finisce la scatola? (CSS Grid) ----------
+   gridCelle(el, etichetta): una griglia con i numeri delle linee e una regola grid-column / grid-row per la scatola.
+   Si fa clic sulle celle che la scatola occuperà, poi «Controlla»: la scatola viene messa davvero nella griglia
+   dal browser, con la stessa regola, e si vede se coincide. */
+function gridSpec(n) {
+  const s = rnd(1, n), e = rnd(s + 1, n + 1), L = [`${s} / ${e}`, `${s} / span ${e - s}`];
+  if (e - s === 1) L.push(`${s}`);
+  if (s === 1 && e === n + 1) L.push('1 / -1', '1 / -1');
+  if (e === n + 1 && s > 1) L.push(`${s} / -1`);
+  return { s, e, t: pick(L) };
+}
+function gridCelle(el, label = 'Dove finisce la scatola?') {
+  const st = stat(label); let G, scelte, primo, fatto;
+  el.innerHTML = `<div class="card gclab">${turn()}<div class="row"><button class="btn sec" data-g="n">Altra griglia</button></div>
+   <pre class="gc-css"></pre><p class="q">Fate clic sulle celle che la scatola occuperà, poi premete «Controlla».</p>
+   <div class="gc-area"><div class="gc-num"></div><div class="gc-righe"></div><div class="gc-grid"></div></div>
+   <div class="row"><button class="btn" data-g="c">Controlla</button></div><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.gclab'), q = x => c.querySelector(x), up = () => { q('.stat').textContent = `Risposte giuste al primo colpo: ${st.ok} su ${st.tot}`; };
+  function nuovo() {
+    const cols = pick([3, 4, 4, 5]), rows = 3, col = gridSpec(cols), row = rnd(0, 2) ? gridSpec(rows) : { s: rnd(1, rows), e: 0, t: null };
+    if (!row.t) row.e = row.s + 1;
+    const tmpl = pick([`repeat(${cols}, 1fr)`, Array(cols).fill('1fr').join(' ')]);
+    G = { cols, rows, col, row, tmpl }; scelte = new Set(); primo = true; fatto = false;
+    q('.gc-css').innerHTML = `.griglia {\n  display: grid;\n  grid-template-columns: ${tmpl};\n  grid-template-rows: repeat(${rows}, 60px);\n}\n.scatola {\n  grid-column: ${col.t};${row.t ? `\n  grid-row: ${row.t};` : `\n  grid-row: ${row.s};`}\n}`;
+    q('.gc-area').style.setProperty('--gc', cols); q('.gc-area').style.setProperty('--gr', rows);
+    q('.gc-num').innerHTML = Array.from({ length: cols + 1 }, (_, i) => `<span style="left:${i / cols * 100}%">${i + 1}</span>`).join('');
+    q('.gc-righe').innerHTML = Array.from({ length: rows + 1 }, (_, i) => `<span style="top:${i / rows * 100}%">${i + 1}</span>`).join('');
+    q('.gc-grid').innerHTML = Array.from({ length: cols * rows }, (_, i) => `<button class="gc-cella" data-i="${i}" style="grid-row:${Math.floor(i / cols) + 1};grid-column:${i % cols + 1}" aria-label="riga ${Math.floor(i / cols) + 1}, colonna ${i % cols + 1}"></button>`).join('');
+    q('.msg').textContent = ''; c.classList.remove('fatto');
+  }
+  function controlla() {
+    if (fatto) return;
+    const { cols, col, row } = G, giuste = new Set();
+    for (let r = row.s; r < row.e; r++) for (let k = col.s; k < col.e; k++) giuste.add((r - 1) * cols + (k - 1));
+    const ok = giuste.size === scelte.size && [...giuste].every(i => scelte.has(i)), m = q('.msg');
+    if (primo) { st.tot++; if (ok) st.ok++; primo = false; up(); }
+    // la scatola vera, messa dal browser con la stessa regola
+    q('.gc-grid').querySelectorAll('.scatola').forEach(x => x.remove());
+    const b = document.createElement('div'); b.className = 'scatola'; b.textContent = 'scatola';
+    b.style.gridColumn = col.t; b.style.gridRow = row.t || String(row.s); q('.gc-grid').appendChild(b);
+    c.querySelectorAll('.gc-cella').forEach(x => { const i = +x.dataset.i; x.classList.toggle('giusta', giuste.has(i)); x.classList.toggle('sbagliata', scelte.has(i) && !giuste.has(i)); });
+    if (ok) { fatto = true; c.classList.add('fatto'); m.textContent = `Esatto! ${spiega()}`; m.style.color = 'var(--ok)'; }
+    else { m.textContent = `Non ancora: la scatola vera è quella colorata. ${spiega()} Correggete le celle e ricontrollate, o passate a un'altra griglia.`; m.style.color = 'var(--ko)'; }
+  }
+  function spiega() {
+    const { cols, col } = G, t = col.t;
+    if (t.includes('-1')) return `-1 è l'ultima linea (la ${cols + 1}): la scatola arriva fino in fondo.`;
+    if (t.includes('span')) return `span ${col.e - col.s} vuol dire «occupa ${col.e - col.s} ${col.e - col.s === 1 ? 'colonna' : 'colonne'}» a partire dalla linea ${col.s}.`;
+    if (!t.includes('/')) return `Con un solo numero la scatola parte dalla linea ${col.s} e occupa una colonna.`;
+    return `${col.s} / ${col.e}: dalla linea ${col.s} alla linea ${col.e}, cioè ${col.e - col.s} ${col.e - col.s === 1 ? 'colonna' : 'colonne'}. Si contano le linee, non le celle.`;
+  }
+  c.addEventListener('click', e => {
+    if (e.target.closest('[data-g=n]')) return nuovo();
+    if (e.target.closest('[data-g=c]')) return controlla();
+    const x = e.target.closest('.gc-cella'); if (!x || fatto) return;
+    const i = +x.dataset.i; scelte.has(i) ? scelte.delete(i) : scelte.add(i); x.classList.toggle('on', scelte.has(i));
+    q('.gc-grid').querySelectorAll('.scatola').forEach(y => y.remove()); c.querySelectorAll('.gc-cella').forEach(y => y.classList.remove('giusta', 'sbagliata'));
+  });
+  up(); nuovo();
+}
+
+/* ---------- la curva del tempo (Transizioni e animazioni) ----------
+   curveGioco(el, etichetta): tre piste con una pallina ciascuna, animate con funzioni di temporizzazione diverse.
+   Per ogni pista si sceglie la funzione giusta tra le pillole, poi «Controlla». */
+const CURVE = [
+  ['linear', 'va sempre alla stessa velocità'], ['ease-in', 'parte piano e accelera'], ['ease-out', 'parte veloce e frena all\'arrivo'],
+  ['ease-in-out', 'va piano all\'inizio e alla fine'], ['steps(4)', 'va a scatti: quattro salti, senza movimento in mezzo']
+];
+function curveGioco(el, label = 'La curva del tempo') {
+  const st = stat(label); let G, primo, fatto;
+  el.innerHTML = `<div class="card cvlab">${turn()}<div class="row"><button class="btn sec" data-v="r">Rivedi da capo</button><button class="btn sec" data-v="n">Altre piste</button></div>
+   <p class="q">Guardate come si muove ogni pallina e scegliete la sua <code>animation-timing-function</code>.</p><div class="cv-piste"></div>
+   <div class="row"><button class="btn" data-v="c">Controlla</button></div><p class="msg"></p><div class="stat"></div></div>`;
+  const c = el.querySelector('.cvlab'), q = x => c.querySelector(x), up = () => { q('.stat').textContent = `Risposte giuste al primo colpo: ${st.ok} su ${st.tot}`; };
+  function piste() {
+    q('.cv-piste').innerHTML = G.map((k, i) => `<div class="cv-riga" data-i="${i}"><b class="cv-let">${'ABC'[i]}</b><div class="cv-pista"><i style="animation-timing-function:${CURVE[k][0]}"></i></div>
+     <div class="pillole" role="group" aria-label="Pista ${'ABC'[i]}">${CURVE.map((x, j) => `<button type="button" class="pil" data-j="${j}">${x[0]}</button>`).join('')}</div></div>`).join('');
+    c.querySelectorAll('.cv-riga').forEach(r => r.querySelectorAll('.pil').forEach(b => b.onclick = () => {
+      if (fatto) return; r.querySelectorAll('.pil').forEach(x => x.classList.toggle('on', x === b)); r.dataset.s = b.dataset.j; }));
+  }
+  function nuovo() { G = shuffle([0, 1, 2, 3, 4]).slice(0, 3); primo = true; fatto = false; piste(); q('.msg').textContent = ''; }
+  function controlla() {
+    if (fatto) return;
+    const righe = [...c.querySelectorAll('.cv-riga')];
+    if (righe.some(r => r.dataset.s === undefined)) { const m = q('.msg'); m.textContent = 'Scegliete una funzione per ogni pista.'; m.style.color = 'var(--ko)'; return; }
+    const esiti = righe.map((r, i) => +r.dataset.s === G[i]), ok = esiti.every(x => x);
+    if (primo) { st.tot++; if (ok) st.ok++; primo = false; up(); }
+    righe.forEach((r, i) => { r.classList.toggle('giusta', esiti[i]); r.classList.toggle('sbagliata', !esiti[i]); });
+    const m = q('.msg');
+    m.innerHTML = ok ? 'Esatto!' + G.map((k, i) => `<br><b>${'ABC'[i]}</b>: <code>${CURVE[k][0]}</code> ${CURVE[k][1]}`).join('')
+      : 'Non ancora: correggete le piste rosse.' + righe.map((r, i) => esiti[i] ? '' : `<br><b>${'ABC'[i]}</b>: avete scelto <code>${CURVE[+r.dataset.s][0]}</code>, che ${CURVE[+r.dataset.s][1]}. Guardate di nuovo la pallina.`).join('');
+    m.style.color = ok ? 'var(--ok)' : 'var(--ko)'; if (ok) fatto = true;
+  }
+  q('[data-v=r]').onclick = piste; q('[data-v=n]').onclick = nuovo; q('[data-v=c]').onclick = controlla;
+  nuovo(); up();
+}

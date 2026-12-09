@@ -24,11 +24,11 @@ senza installare nulla, senza account e senza raccogliere dati degli studenti.
 | | Interfacce grafiche con JavaFX | Stage, scene e layout · FXML e controller |
 | Informatica, 5° anno | Basi di dati | Il modello ER · Dallo schema ER alle tabelle · SQL: le interrogazioni · SQL: JOIN e raggruppamenti · SQL: modificare i dati |
 | TPSIT, 3° anno | La rappresentazione delle informazioni | Informazione e comunicazione · Digitale e binario · Sistemi di numerazione posizionali · Conversioni di numeri reali e tra basi binarie · Immagini, suoni e video |
-| | HTML | La struttura di una pagina HTML · Titoli, paragrafi e formattazione · Liste, link e ancore · Immagini e tabelle · I form · Tag semantici e buone pratiche |
+| | HTML | La struttura di una pagina HTML · Titoli, paragrafi e formattazione · Liste, link e ancore · Immagini e tabelle · I form · Tag semantici e buone pratiche · Accessibilità |
 | | I codici digitali | Codici digitali pesati · Codici digitali non pesati · Rilevazione e correzione degli errori · Le codifiche nella vita quotidiana · Codici a barre e QR Code |
-| | CSS | Sintassi e selettori · Cascata, ereditarietà e specificità · Il box model · Testo, colori e sfondi · Display e Flexbox · Pseudo-classi, unità e media query |
+| | CSS | Sintassi e selettori · Cascata, ereditarietà e specificità · Il box model · Testo, colori e sfondi · Display e Flexbox · Pseudo-classi, unità e media query · CSS Grid · Transizioni e animazioni |
 | | Sistemi operativi | Il sistema operativo · La gestione del processore · La gestione della memoria · Il file system |
-| | JavaScript | Le basi di JavaScript · Funzioni, oggetti e array · DOM ed eventi · Errori e librerie standard · JSON e API |
+| | JavaScript | Le basi di JavaScript · Funzioni, oggetti e array · DOM ed eventi · Errori e librerie standard · JSON e API · Palestra di JavaScript |
 | TPSIT, 4° anno | Processi sequenziali e paralleli | Processi e thread |
 | | Comunicazione e sincronizzazione | La comunicazione tra processi · La sincronizzazione tra processi · I semafori · Applicazione dei semafori · Semafori passo passo |
 | | Problemi e soluzioni della concorrenza | Produttori e consumatori · Lettori e scrittori · Il deadlock · I monitor · Lo scambio di messaggi · Problemi classici passo passo |
@@ -134,7 +134,7 @@ tpsit-3/html/temi/html.js  che cosa si vede nel browser, il testo come il modell
 tpsit-3/rappresentazione-delle-informazioni/temi/rappresentazione.js  decodifica a lunghezza variabile, campionare e quantizzare dal vivo, il contachilometri, le divisioni successive, la profondità di colore
 tpsit-4/temi/concorrenza.js  motore dei giochi in cui lo scheduler siete voi (processi, semafori, monitor, mailbox, esplorazione degli interleaving): il conto in banca, tutti gli interleaving, il parcheggio, mettete P e V con la verifica su tutti gli interleaving, il buffer dal vivo, la sala di lettura, il parcheggio con il monitor, la mailbox dal vivo
 tpsit-5/architettura-di-rete/temi/architettura.js  il sistema regge? (guasti e repliche), la griglia di Flynn, il viaggio di una richiesta (3-tier), client-server contro P2P
-tpsit-3/css/temi/css.js  duello delle regole CSS (il colore lo decide il browser, poi specificità regola per regola) e flexbox da regolare dal vivo, colpisci i nodi con un selettore, il box model da regolare, il colore giusto con R, G e B, le media query dal vivo
+tpsit-3/css/temi/css.js  duello delle regole CSS (il colore lo decide il browser, poi specificità regola per regola) e flexbox da regolare dal vivo, colpisci i nodi con un selettore, il box model da regolare, il colore giusto con R, G e B, le media query dal vivo, dove finisce la scatola nella griglia (linee di grid-column e grid-row), la curva del tempo (riconoscere le funzioni di temporizzazione dal movimento)
 tpsit-3/javascript/temi/js.js  albero del DOM (i nodi restituiti da querySelector e simili) ed event loop passo passo (stack, microtask, task), la macchina delle espressioni, la catena degli array, il percorso dell'errore
 tpsit-5/metodologia-di-sviluppo/temi/git.js  laboratorio di Git: terminale simulato, tre aree e grafo dei commit con missioni
 tpsit-5/metodologia-di-sviluppo/temi/devops.js  la pipeline: dove si ferma un commit con CI, Continuous Delivery e Continuous Deployment, il budget di errore (SLO e rilasci), il viaggio di un contributo (fork e pull request)
@@ -277,7 +277,8 @@ Com'è fatta una pagina, per scriverla o sistemarla a mano:
    **Laboratorio dal vivo**: `laboratorio($('#lab'), [sfide], 'Etichetta')`; ogni sfida ha `t`, `nome`, il codice di
    partenza (`html`, `css`, `js`), `edit` (le parti modificabili), `controlli: [[descrizione, (doc, win, log) => ...], ...]`
    e `sol`. I controlli girano in una copia nascosta della pagina (possono premere pulsanti) e devono usare solo i loro
-   argomenti; `stile(doc, 'selettore', 'proprietà')` legge lo stile calcolato. Esempi in TPSIT 3: Il box model,
+   argomenti; `stile(doc, 'selettore', 'proprietà')` legge lo stile calcolato,
+   `rett(doc, 'selettore')` le posizioni degli elementi. Esempi in TPSIT 3: Il box model, CSS Grid,
    DOM ed eventi, Liste e link.
    **Completa il codice** e **Riordina le righe**: `completa(el, gen, 'Etichetta')` (righe con `⟦0⟧`, `⟦1⟧`... al posto
    dei buchi, da scrivere o da scegliere) e `riordina(el, gen, 'Etichetta')`; le istruzioni sono in testa alle due

@@ -1,0 +1,73 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CSS Grid</title><meta name="description" content="La griglia a due dimensioni: grid-template-columns, fr, gap, celle che si allungano su più righe e colonne, aree con nome."><link rel="stylesheet" href="../../../assets/giochi.css"><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/teaching.css"><script src="../../../assets/catalogo.js" defer></script><script src="../../../assets/teaching.js" defer></script></head>
+<body class="tg-act" data-solo="1"><header><h1>CSS Grid</h1></header><nav id="nav"></nav><main>
+
+<section id="inizio" data-g="Inizio" data-t="Inizio"><div class="tg-cop"></div></section>
+<section id="g1" data-g="Grid o Flexbox" data-t="1 Grid o Flexbox?"><h2>Grid o Flexbox?</h2><p class="lead">Flexbox mette gli elementi in fila su una dimensione; Grid li dispone su righe e colonne insieme. Fate clic su una carta e poi sulla categoria giusta.</p><div id="srt"></div></section>
+<section id="g2" data-g="Grid o Flexbox" data-t="2 Le proprietà"><h2>Le proprietà di Grid</h2><p class="lead">Leggete che cosa serve e scegliete la risposta: «Altro esercizio» ne propone un altro.</p><div id="pr"></div></section>
+<section id="g3" data-vivo data-g="Le linee" data-t="Le linee"><h2>Dove finisce la scatola?</h2><p class="lead">Le colonne e le righe si contano dalle linee, non dalle celle. Leggete la regola della scatola, fate clic sulle celle che occuperà e controllate: il browser la mette davvero nella griglia.</p><div id="gc"></div></section>
+<section id="lb" data-vivo data-g="Laboratorio" data-t="Laboratorio"><h2>Laboratorio</h2><p class="lead">Scrivete il CSS a sinistra: l'anteprima si aggiorna mentre scrivete e i controlli sotto si spuntano da soli quando la griglia è giusta.</p><div id="lab"></div></section>
+<section id="qz1" data-g="Quiz" data-t="1 Vero o falso"><h2>Vero o falso?</h2><p class="lead">Scegliete e premete «Controlla». Dopo ogni risposta potete leggere la spiegazione.</p><div id="vf"></div></section>
+<section id="qz2" data-g="Quiz" data-t="2 Risposta multipla"><h2>Risposta multipla</h2><p class="lead">Scegliete una risposta e premete «Controlla».</p><div id="mc"></div></section>
+<section id="fin" data-g="Sfida finale" data-t="Sfida finale"><h2>Sfida finale</h2><p class="lead">Domande miste su tutto l'argomento, a tempo. Ogni domanda vale 1 punto se giusta al primo controllo.</p><div id="tot"></div></section>
+<section id="res" data-g="Risultato" data-t="Risultato"><h2>Risultato</h2><p id="who" class="lead"></p><table class="res" id="restab"></table><p class="msg" id="rmsg"></p></section>
+</main><script src="../../../assets/giochi.js"></script><script src="../../../assets/codice.js"></script><script src="../temi/css.js"></script><script>
+const D = {
+  SORT: [
+    ["Una barra di pulsanti in fila", "f"], ["Centrare un elemento in un riquadro", "f"], ["Il menu in alto, con le voci distanziate", "f"], ["Un'icona accanto a un testo", "f"],
+    ["La galleria di foto su righe e colonne", "g"], ["Il layout della pagina: intestazione, barra laterale, contenuto, piè di pagina", "g"], ["Un calendario del mese", "g"], ["Una scacchiera", "g"]
+  ],
+  SORT_BK: [{ id: "f", t: "Flexbox", s: "una dimensione: in riga o in colonna" }, { id: "g", t: "Grid", s: "due dimensioni: righe e colonne insieme" }],
+  PR: [
+    ["far diventare un contenitore una griglia", "display: grid", "da quel momento i figli diventano celle della griglia"], ["creare tre colonne uguali", "grid-template-columns: repeat(3, 1fr)", "repeat ripete tre volte una frazione uguale dello spazio"],
+    ["mettere 16px di spazio tra le celle", "gap: 16px", "gap vale per righe e colonne insieme"], ["far occupare a un elemento due colonne", "grid-column: span 2", "span dice quante colonne occupare"],
+    ["far andare un elemento da una parte all'altra della griglia", "grid-column: 1 / -1", "dalla prima linea all'ultima, qualunque sia il numero di colonne"], ["una colonna fissa di 200px e il resto allo spazio libero", "grid-template-columns: 200px 1fr", "la prima colonna è fissa, 1fr prende lo spazio rimasto"],
+    ["dare un nome alle zone della pagina", "grid-template-areas", "si disegna la pagina con i nomi delle zone, riga per riga"], ["mettere un elemento nella zona chiamata main", "grid-area: main", "grid-area mette l'elemento nella zona con quel nome"]
+  ],
+  VF: [
+    ["fr è una frazione dello spazio libero nella griglia.", true, "1fr 2fr divide lo spazio in tre parti: la seconda colonna ne prende due."],
+    ["In una griglia di 3 colonne le linee verticali sono 3.", false, "Sono 4: una prima di ogni colonna e una alla fine."],
+    ["grid-column: 2 / 4 occupa la seconda e la terza colonna.", true, "Dalla linea 2 alla linea 4: due colonne."],
+    ["-1 indica l'ultima linea della griglia.", true, "Per questo 1 / -1 occupa tutta la larghezza."],
+    ["gap aggiunge spazio anche intorno al bordo esterno della griglia.", false, "gap mette spazio solo tra le celle; per il bordo serve padding."],
+    ["Gli elementi di una griglia si possono sovrapporre se li mettete nelle stesse celle.", true, "Grid lo permette; l'ordine di sovrapposizione si regola con z-index."]
+  ],
+  MC: [
+    ["grid-template-columns: 1fr 2fr 1fr su un contenitore largo 800px (senza gap). Quanto è larga la colonna centrale?", ["400px", "200px", "266px", "800px"], "400px", "Le parti sono 1 + 2 + 1 = 4: ognuna vale 200px, la centrale ne prende due."],
+    ["Che cosa fa grid-column: span 3?", ["occupa tre colonne", "va alla colonna 3", "lascia tre colonne vuote", "crea tre colonne"], "occupa tre colonne", "span dice quante colonne occupare, a partire da dove capita."],
+    ["repeat(auto-fill, minmax(150px, 1fr)) crea…", ["tante colonne di almeno 150px quante ne stanno", "150 colonne", "una colonna di 150px", "colonne di 1fr massimo 150px"], "tante colonne di almeno 150px quante ne stanno", "Le colonne si aggiungono o si tolgono da sole quando cambia la larghezza."],
+    ["Quale proprietà va sul contenitore e non sugli elementi?", ["grid-template-columns", "grid-column", "grid-row", "grid-area"], "grid-template-columns", "Il contenitore disegna la griglia; gli elementi scelgono dove stare."]
+  ]
+};
+SG('#srt', D.SORT, D.SORT_BK, 'Grid o Flexbox?');
+const prGen = scGen(D.PR, D.PR.map(x => x[1]), 'Che cosa scrivete per', 'Proprietà');
+mount($('#pr'), prGen, 'Le proprietà di Grid');
+gridCelle($('#gc'), 'Dove finisce la scatola?');
+const CARTE = n => Array.from({ length: n }, (_, i) => `  <div class="card">${i + 1}</div>`).join('\n');
+const BASE = '.card {\n  background: #fde68a;\n  padding: 12px;\n  text-align: center;\n}\n';
+laboratorio($('#lab'), [
+  { nome: 'Tre colonne uguali', t: 'Le sei carte devono stare su <b>tre colonne uguali</b>, quindi su due righe.', html: `<div class="griglia">\n${CARTE(6)}\n</div>`, css: '.griglia {\n  \n}\n' + BASE, edit: ['css'],
+    controlli: [['display: grid', d => stile(d, '.griglia', 'display') === 'grid'], ['tre colonne', d => new Set(rett(d, '.card').map(r => Math.round(r.left))).size === 3], ['colonne della stessa larghezza', d => { const w = rett(d, '.card').map(r => Math.round(r.width)); return Math.max(...w) - Math.min(...w) <= 1; }]],
+    sol: { css: '.griglia {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n}\n' + BASE } },
+  { nome: 'Lo spazio tra le carte', t: 'Aggiungete <b>16px di spazio</b> tra le carte, sia tra le righe sia tra le colonne.', html: `<div class="griglia">\n${CARTE(6)}\n</div>`, css: '.griglia {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n}\n' + BASE, edit: ['css'],
+    controlli: [['16px tra le colonne', d => stile(d, '.griglia', 'column-gap') === '16px'], ['16px tra le righe', d => stile(d, '.griglia', 'row-gap') === '16px']],
+    sol: { css: '.griglia {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 16px;\n}\n' + BASE } },
+  { nome: 'Il titolo su tutta la riga', t: 'Il titolo <code>.titolo</code> deve occupare <b>tutta la prima riga</b>; le carte restano su tre colonne sotto.', html: `<div class="griglia">\n  <div class="titolo">Le carte</div>\n${CARTE(3)}\n</div>`, css: '.griglia {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 8px;\n}\n.titolo {\n  background: #93c5fd;\n  padding: 12px;\n}\n' + BASE, edit: ['css'],
+    controlli: [['il titolo è largo quanto la griglia', d => Math.abs(rett(d, '.titolo')[0].width - rett(d, '.griglia')[0].width) < 2], ['le carte sono tutte sotto il titolo, in una riga', d => { const t = rett(d, '.titolo')[0], c = rett(d, '.card'); return c.every(r => r.top >= t.bottom - 1) && new Set(c.map(r => Math.round(r.top))).size === 1; }]],
+    sol: { css: '.griglia {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 8px;\n}\n.titolo {\n  background: #93c5fd;\n  padding: 12px;\n  grid-column: 1 / -1;\n}\n' + BASE } },
+  { nome: 'Barra laterale e contenuto', t: 'La barra laterale <code>aside</code> deve essere larga <b>150px</b> e il contenuto <code>main</code> deve prendere <b>tutto il resto</b>.', html: '<div class="pagina">\n  <aside>Menu</aside>\n  <main>Il contenuto della pagina</main>\n</div>', css: '.pagina {\n  \n}\naside { background: #c4b5fd; padding: 12px; }\nmain { background: #bbf7d0; padding: 12px; }\n', edit: ['css'],
+    controlli: [['aside largo 150px', d => Math.round(rett(d, 'aside')[0].width) === 150], ['main accanto ad aside', d => Math.abs(rett(d, 'main')[0].top - rett(d, 'aside')[0].top) < 2], ['main arriva fino al bordo destro', d => Math.abs(rett(d, 'main')[0].right - rett(d, '.pagina')[0].right) < 2]],
+    sol: { css: '.pagina {\n  display: grid;\n  grid-template-columns: 150px 1fr;\n}\naside { background: #c4b5fd; padding: 12px; }\nmain { background: #bbf7d0; padding: 12px; }\n' } },
+  { nome: 'La galleria che si adatta', t: 'Le carte devono essere <b>larghe almeno 100px</b> e le colonne devono aggiungersi da sole quando c\'è spazio. Usate <code>repeat(auto-fill, minmax(...))</code>.', html: `<div class="griglia">\n${CARTE(8)}\n</div>`, css: '.griglia {\n  display: grid;\n  gap: 8px;\n}\n' + BASE, edit: ['css'],
+    controlli: [['repeat con auto-fill (o auto-fit) e minmax', d => /repeat\(\s*auto-(fill|fit)\s*,\s*minmax\(/.test(d.querySelector('style').textContent)], ['più di una colonna', d => new Set(rett(d, '.card').map(r => Math.round(r.left))).size > 1], ['ogni carta larga almeno 100px', d => rett(d, '.card').every(r => r.width >= 99.5)]],
+    sol: { css: '.griglia {\n  display: grid;\n  gap: 8px;\n  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));\n}\n' + BASE } },
+  { nome: 'Le aree con nome', t: 'Con <code>grid-template-areas</code>: <b>header</b> in alto su tutta la larghezza, sotto <b>nav</b> a sinistra e <b>main</b> a destra, <b>footer</b> in basso su tutta la larghezza.', html: '<div class="pagina">\n  <header>Header</header>\n  <nav>Nav</nav>\n  <main>Main</main>\n  <footer>Footer</footer>\n</div>',
+    css: '.pagina {\n  display: grid;\n  grid-template-columns: 120px 1fr;\n  gap: 6px;\n}\nheader { background: #93c5fd; }\nnav { background: #c4b5fd; }\nmain { background: #bbf7d0; height: 80px; }\nfooter { background: #fde68a; }\n.pagina > * { padding: 10px; }\n', edit: ['css'],
+    controlli: [['header e footer larghi quanto la pagina', d => { const p = rett(d, '.pagina')[0]; return ['header', 'footer'].every(x => Math.abs(rett(d, x)[0].width - p.width) < 2); }],
+      ['nav a sinistra di main, sulla stessa riga', d => { const n = rett(d, 'nav')[0], m = rett(d, 'main')[0]; return n.right <= m.left + 1 && Math.abs(n.top - m.top) < 2; }],
+      ['header sopra, footer sotto', d => rett(d, 'header')[0].bottom <= rett(d, 'nav')[0].top + 1 && rett(d, 'footer')[0].top >= rett(d, 'main')[0].bottom - 1],
+      ['usa grid-template-areas', d => stile(d, '.pagina', 'grid-template-areas') !== 'none']],
+    sol: { css: '.pagina {\n  display: grid;\n  grid-template-columns: 120px 1fr;\n  gap: 6px;\n  grid-template-areas:\n    "header header"\n    "nav main"\n    "footer footer";\n}\nheader { background: #93c5fd; grid-area: header; }\nnav { background: #c4b5fd; grid-area: nav; }\nmain { background: #bbf7d0; height: 80px; grid-area: main; }\nfooter { background: #fde68a; grid-area: footer; }\n.pagina > * { padding: 10px; }\n' } }
+], 'Laboratorio di CSS Grid');
+quiz();
+mission($('#tot'), [...mcAll(), ...vfAll(), prGen, prGen, prGen], 'Sfida finale', 12);
+</script></body></html>

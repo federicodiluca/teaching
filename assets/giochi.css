@@ -1956,3 +1956,34 @@ select.mt.nasc, select.ml.nasc { display: none; }
 .pv-sql { margin: 4px 0 8px; padding: 10px 14px; border-radius: 10px; background: #0d1117; color: #e6edf3; font: 15px/1.5 var(--tg-mono); white-space: pre-wrap; }
 .pv-tab summary { cursor: pointer; color: var(--tg-acc); font-weight: 600; margin: 4px 0; }
 .pv-tab .sq-scroll { max-height: 220px; }
+
+/* ---------- css grid: dove finisce la scatola? (tpsit-3/css/temi/css.js) ---------- */
+.gc-css { margin: 4px 0 8px; padding: 10px 14px; border-radius: 10px; background: #0d1117; color: #e6edf3; font: 14px/1.5 var(--tg-mono); white-space: pre-wrap; }
+.gc-area { position: relative; margin: 26px 8px 8px 30px; max-width: 560px; }
+.gc-num, .gc-righe { position: absolute; pointer-events: none; font: 700 12px var(--tg-mono); color: var(--tg-acc); }
+.gc-num { left: 0; right: 0; top: -22px; height: 18px; }
+.gc-righe { top: 0; bottom: 0; left: -26px; width: 20px; }
+.gc-num span, .gc-righe span { position: absolute; transform: translate(-50%, 0); }
+.gc-righe span { transform: translate(0, -50%); }
+.gc-grid { display: grid; grid-template-columns: repeat(var(--gc), 1fr); grid-template-rows: repeat(var(--gr), 60px); position: relative; border: 2px solid var(--tg-acc); background: var(--tg-paper); }
+.gc-cella { border: 1px dashed color-mix(in srgb, var(--tg-acc) 45%, transparent); background: none; cursor: pointer; transition: background .15s; }
+.gc-cella:hover { background: color-mix(in srgb, var(--tg-acc) 10%, transparent); }
+.gc-cella.on { background: color-mix(in srgb, var(--tg-hl) 35%, transparent); }
+.gc-cella.sbagliata { background: var(--tg-ko-soft); }
+.gc-grid .scatola { z-index: 1; margin: 6px; border-radius: 8px; display: grid; place-items: center; font: 700 14px var(--tg-mono); color: #fff; pointer-events: none;
+  background: color-mix(in srgb, #10b981 75%, transparent); border: 2px solid #059669; animation: gc-entra .35s ease-out; }
+@keyframes gc-entra { from { transform: scale(.85); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gc-grid .scatola { animation: none; } }
+
+/* ---------- css: la curva del tempo ---------- */
+.cv-piste { display: grid; gap: 14px; margin: 8px 0 12px; }
+.cv-riga { display: grid; grid-template-columns: 22px 1fr; gap: 6px 8px; padding: 8px; border-radius: 12px; border: 2px solid transparent; }
+.cv-riga.giusta { border-color: var(--ok); } .cv-riga.sbagliata { border-color: var(--ko); }
+.cv-pista { position: relative; height: 40px; border-radius: 20px; background: color-mix(in srgb, var(--tg-line) 40%, var(--tg-paper));
+  background-image: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), var(--tg-line) calc(25% - 1px) 25%); }
+.cv-let { align-self: center; font: 700 16px var(--tg-mono); color: var(--tg-mute); }
+.cv-pista i { position: absolute; top: 6px; left: 6px; width: 28px; height: 28px; border-radius: 50%; background: var(--tg-acc);
+  box-shadow: 0 2px 6px rgb(0 0 0 / .25); animation: cv-vai 2.6s infinite; }
+@keyframes cv-vai { 0% { left: 6px; } 75%, 100% { left: calc(100% - 34px); } }
+@media (prefers-reduced-motion: reduce) { .cv-pista i { animation-duration: 5s; } }
+.cv-riga .pillole { grid-column: 1 / -1; }
