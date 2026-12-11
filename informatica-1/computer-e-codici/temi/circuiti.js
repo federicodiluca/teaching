@@ -18,7 +18,7 @@ function alberoCircuito(liv) {
   return pick(modelli[liv])();
 }
 const valuta = (n, x) => n.v ? x[n.v] : n.op === 'NOT' ? 1 - valuta(n.f[0], x) : n.op === 'AND' ? valuta(n.f[0], x) & valuta(n.f[1], x) : valuta(n.f[0], x) | valuta(n.f[1], x);
-const espressione = (n, alto = true) => n.v ? n.v : n.op === 'NOT' ? 'NOT ' + espressione(n.f[0], false) : (alto ? '' : '(') + espressione(n.f[0], false) + ' ' + n.op + ' ' + espressione(n.f[1], false) + (alto ? '' : ')');
+const espressione = (n, alto = true) => n.v ? n.v : n.op === 'NOT' ? (alto ? '' : '(') + 'NOT ' + espressione(n.f[0], false) + (alto ? '' : ')') : (alto ? '' : '(') + espressione(n.f[0], false) + ' ' + n.op + ' ' + espressione(n.f[1], false) + (alto ? '' : ')');
 const variabili = n => n.v ? [n.v] : [...new Set(n.f.flatMap(variabili))].sort();
 function profondita(n) { return n.v ? 0 : 1 + Math.max(...n.f.map(profondita)); }
 

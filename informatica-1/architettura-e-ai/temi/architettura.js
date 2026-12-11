@@ -29,7 +29,7 @@ function lettura() {
 
 /* Costo di un disco dal prezzo al gigabyte */
 function costoGB() {
-  const tipo = pick([['SSD', 0.30, [256, 512, 1000]], ['HDD', 0.02, [500, 1000, 2000, 4000]]]), gb = pick(tipo[2]), c = gb * tipo[1];
+  const tipo = pick([['SSD', 0.10, [256, 512, 1000, 2000]], ['HDD', 0.02, [500, 1000, 2000, 4000]]]), gb = pick(tipo[2]), c = gb * tipo[1];
   return {
     q: `Un <b>${tipo[0]}</b> da <b>${sep(gb)} GB</b> costa circa ${fmt(tipo[1].toFixed(2))} € al GB. Quanti euro costa il disco?`,
     fields: [{ label: 'Costo (€)', kind: 'num', exp: c, tol: 0.01 }],
