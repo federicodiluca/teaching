@@ -5,7 +5,7 @@
 const LC_DIR = [['🆓', 'Usarlo senza mai pagare', 'almeno la versione di base'], ['⭐', 'Avere tutte le funzioni gratis', 'senza acquisti né abbonamenti'], ['🔍', 'Leggere e modificare il codice', 'il sorgente è pubblico'], ['🔒', 'Chiudere la propria versione', 'distribuirla modificata come proprietaria']];
 const LC_TIPI = {
   gpl: { n: 'Libero con copyleft (GNU GPL)', d: [1, 1, 1, 0], y: 'Con la GPL si può usare, studiare, modificare e ridistribuire, ma le versioni derivate devono restare libere con la stessa licenza: chiuderle non si può (copyleft).' },
-  lib: { n: 'Libero senza copyleft (MIT, BSD, LGPL)', d: [1, 1, 1, 1], y: 'Una licenza permissiva concede tutto, anche di rendere proprietaria la propria versione modificata.' },
+  lib: { n: 'Libero senza copyleft (MIT, BSD, Apache)', d: [1, 1, 1, 1], y: 'Una licenza permissiva concede tutto, anche di rendere proprietaria la propria versione modificata.' },
   eula: { n: 'Proprietario con EULA', d: [0, 0, 0, 0], y: 'Si compra il diritto di usarlo secondo il contratto (EULA): il codice non è pubblico e non si può modificare né ridistribuire.' },
   free: { n: 'Freeware', d: [1, 1, 0, 0], y: 'Il freeware è gratuito per sempre e completo, ma resta proprietario: il codice non si vede e non si modifica.' },
   share: { n: 'Shareware', d: [0, 0, 0, 0], y: 'Lo shareware si prova gratis per un periodo; per continuare a usarlo si paga. Il codice resta chiuso.' },

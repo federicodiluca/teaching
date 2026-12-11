@@ -197,7 +197,8 @@ const PROMPT_FUNZIONI = [
 ];
 function gCmdFunzione() {
   const [d, c] = pick(PROMPT_FUNZIONI);
-  const altri = shuffle(PROMPT_FUNZIONI.filter(x => x[1] !== c).map(x => x[1])).slice(0, 3);
+  /* move sa anche rinominare e ren non sposta: non si mettono insieme, così la risposta giusta è una sola */
+  const simili = { ren: ['move'], move: ['ren'] }, altri = shuffle(PROMPT_FUNZIONI.filter(x => x[1] !== c && !(simili[c] || []).includes(x[1])).map(x => x[1])).slice(0, 3);
   return {
     q: `Quale comando del prompt di Windows fa questo? <b>${d}.</b>`,
     fields: [{ label: 'Comando', kind: 'choice', opts: ['Scegli...'].concat(shuffle([c, ...altri])), exp: c }],
@@ -211,7 +212,7 @@ function gCmdMkdir(l, T) {
   const r = fsRel(da, dest);
   return {
     q: `Il prompt è in <code>${fsPrompt(da)}</code>. Volete creare la cartella <code>${nome}</code> dentro <code>${fsAbs(dest)}</code> <b>senza cambiare cartella</b>. Scrivete il comando completo con <code>mkdir</code> e un percorso relativo.`,
-    fields: [{ label: 'Comando', exp: 'mkdir ' + (r === '.' ? '' : r + '\\') + nome, kind: 'str' }],
+    fields: [{ label: 'Comando', exp: 'mkdir ' + (r === '.' ? '' : r + '\\') + nome, alt: ['md ' + (r === '.' ? '' : r + '\\') + nome], kind: 'str' }],
     sol: `Il percorso relativo fino a ${dest.n} è <code>${r}</code>, poi si aggiunge il nome nuovo:${P('mkdir ' + (r === '.' ? '' : r + '\\') + nome)}`, sl: 'Soluzione: '
   };
 }
@@ -226,15 +227,15 @@ function gCmdCopy(l, T) {
   const cmd = 'copy ' + fsRel(da, f) + ' ' + fsRel(da, dest);
   return {
     q: `Il prompt è in <code>${fsPrompt(da)}</code>. Scrivete il comando che copia <code>${fsAbs(f)}</code> nella cartella <code>${fsAbs(dest)}</code> usando <b>percorsi relativi più brevi</b>, nella forma <code>copy origine destinazione</code>.`,
-    fields: [{ label: 'Comando', exp: cmd, kind: 'str' }],
+    fields: [{ label: 'Comando', exp: cmd, alt: [cmd + '\\'], kind: 'str' }],
     sol: `Prima il file, poi la cartella di destinazione, entrambi relativi alla cartella corrente:${P(cmd)}`, sl: 'Soluzione: '
   };
 }
 
 /* caccia all'errore sui comandi */
 const PROMPT_CACCIA = [
-  { t: 'Volete creare la cartella <code>Foto</code> nella cartella corrente. Quale comando è <b>sbagliato</b> in cmd?', ok: ['mkdir Foto', 'md Foto'], ko: 'mkdir -p Foto', why: '<code>-p</code> è un\'opzione di Linux: cmd non la conosce e crea anche una cartella chiamata "-p".' },
-  { t: 'Volete salire di una cartella. Quale comando <b>non funziona</b>?', ok: ['cd ..', 'cd..'], ko: 'cd ...', why: 'Salire di un livello si scrive con due punti. Tre punti non sono un percorso valido.' },
+  { t: 'Volete creare la cartella <code>Foto</code> nella cartella corrente. Quale comando è <b>sbagliato</b> in cmd?', ok: ['mkdir Foto', 'md Foto'], ko: 'touch Foto', why: '<code>touch</code> è un comando di Linux (e crea file, non cartelle): in cmd non esiste.' },
+  { t: 'Volete salire di una cartella. Quale comando <b>non funziona</b>?', ok: ['cd ..', 'cd..'], ko: 'cd ...', why: 'Per salire di un livello servono esattamente due punti: con tre punti non si sale.' },
   { t: 'Volete tornare alla radice di C: da <b>qualsiasi</b> cartella. Quale comando non va bene?', ok: ['cd \\', 'cd C:\\'], ko: 'cd ..\\..', why: 'Sale solo di due livelli: arriva alla radice soltanto se partite da una cartella a profondità due.' },
   { t: 'Il prompt è in <code>C:\\Users\\studente\\Documenti\\Scuola\\Informatica</code>. Volete copiare <code>appunti.txt</code> in <code>C:\\Users\\studente\\Download</code>. Quale comando <b>non copia</b> il file in Download?', ok: ['copy appunti.txt C:\\Users\\studente\\Download', 'copy appunti.txt ..\\..\\..\\Download'], ko: 'copy appunti.txt ..\\Download', why: '<code>..\\Download</code> indica <code>Scuola\\Download</code>, che non esiste: copy crea un file chiamato Download dentro Scuola. Per arrivare a studente servono tre <code>..</code>.' },
   { t: 'Volete cancellare la cartella <code>Vacanze</code>, che contiene due foto. Quale comando <b>non la cancella</b>?', ok: ['rd /s Vacanze', 'rmdir /s Vacanze'], ko: 'rd Vacanze', why: 'Senza <code>/s</code> <code>rd</code> elimina solo cartelle vuote: risponde "La directory non è vuota".' },
@@ -272,7 +273,7 @@ const PROMPT_MISSIONI = [
   { t: 'Il prompt è in <code>C:\\Users\\studente\\Download</code>. Eliminate <code>setup.exe</code>.', start: PROMPT_ABS + '\\Download',
     ok: s => !fsResolve(s.T, PROMPT_ABS + '\\Download\\setup.exe') },
   { t: `Il prompt è in <code>${PROMPT_ABS}</code>. Mostrate l'albero di questa cartella <b>con tutti i file</b>.`, start: PROMPT_ABS,
-    ok: s => s.hist.some(c => /^tree\s+\/f\s*$/i.test(c)) },
+    ok: s => s.hist.some(c => /^tree(\s+\.)?\s+\/f\s*$/i.test(c)) },
   { t: 'Il prompt è in <code>C:\\Windows\\System32</code>. Tornate alla radice <code>C:\\</code> con <b>un solo comando</b>.', start: 'C:\\Windows\\System32',
     ok: s => s.hist.length === 1 && s.cwd === fsRoot(s.T) }
 ];

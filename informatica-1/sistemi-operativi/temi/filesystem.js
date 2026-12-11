@@ -108,7 +108,7 @@ function gFsRelativo(l, T) {
   const uno = l === 1;
   return {
     q: `Questo è il file system:${P(fsTree(T))}Il prompt si trova in <code>${fsPrompt(da)}</code>. Scrivete il <b>percorso relativo più breve</b> (senza <code>.\\</code> iniziale) per raggiungere il file <code>${a.n}</code> (<code>${fsAbs(a)}</code>). ${FS_NOTA}`,
-    fields: [{ label: 'Percorso relativo', exp: r, kind: 'str' }],
+    fields: [{ label: 'Percorso relativo', exp: r, alt: ['.\\' + r], kind: 'str' }],
     sol: `Dalla cartella corrente ${uno ? 'si scende' : 'si sale con <code>..</code> fino alla cartella in comune e poi si scende'}:${P(r)}`, sl: 'Soluzione: '
   };
 }
@@ -126,7 +126,7 @@ function gFsCd(l, T) {
   }
   return {
     q: `Questo è il file system:${P(fsTree(T))}Il prompt è in <code>${fsPrompt(cwd)}</code>. Eseguite in ordine:${P(cmds.map(c => 'cd ' + c).join('\n'))}In quale cartella vi trovate alla fine? Scrivete il percorso assoluto (per la radice: <code>C:\\</code>).`,
-    fields: [{ label: 'Cartella finale', exp: fsPrompt(cur), kind: 'str' }],
+    fields: [{ label: 'Cartella finale', exp: fsPrompt(cur), alt: [fsPrompt(cur) + '\\'], kind: 'str' }],
     sol: `Un comando alla volta, partendo da <code>${fsPrompt(cwd)}</code>:${P(cmds.reduce((acc, c) => { acc.n = fsResolve(acc.n, c); acc.r.push('cd ' + c + '  →  ' + fsPrompt(acc.n)); return acc }, { n: cwd, r: [] }).r.join('\n'))}`, sl: 'Soluzione: '
   };
 }
@@ -161,7 +161,7 @@ function gFsConverti(l, T) {
   const da = pick(fsDirs(T).filter(d => d.p)), a = pick(fsFiles(T));
   return {
     q: `Il prompt è in <code>${fsPrompt(da)}</code>. Riscrivete <code>${fsAbs(a)}</code> come percorso <b>relativo</b> più breve. ${FS_NOTA}`,
-    fields: [{ label: 'Percorso relativo', exp: fsRel(da, a), kind: 'str' }],
+    fields: [{ label: 'Percorso relativo', exp: fsRel(da, a), alt: ['.\\' + fsRel(da, a)], kind: 'str' }],
     sol: `Si sale con <code>..</code> fino alla cartella in comune, poi si scende:${P(fsRel(da, a))}`, sl: 'Soluzione: '
   };
 }

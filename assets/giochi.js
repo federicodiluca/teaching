@@ -23,7 +23,7 @@ const lv=(l,a,b,c)=>[a,b,c][l-1];
 function norm(s){s=String(s).trim().toUpperCase().replace(/\s+/g,'');if(s.includes('.')&&!s.includes(','))s=s.replace('.',',');
  let [i,f]=s.split(',');i=(i||'').replace(/^0+/,'')||'0';if(f!==undefined){f=f.replace(/0+$/,'');return f?i+','+f:i}return i}
 function parseNum(s){s=String(s).trim().replace(/\s+/g,'');if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'');s=s.replace(',','.');const v=Number(s);return isNaN(v)||s===''?NaN:v}
-function checkField(f,val){if(f.kind==='str')return norm(val)===norm(f.exp);if(f.kind==='choice')return val===f.exp;
+function checkField(f,val){if(f.kind==='str')return [f.exp,...(f.alt||[])].some(e=>norm(val)===norm(e));if(f.kind==='choice')return val===f.exp;
  const v=parseNum(val),e=Number(f.exp);if(isNaN(v))return false;if(f.tol===0)return v===e;return Math.abs(v-e)<=Math.abs(e)*(f.tol||0.005)+1e-9}
 const P=h=>`<pre>${h}</pre>`;
 
@@ -109,7 +109,7 @@ const GIOCHI=(function(){
 })();
 
 /* ---------- esercizio con campi da compilare ----------
-   genFn() restituisce {q, fields:[{label, kind:'str'|'num'|'choice', exp, opts, tol}], sol, sl}.
+   genFn() restituisce {q, fields:[{label, kind:'str'|'num'|'choice', exp, alt, opts, tol}], sol, sl}; alt (solo per 'str') elenca altre risposte giuste equivalenti.
    sl = titolo della soluzione ("Spiegazione"); senza sl è "Procedimento". */
 /* ---------- schede da stampare ----------
    Ogni gioco, mentre si monta, si annota qui con quello che serve per rifarlo su carta:
