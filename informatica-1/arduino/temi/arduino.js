@@ -15,7 +15,7 @@ function ohmGen() {
     sl: 'Procedimento', sol: P(`I = V / R = ${V} / ${sep(R)} = ${fmt(+(I / 1000).toPrecision(4))} A\n= ${fmt(+I.toPrecision(4))} mA (1 A = 1000 mA)`)
   };
   if (t === 1) return {
-    q: `Ai capi di un resistore da <b>${sep(R)} Ω</b> passa una corrente di <b>${fmt(+I.toPrecision(4))} mA</b>. Quanti volt ci sono?`,
+    q: `In un resistore da <b>${sep(R)} Ω</b> passa una corrente di <b>${fmt(+I.toPrecision(4))} mA</b>. Quanti volt ci sono ai suoi capi?`,
     fields: [{ label: 'Tensione (V)', kind: 'num', exp: V, tol: 0.01 }],
     sl: 'Procedimento', sol: P(`I = ${fmt(+I.toPrecision(4))} mA = ${fmt(+(I / 1000).toPrecision(4))} A\nV = R x I = ${sep(R)} x ${fmt(+(I / 1000).toPrecision(4))} = ${V} V`)
   };
@@ -28,11 +28,12 @@ function ohmGen() {
 
 /* Resistore in serie a un LED: R = (Vs - Vf) / I */
 function ledRes() {
-  const col = pick([['rosso', 2], ['giallo', 2], ['verde', 2], ['blu', 3], ['bianco', 3]]), I = pick([10, 15, 20]), vs = 5, R = (vs - col[1]) / I * 1000;
+  const col = pick([['rosso', 2], ['giallo', 2], ['verde', 2], ['blu', 3], ['bianco', 3]]), I = pick([10, 15, 20]), vs = 5, R = (vs - col[1]) / I * 1000,
+    comm = [100, 120, 150, 180, 220, 270, 330].find(x => x >= R - 0.01);
   return {
     q: `LED <b>${col[0]}</b> (tensione di soglia Vf ≈ ${col[1]} V) alimentato a ${vs} V con corrente desiderata <b>${I} mA</b>. Quanti ohm deve valere il resistore in serie? (R = (Vs − Vf) / I)`,
     fields: [{ label: 'Resistenza (Ω)', kind: 'num', exp: R, tol: 0.01 }],
-    sl: 'Procedimento', sol: P(`tensione sul resistore: ${vs} − ${col[1]} = ${vs - col[1]} V\nI = ${I} mA = ${fmt(I / 1000)} A\nR = ${vs - col[1]} / ${fmt(I / 1000)} = ${fmt(+R.toFixed(1))} Ω\nSi sceglie un valore commerciale uguale o superiore (per esempio 220 Ω).`)
+    sl: 'Procedimento', sol: P(`tensione sul resistore: ${vs} − ${col[1]} = ${vs - col[1]} V\nI = ${I} mA = ${fmt(I / 1000)} A\nR = ${vs - col[1]} / ${fmt(I / 1000)} = ${fmt(+R.toFixed(1))} Ω\nSi sceglie un valore commerciale uguale o superiore: per esempio ${comm} Ω.`)
   };
 }
 
@@ -134,10 +135,10 @@ function huntDig() {
     { t: 'Il LED sul pin 8 non si accende. Quale riga è sbagliata?', lines: ['void setup() {', '  // manca qualcosa?', '}', 'void loop() {', '  digitalWrite(8, HIGH);', '}'], bad: 1, why: 'Manca pinMode(8, OUTPUT) nel setup(): il pin non è configurato come uscita.' },
     { t: 'Deve accendere il LED quando il pulsante (INPUT_PULLUP) è premuto. Quale riga è sbagliata?', lines: ['pinMode(2, INPUT_PULLUP);', 'pinMode(13, OUTPUT);', 'if (digitalRead(2) == HIGH)', '    digitalWrite(13, HIGH);'], bad: 2, why: 'Con INPUT_PULLUP la logica è invertita: premuto significa LOW.' },
     { t: 'Deve confrontare lo stato del pulsante. Quale riga è sbagliata?', lines: ['int stato = digitalRead(2);', 'if (stato = HIGH) {', '    digitalWrite(13, HIGH);', '}'], bad: 1, why: '= assegna e rende la condizione sempre vera: per confrontare serve ==.' },
-    { t: 'Deve far lampeggiare il LED ogni secondo. Quale riga è sbagliata?', lines: ['digitalWrite(LED, HIGH);', 'delay(1);', 'digitalWrite(LED, LOW);', 'delay(1);'], bad: 1, why: 'delay è in millisecondi: delay(1) è una pausa di un millisecondo, ci vuole delay(1000).' },
-    { t: 'Il monitor seriale mostra caratteri strani. Quale riga è sbagliata?', lines: ['void setup() {', '  Serial.begin(9600);', '}', '// il monitor seriale è impostato a 115200 baud'], bad: 3, why: 'La velocità del monitor seriale deve coincidere con quella di Serial.begin, altrimenti si leggono caratteri strani.' },
-    { t: 'Il programma scrive due messaggi su righe diverse. Quale riga è sbagliata?', lines: ['Serial.begin(9600);', 'Serial.print("Valore: ");', 'Serial.print(valore);', 'Serial.print("Fine");'], bad: 2, why: 'Per andare a capo si usa println: con print tutto resta sulla stessa riga.' },
-    { t: 'Il LED dovrebbe lampeggiare. Quale riga è sbagliata?', lines: ['void setup() {', '  pinMode(13, OUTPUT);', '}', 'void loop();', '{', '  digitalWrite(13, HIGH);', '}'], bad: 3, why: 'Dopo void loop() non va il punto e virgola: è la definizione della funzione.' }
+    { t: 'Deve stare un secondo acceso e un secondo spento, ma sembra sempre acceso. Quale riga è sbagliata?', lines: ['digitalWrite(LED, HIGH);', 'delay(1000);', 'digitalWrite(LED, LOW);', 'delay(1);'], bad: 3, why: 'delay è in millisecondi: delay(1) è una pausa di un millesimo di secondo, troppo breve per vedere il LED spento. Ci vuole delay(1000).' },
+    { t: 'Il monitor seriale è impostato a 115200 baud e mostra caratteri strani. Quale riga dello sketch va corretta?', lines: ['void setup() {', '  Serial.begin(9600);', '}', 'void loop() {', '  Serial.println("Ciao");', '}'], bad: 1, why: 'La velocità di Serial.begin deve coincidere con quella del monitor seriale: Serial.begin(115200), oppure si porta il monitor a 9600.' },
+    { t: 'Deve scrivere "Valore: 5" su una riga e "Fine" su quella dopo (valore vale 5). Quale riga è sbagliata?', lines: ['Serial.begin(9600);', 'Serial.print("Valore: ");', 'Serial.print(valore);', 'Serial.print("Fine");'], bad: 2, why: 'Per andare a capo si usa println: con print tutto resta sulla stessa riga.' },
+    { t: 'Lo sketch non si compila. Quale riga è sbagliata?', lines: ['void setup() {', '  pinMode(13, OUTPUT);', '}', 'void loop();', '{', '  digitalWrite(13, HIGH);', '}'], bad: 3, why: 'Dopo void loop() non va il punto e virgola: è la definizione della funzione.' }
   ]);
 }
 
@@ -145,11 +146,11 @@ function huntDig() {
 function huntSens() {
   return pick([
     { t: 'Il LED sul pin 8 deve avere una luminosità regolabile. Quale riga è sbagliata?', lines: ['const int LED = 8;', 'void setup() { pinMode(LED, OUTPUT); }', 'void loop() {', '  analogWrite(LED, 128);', '}'], bad: 0, why: 'Il pin 8 non è un pin PWM: servono i pin segnati con ~ (3, 5, 6, 9, 10, 11).' },
-    { t: 'Il dimmer non regola bene la luce. Quale riga è sbagliata?', lines: ['int valore = analogRead(A0);', 'analogWrite(9, valore);'], bad: 1, why: 'analogRead dà 0-1023 ma analogWrite accetta 0-255: serve map(valore, 0, 1023, 0, 255) oppure valore / 4.' },
+    { t: 'Il dimmer non regola bene la luce. Quale riga usa un valore fuori scala?', lines: ['int valore = analogRead(A0);', 'analogWrite(9, valore);'], bad: 1, why: 'analogRead dà 0-1023 ma analogWrite accetta 0-255: serve map(valore, 0, 1023, 0, 255) oppure valore / 4.' },
     { t: 'Deve leggere il potenziometro. Quale riga è sbagliata?', lines: ['void setup() {', '  Serial.begin(9600);', '}', 'void loop() {', '  int v = digitalRead(A0);', '  Serial.println(v);', '}'], bad: 4, why: 'Un sensore analogico si legge con analogRead, non con digitalRead (che dà solo HIGH o LOW).' },
     { t: 'Deve calcolare la distanza con l\'HC-SR04. Quale riga è sbagliata?', lines: ['long durata = pulseIn(ECHO, HIGH);', 'float cm = durata * 0.0343;', 'Serial.println(cm);'], bad: 1, why: 'Si deve dividere per 2: l\'eco comprende andata e ritorno del suono.' },
     { t: 'Deve muovere il servomotore a 90 gradi. Quale riga è sbagliata?', lines: ['#include <Servo.h>', 'Servo motore;', 'void setup() { motore.attach(9); }', 'void loop() { motore.write(900); }'], bad: 3, why: 'Il servomotore ruota da 0° a 180°: write(900) non è un angolo valido, ci vuole write(90).' },
-    { t: 'Deve suonare la nota La a 440 Hz. Quale riga è sbagliata?', lines: ['const int BUZZER = 8;', 'void setup() { }', 'void loop() {', '  tone(BUZZER, 440);', '  delay(500);', '  // il tono non viene mai fermato', '}'], bad: 5, why: 'Manca noTone(BUZZER) (oppure la durata come terzo argomento): senza non si ferma mai.' },
+    { t: 'All\'accensione deve suonare un La (440 Hz) per mezzo secondo e poi tacere, ma non smette più. Quale riga è sbagliata?', lines: ['const int BUZZER = 8;', 'void setup() {', '  tone(BUZZER, 440);', '  delay(500);', '  digitalWrite(BUZZER, LOW);', '}', 'void loop() { }'], bad: 4, why: 'Il suono avviato con tone() si ferma con noTone(BUZZER), non con digitalWrite. In alternativa si passa la durata: tone(BUZZER, 440, 500).' },
     { t: 'Deve calcolare la temperatura con il TMP36. Quale riga è sbagliata?', lines: ['int v = analogRead(A0);', 'float volt = v * 5.0 / 1023.0;', 'float gradi = volt * 100;'], bad: 2, why: 'Il TMP36 vale 0,5 V a 0 °C: la formula giusta è (volt - 0.5) * 100.' }
   ]);
 }
@@ -201,10 +202,10 @@ function millisGen() {
 /* Caccia all'errore: variabili, condizioni e tempo */
 function huntLogica() {
   return pick([
-    { t: 'Deve contare le pressioni, ma stampa sempre 1. Quale riga è sbagliata?', lines: ['void loop() {', '  int conta = 0;', '  if (digitalRead(2) == HIGH && prima == LOW) conta++;', '  Serial.println(conta);', '}'], bad: 1, why: 'conta è dichiarata dentro loop(): a ogni giro torna a 0. Va dichiarata fuori, come variabile globale.' },
+    { t: 'Deve contare le pressioni, ma il numero non arriva mai a 2. Quale riga è sbagliata?', lines: ['void loop() {', '  int conta = 0;', '  int ora = digitalRead(2);', '  if (ora == HIGH && prima == LOW) conta++;', '  prima = ora;', '  Serial.println(conta);', '}'], bad: 1, why: 'conta è dichiarata dentro loop(): a ogni giro torna a 0. Va dichiarata fuori, come variabile globale.' },
     { t: 'Tenendo premuto il pulsante il numero sale senza fermarsi. Quale riga è sbagliata?', lines: ['int ora = digitalRead(2);', 'if (ora == HIGH) {', '  conta++;', '}', 'prima = ora;'], bad: 1, why: 'Manca il controllo del fronte: serve if (ora == HIGH && prima == LOW).' },
     { t: 'Il LED verde non si accende mai. Quale riga è sbagliata?', lines: ['if (gradi < 30) {', '  accendi(ROSSO);', '} else if (gradi < 20) {', '  accendi(VERDE);', '}'], bad: 0, why: 'Le soglie sono in ordine sbagliato: ogni numero minore di 20 è già minore di 30 e prende il primo ramo. Si parte dalla soglia più bassa.' },
-    { t: 'Il LED deve lampeggiare ogni secondo senza delay(). Quale riga è sbagliata?', lines: ['if (millis() - prima >= 1000) {', '  stato = !stato;', '  digitalWrite(13, stato);', '}'], bad: 0, why: 'Manca prima = millis(); dentro l\'if: senza aggiornare prima, dopo il primo secondo la condizione resta sempre vera.' },
+    { t: 'Il LED deve cambiare stato ogni secondo senza delay(), ma dopo il primo secondo cambia a ogni giro. Quale riga è sbagliata?', lines: ['if (millis() - prima >= 1000) {', '  stato = !stato;', '  digitalWrite(13, stato);', '  prima = 0;', '}'], bad: 3, why: 'prima deve ricordare il momento del cambio: prima = millis();. Se torna a 0, dopo il primo secondo la condizione resta sempre vera.' },
     { t: 'Dopo circa 32 secondi il lampeggio impazzisce. Quale riga è sbagliata?', lines: ['int prima = 0;', 'void loop() {', '  if (millis() - prima >= 500) {', '    prima = millis();', '  }', '}'], bad: 0, why: 'millis() cresce in fretta: un int arriva solo a 32 767. Per i tempi si usa unsigned long.' },
     { t: 'Il LED deve accendersi con poca luce. Quale riga è sbagliata?', lines: ['int luce = analogRead(A0);', 'if (luce > 400) {', '  digitalWrite(13, HIGH);', '} else {', '  digitalWrite(13, LOW);', '}'], bad: 1, why: 'Poca luce vuol dire un valore basso: la condizione giusta è luce < 400.' }
   ]);

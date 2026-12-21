@@ -323,7 +323,7 @@ function formulaLab(el, label = 'La formula giusta') {
         : 'Il risultato torna, ma avete scritto i numeri a mano: se cambiano i dati la cella resta uguale. Usate i riferimenti alle celle.'); } }
     fatto = true; if (primo) { st.tot++; st.ok++; primo = false; up(); }
     inp.disabled = true; $q('[data-a=v]').disabled = true; $q('[data-a=s]').hidden = true;
-    m.innerHTML = `Esatto! ${escH(C.nota)} Provate a cambiare un numero nel foglio: con «Altra consegna» si continua.`; m.style.color = 'var(--ok)';
+    m.innerHTML = `Esatto! ${escH(C.nota)} Con «Altra consegna» si continua.`; m.style.color = 'var(--ok)';
     $q('.fc-foglio').querySelector(`[data-c="${C.cella}"]`)?.classList.add('fc-ok');
   }
   inp.addEventListener('input', disegna);
@@ -445,7 +445,7 @@ const FC_PREVEDI = [
   () => { const c = { A1: rnd(2, 9), B1: rnd(2, 9) }; return { c, f: '=A1&B1', alt: ['=A1+B1', '=A1*B1', '#VALORE!'], s: 'L\'operatore & unisce i valori come testo: non somma, li mette uno dopo l\'altro.' }; },
   () => { const c = { A1: pick(['mario', 'LUCA', 'giulia', 'ANNA']), B1: pick(['rossi', 'BIANCHI', 'verdi']) }; return { c, f: '=MAIUSC.INIZ(A1&" "&B1)', alt: ['=MAIUSC(A1&" "&B1)', '=MINUSC(A1&" "&B1)', '=A1&B1'], s: 'MAIUSC.INIZ mette la maiuscola solo all\'iniziale di ogni parola.' }; },
   () => { const c = { A1: pick(['Informatica', 'Excel', 'Fogli Google', 'Cella']) }; return { c, f: '=LUNGHEZZA(A1)', alt: ['=LUNGHEZZA(A1)+1', '=LUNGHEZZA(A1)-1', '1'], s: 'LUNGHEZZA conta i caratteri del testo, spazi compresi.' }; },
-  () => { const c = { A1: rnd(2, 9), B1: rnd(2, 9) }; return { c, f: '=A1+B1+D1', alt: ['=A1+B1', '0', '#RIF!'], s: 'La formula è in D1 e usa D1 stessa: è un riferimento circolare, la formula non si può calcolare.' }; }
+  () => { const c = { A1: rnd(2, 9), B1: rnd(2, 9) }; return { c, f: '=A1+B1+D1', alt: ['=A1+B1', '#RIF!', '#VALORE!'], s: 'La formula è in D1 e usa D1 stessa: è un riferimento circolare, la formula non si può calcolare (Excel mostra un avviso).' }; }
 ];
 const FC_COPIA = () => {
   const mio = { c: rnd(0, 2), r: rnd(1, 4) }, da = FC.nomeCella(mio.c + 2, mio.r), dr = rnd(1, 4) * (Math.random() < 0.2 ? 0 : 1), dc = rnd(0, 2) * (dr && Math.random() < 0.5 ? 0 : 1) || (dr ? 0 : 1);
