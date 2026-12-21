@@ -33,11 +33,11 @@ function fnVisibilita() {
 }
 function huntFunzioni() {
   return pick([
-    { t: 'La funzione deve restituire il quadrato. Quale riga è sbagliata?', lines: ['int quadrato(int x) {', '    int q = x * x;', '}', 'cout << quadrato(4);'], bad: 2, why: 'Manca return q; prima della graffa: una funzione int deve restituire un valore.' },
+    { t: 'La funzione deve restituire il quadrato, ma manca un\'istruzione. Prima di quale riga va aggiunta?', lines: ['int quadrato(int x) {', '    int q = x * x;', '}', 'cout << quadrato(4);'], bad: 2, why: 'Manca return q; prima della graffa: una funzione int deve restituire un valore.' },
     { t: 'Deve scambiare due variabili. Quale riga è sbagliata?', lines: ['void scambia(int a, int b) {', '    int t = a;', '    a = b;', '    b = t;', '}'], bad: 0, why: 'Per valore la funzione scambia solo le copie: servono i riferimenti, void scambia(int &a, int &b).' },
     { t: 'La chiamata non compila. Quale riga è sbagliata?', lines: ['double media(int a, int b) {', '    return (a + b) / 2.0;', '}', 'double m = media(7);'], bad: 3, why: 'La funzione vuole due argomenti: la chiamata ne passa uno solo.' },
     { t: 'La funzione deve stampare un saluto. Quale riga è sbagliata?', lines: ['void saluta(string nome) {', '    cout << "Ciao " << nome;', '    return nome;', '}'], bad: 2, why: 'Una funzione void non restituisce niente: return nome; non compila.' },
-    { t: 'Il programma non compila. Quale riga è sbagliata?', lines: ['int main() {', '    cout << doppio(5);', '}', 'int doppio(int x) { return 2 * x; }'], bad: 1, why: 'La funzione è definita dopo main: va scritta prima, oppure si mette il prototipo int doppio(int x); in alto.' }
+    { t: 'Il programma non compila. Su quale riga si ferma il compilatore?', lines: ['int main() {', '    cout << doppio(5);', '}', 'int doppio(int x) { return 2 * x; }'], bad: 1, why: 'La funzione è definita dopo main: va scritta prima, oppure si mette il prototipo int doppio(int x); in alto.' }
   ]);
 }
 function ppChiamata() {

@@ -33,7 +33,7 @@ function huntMatrici() {
     { t: 'Deve stampare tutta la matrice 3 x 4. Quale riga è sbagliata?', lines: ['int m[3][4];', 'for (int i = 0; i < 3; i++)', '    for (int j = 0; j <= 4; j++)', '        cout << m[i][j];'], bad: 2, why: 'Le colonne vanno da 0 a 3: con j <= 4 si esce dalla matrice.' },
     { t: 'Deve sommare la colonna 2. Quale riga è sbagliata?', lines: ['int s = 0;', 'for (int i = 0; i < 3; i++)', '    s = s + m[2][i];', 'cout << s;'], bad: 2, why: 'Così si somma la riga 2. Per la colonna 2 l\'indice fisso è il secondo: m[i][2].' },
     { t: 'Il programma non compila. Quale riga è sbagliata?', lines: ['int m[2][3] = {{1, 2, 3}, {4, 5, 6}};', 'cout << m[1, 2];'], bad: 1, why: 'Gli indici si scrivono in due coppie di quadre: m[1][2].' },
-    { t: 'Deve stampare la matrice una riga sotto l\'altra. Quale riga è sbagliata?', lines: ['for (int i = 0; i < 3; i++) {', '    for (int j = 0; j < 3; j++)', '        cout << m[i][j] << " ";', '}'], bad: 3, why: 'Dopo ogni riga serve cout << endl; dentro il for esterno, altrimenti esce tutto su una riga.' },
+    { t: 'Deve stampare la matrice una riga sotto l\'altra, ma manca cout << endl;. Prima di quale riga va aggiunto?', lines: ['for (int i = 0; i < 3; i++) {', '    for (int j = 0; j < 3; j++)', '        cout << m[i][j] << " ";', '}'], bad: 3, why: 'Dopo ogni riga serve cout << endl; dentro il for esterno, altrimenti esce tutto su una riga.' },
     { t: 'Deve sommare la diagonale principale. Quale riga è sbagliata?', lines: ['int s = 0;', 'for (int i = 0; i < 3; i++)', '    s = s + m[i][3 - i];'], bad: 2, why: 'Sulla diagonale principale riga e colonna sono uguali: m[i][i]. Inoltre 3 - i con i = 0 è fuori dalla matrice.' }
   ]);
 }
@@ -100,7 +100,7 @@ function ricFib() {
 }
 function huntRicorsione() {
   return pick([
-    { t: 'Il programma si blocca: la pila delle chiamate si riempie. Quale riga è sbagliata?', lines: ['int fatt(int n) {', '    return n * fatt(n - 1);', '}'], bad: 1, why: 'Manca il caso base: senza if (n <= 1) return 1; la funzione chiama se stessa all\'infinito.' },
+    { t: 'Il programma si blocca: la pila delle chiamate si riempie. Manca un\'istruzione: prima di quale riga va aggiunta?', lines: ['int fatt(int n) {', '    return n * fatt(n - 1);', '}'], bad: 1, why: 'Manca il caso base: senza if (n <= 1) return 1; la funzione chiama se stessa all\'infinito.' },
     { t: 'Anche questo non si ferma mai. Quale riga è sbagliata?', lines: ['int somma(int n) {', '    if (n == 0) return 0;', '    return n + somma(n);', '}'], bad: 2, why: 'La chiamata deve avvicinarsi al caso base: somma(n - 1), non somma(n).' },
     { t: 'pot(2, 3) deve dare 8 ma dà 0. Quale riga è sbagliata?', lines: ['int pot(int b, int e) {', '    if (e == 0) return 0;', '    return b * pot(b, e - 1);', '}'], bad: 1, why: 'Qualsiasi numero elevato alla 0 fa 1: il caso base deve restituire 1, altrimenti si moltiplica tutto per 0.' },
     { t: 'cifre(345) deve dare 12. Quale riga è sbagliata?', lines: ['int cifre(int n) {', '    if (n < 10) return n;', '    return n / 10 + cifre(n % 10);', '}'], bad: 2, why: 'Sono scambiati: l\'ultima cifra è n % 10, il resto del numero è n / 10.' },
@@ -176,7 +176,7 @@ function huntFile() {
     { t: 'Deve aggiungere una riga in fondo al registro senza cancellare le altre. Quale riga è sbagliata?', lines: ['ofstream f("registro.txt");', 'f << "Nuovo voto: 8" << endl;', 'f.close();'], bad: 0, why: 'Così il file viene riscritto da capo. Per aggiungere in fondo: ofstream f("registro.txt", ios::app);' },
     { t: 'Deve leggere i numeri dal file. Quale riga è sbagliata?', lines: ['ofstream f("numeri.txt");', 'int x;', 'while (f >> x)', '    cout << x << endl;'], bad: 0, why: 'ofstream serve per scrivere: per leggere si usa ifstream.' },
     { t: 'Se il file non esiste il programma stampa numeri a caso. Quale riga manca?', lines: ['ifstream f("dati.txt");', '// qui manca un controllo', 'int x;', 'f >> x;', 'cout << x;'], bad: 1, why: 'Serve if (!f) { cout << "File non trovato"; return 1; } prima di leggere.' },
-    { t: 'Il programma non compila. Quale riga è sbagliata?', lines: ['#include <iostream>', 'using namespace std;', 'int main() {', '    ifstream f("dati.txt");', '}'], bad: 0, why: 'Per ifstream e ofstream serve anche #include <fstream>.' },
+    { t: 'Il programma non compila: manca un #include. Subito dopo quale riga va aggiunto?', lines: ['#include <iostream>', 'using namespace std;', 'int main() {', '    ifstream f("dati.txt");', '}'], bad: 0, why: 'Per ifstream e ofstream serve anche #include <fstream>.' },
     { t: 'Deve leggere nome e cognome sulla stessa riga. Quale riga è sbagliata?', lines: ['ifstream f("persona.txt");', 'string nome;', 'f >> nome;', 'cout << nome;'], bad: 2, why: '>> si ferma al primo spazio e prende solo il nome: per tutta la riga serve getline(f, nome).' }
   ]);
 }
