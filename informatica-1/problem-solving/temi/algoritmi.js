@@ -99,7 +99,7 @@ function erroreAlgoritmo() {
     { t: 'Questo algoritmo deve sommare i numeri da 1 a 5. Quale riga è sbagliata?', lines: ['somma = 0', 'Per i da 1 a 5', '    somma = 0', '    somma = somma + i', 'Scrittura somma'], bad: 2, why: 'L\'accumulatore va inizializzato prima del ciclo: dentro il ciclo ripartirebbe da zero a ogni giro.' },
     { t: 'Questo algoritmo deve trovare il massimo di N numeri. Quale riga è sbagliata?', lines: ['Lettura x', 'massimo = 0', 'Per i da 2 a N', '    Lettura x', '    Se x > massimo, massimo = x'], bad: 1, why: 'Il massimo provvisorio deve essere il primo valore letto: partire da 0 sbaglia se i numeri sono tutti negativi.' },
     { t: 'Questo algoritmo deve calcolare l\'area di un triangolo. Quale riga è sbagliata?', lines: ['Lettura base', 'Lettura altezza', 'area = base * altezza', 'Scrittura "Area: " & area'], bad: 2, why: 'Manca la divisione per 2: l\'area del triangolo è base * altezza / 2.' },
-    { t: 'Questo algoritmo deve ripetere finché la lettura non è positiva. Quale riga è sbagliata?', lines: ['Fai', '    Lettura lato', 'finché lato > 0', 'area = lato * lato'], bad: 2, why: 'Si deve ripetere finché il dato NON è valido: la condizione giusta è lato <= 0.' },
+    { t: 'Questo algoritmo deve richiedere il lato se il valore letto non è positivo. Il ciclo Fai si ripete finché la condizione è vera. Quale riga è sbagliata?', lines: ['Fai', '    Lettura lato', 'finché lato > 0', 'area = lato * lato'], bad: 2, why: 'Il ciclo deve ripetersi quando il dato non è valido: la condizione giusta è lato <= 0.' },
     { t: 'Questo algoritmo deve dire se un numero è pari. Quale riga è sbagliata?', lines: ['Lettura numero', 'resto = numero % 2', 'Se resto == 1', '    Scrittura "pari"', 'Altrimenti', '    Scrittura "dispari"'], bad: 2, why: 'Un numero è pari quando il resto è 0, non 1: la condizione è resto == 0.' },
     { t: 'Questo algoritmo deve calcolare la media di N voti. Quale riga è sbagliata?', lines: ['somma = 0', 'Per i da 1 a N', '    Lettura voto', '    somma = somma + voto', 'media = somma / voto'], bad: 4, why: 'La media si calcola dividendo la somma per il numero dei voti (N), non per l\'ultimo voto letto.' }
   ]);
@@ -127,11 +127,11 @@ function ppFlowMedia() {
 function ppFlowMentre() {
   const n0 = pick([5, 9, 12, 20, 33, 40]);
   return {
-    t: `Quante volte si può dimezzare ${n0} (divisione intera) prima di arrivare a 1? Ciclo <b>Mentre</b>.`, lang: 'flow',
-    code: ['Dichiarazione Intero n, conta', `Assegnazione n = ${n0}`, 'Assegnazione conta = 0', 'Mentre n > 1', '    Assegnazione n = n / 2', '    Assegnazione conta = conta + 1', 'Fine Mentre', 'Scrittura conta'],
+    t: `Quante volte si può dimezzare ${n0} (scartando il resto) prima di arrivare a 1? Ciclo <b>Mentre</b>.`, lang: 'flow',
+    code: ['Dichiarazione Intero n, conta', `Assegnazione n = ${n0}`, 'Assegnazione conta = 0', 'Mentre n > 1', '    Assegnazione n = (n - n % 2) / 2', '    Assegnazione conta = conta + 1', 'Fine Mentre', 'Scrittura conta'],
     run(S) {
       S(0, { n: null, conta: null }); let n = n0, c = 0; S(1, { n, conta: null }); S(2, { n, conta: c });
-      while (n > 1) { S(3, { n, conta: c }, '', `${n} > 1 è vero: si entra nel ciclo.`); n = Math.trunc(n / 2); S(4, { n, conta: c }, '', 'Con gli interi la divisione scarta la parte decimale.'); c++; S(5, { n, conta: c }); }
+      while (n > 1) { S(3, { n, conta: c }, '', `${n} > 1 è vero: si entra nel ciclo.`); n = Math.trunc(n / 2); S(4, { n, conta: c }, '', 'Si toglie il resto (n % 2) e poi si divide: la metà è sempre un numero intero.'); c++; S(5, { n, conta: c }); }
       S(3, { n, conta: c }, '', `${n} > 1 è falso: si esce.`); S(7, { n, conta: c }, c + '\n');
     }
   };
