@@ -1058,7 +1058,7 @@ svg.hl-s { width: 100%; max-width: 560px; height: auto; display: block; margin: 
 .cs-leg .cavo { color: var(--tg-acc); } .cs-leg .wifi { color: #8b5cf6; }
 svg.cs-s { max-width: 560px; margin: 8px auto; }
 /* fogli di calcolo (office-automation/temi/fogli.js) */
-.fc-wrap { max-width: 100%; margin: 10px 0; }
+.fc-wrap { max-width: 100%; margin: 10px 0; overflow-x: auto; }
 table.fc { border-collapse: collapse; font: 15px var(--tg-mono); table-layout: auto; max-width: 100%; }
 table.fc th { background: var(--tg-paper-2); color: var(--tg-mute); font-weight: 600; font-size: 13px; padding: 3px 6px; border: 1px solid var(--tg-line); min-width: 22px; }
 table.fc td { border: 1px solid var(--tg-line); background: var(--tg-paper); color: var(--tg-ink); padding: 4px 6px; min-width: 38px; max-width: 120px; height: 1.6em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: cell; }
@@ -1813,7 +1813,7 @@ body.tg-act .sm-pezzi select { width: 100%; min-width: 0; font-size: 14px; }
 .sm-sp { display: grid; justify-items: center; text-align: center; gap: 1px; padding: 6px 4px; border: 2px solid var(--tg-line); border-radius: 10px; transition: background .3s, border-color .3s; }
 .sm-sp b { font: 800 24px var(--tg-mono); } .sm-sp span { font-size: 12px; font-weight: 600; } .sm-sp small { font-size: 10px; color: var(--tg-mute); }
 .sm-sp.ok { border-color: var(--tg-ok); background: var(--tg-ok-soft); } .sm-sp.ok b { color: var(--tg-ok); } .sm-sp.ko { border-color: var(--tg-ko); background: var(--tg-ko-soft); } .sm-sp.ko b { color: var(--tg-ko); }
-@media (max-width: 640px) { .sm-spie { grid-template-columns: repeat(5, 1fr); gap: 3px; } .sm-sp small { display: none; } .sm-sp span { font-size: 10px; } }
+@media (max-width: 640px) { .sm-spie { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; } .sm-sp small { display: none; } .sm-sp span { font-size: 10px; overflow-wrap: anywhere; hyphens: auto; } }
 /* download: il download dal vivo */
 .dl-dom { font-size: 16px; } .dl-opz { display: flex; flex-wrap: wrap; gap: 6px; } .dl-opz .btn { font: 600 16px var(--tg-mono); } .dl-opz .btn:disabled { opacity: 1; color: var(--tg-ink); }
 .dl-opz .btn.ok { border-color: var(--tg-ok); background: var(--tg-ok-soft); } .dl-opz .btn.ko { border-color: var(--tg-ko); background: var(--tg-ko-soft); }
