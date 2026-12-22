@@ -77,9 +77,9 @@ const D = {
    "È un'osservazione empirica, oggi rallentata dai limiti fisici."
   ],
   [
-   "La classica macchina di Von Neumann appartiene alla categoria SISD.",
+   "Un vecchio PC con una sola CPU e un solo core è una macchina SISD.",
    true,
-   "Un flusso di istruzioni su un flusso di dati."
+   "Esegue una sola istruzione alla volta su un solo dato: è il modello di Von Neumann."
   ],
   [
    "Le GPU sono un esempio di architettura SIMD.",
@@ -113,83 +113,13 @@ const D = {
   ]
  ],
  "MC": [
-  [
-   "A quale categoria di Flynn appartiene un cluster di computer?",
-   [
-    "MIMD",
-    "SISD",
-    "SIMD",
-    "MISD"
-   ],
-   "MIMD",
-   "Ogni nodo esegue le sue istruzioni sui suoi dati."
-  ],
-  [
-   "A quale modalità di esecuzione assomiglia MISD?",
-   [
-    "Alla pipeline",
-    "Al calcolo vettoriale",
-    "Al singolo core",
-    "Al cloud"
-   ],
-   "Alla pipeline",
-   "Più unità elaborano in sequenza lo stesso flusso di dati."
-  ],
-  [
-   "Che cos'è il middleware?",
-   [
-    "Uno strato software fra sistema operativo e applicazioni",
-    "Un cavo di rete",
-    "Un processore intermedio",
-    "Il BIOS"
-   ],
-   "Uno strato software fra sistema operativo e applicazioni",
-   "Esempi: CORBA, RMI, i broker di messaggi."
-  ],
-  [
-   "Che cosa caratterizza l'architettura a microservizi?",
-   [
-    "Componenti autonomi con funzione e database propri, che comunicano via API",
-    "Un unico programma con un unico database",
-    "Terminali passivi",
-    "Nessuna comunicazione di rete"
-   ],
-   "Componenti autonomi con funzione e database propri, che comunicano via API",
-   "Ogni microservizio si sviluppa e si scala da solo."
-  ],
-  [
-   "Che cosa serve nei multiprocessori per evitare conflitti di accesso?",
-   [
-    "Meccanismi di sincronizzazione come lock e semafori",
-    "Più RAM",
-    "Un monitor per ogni CPU",
-    "Un firewall"
-   ],
-   "Meccanismi di sincronizzazione come lock e semafori",
-   "La memoria è condivisa fra più CPU."
-  ],
-  [
-   "Perché nell'architettura web-centric i client tornano a essere quasi terminali?",
-   [
-    "Perché la computazione si sposta sui server web",
-    "Perché i PC sono più lenti",
-    "Perché non c'è rete",
-    "Perché i browser non esistono"
-   ],
-   "Perché la computazione si sposta sui server web",
-   "Il client mostra, il server elabora."
-  ],
-  [
-   "Che cosa afferma la legge di Moore?",
-   [
-    "I transistor in un chip raddoppiano ogni 18-24 mesi circa",
-    "La velocità della rete raddoppia ogni anno",
-    "Il prezzo dei PC si dimezza ogni mese",
-    "I programmi raddoppiano di dimensione"
-   ],
-   "I transistor in un chip raddoppiano ogni 18-24 mesi circa",
-   "Ha guidato decenni di crescita dell'hardware."
-  ],
+  ["Dieci PC in rete cercano ciascuno numeri primi in un intervallo diverso, con programmi diversi. Quale classe di Flynn è?", ["MIMD", "SIMD", "MISD", "SISD"], "MIMD", "Istruzioni diverse su dati diversi, nello stesso momento."],
+  ["Tre filtri diversi lavorano sullo stesso flusso audio, uno dopo l'altro come in una catena di montaggio. Quale classe di Flynn ricorda?", ["MISD", "SIMD", "MIMD", "SISD"], "MISD", "Più istruzioni diverse su un solo flusso di dati."],
+  ["Un programma Java su Linux deve parlare con uno in C# su Windows senza occuparsi delle differenze. Che cosa si mette in mezzo?", ["Il middleware", "Un altro monitor", "Un compilatore", "Un antivirus"], "Il middleware", "Nasconde alle applicazioni le differenze fra i sistemi."],
+  ["In un sito il pagamento va in errore ma catalogo e ricerca funzionano. Quale architettura è più probabile?", ["A microservizi", "Monolitica", "Con terminali passivi", "A singolo processo"], "A microservizi", "Ogni servizio gira per conto suo: un guasto non ferma tutto."],
+  ["Due CPU con memoria comune aggiungono 1 allo stesso contatore e il risultato aumenta solo di 1. Che cosa mancava?", ["Un lock sul contatore", "Più memoria", "Una CPU più veloce", "Una scheda di rete"], "Un lock sul contatore", "Hanno letto lo stesso valore: serviva la mutua esclusione."],
+  ["Con un vecchio Chromebook usate bene un editor di foto pesante, dentro il browser. Dove si fa la maggior parte del lavoro?", ["Sui server", "Nel monitor", "Nella tastiera", "Nel router di casa"], "Sui server", "Il client mostra i risultati, come un terminale evoluto."],
+  ["Un chip ha 10 miliardi di transistor. Secondo la legge di Moore, quanti ne avrà circa uno di quattro anni dopo?", ["40 miliardi", "20 miliardi", "14 miliardi", "100 miliardi"], "40 miliardi", "Con un raddoppio ogni due anni circa, in quattro anni i raddoppi sono due."],
   [
    "Che cosa differenzia un multicomputer da un multiprocessore?",
    [

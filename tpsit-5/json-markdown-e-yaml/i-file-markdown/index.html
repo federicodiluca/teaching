@@ -103,9 +103,9 @@ const D = {
    "Si indica solo la struttura (titoli, elenchi, enfasi); l'aspetto lo decide chi lo mostra."
   ],
   [
-   "Markdown prevede sei livelli di intestazione.",
-   true,
-   "Da # a ######, come h1...h6 in HTML."
+   "In Markdown una riga che inizia con sette cancelletti è un titolo di settimo livello.",
+   false,
+   "I livelli arrivano a sei, come h1...h6 in HTML: con sette cancelletti resta un testo normale."
   ],
   [
    "Il corsivo si ottiene racchiudendo il testo fra un asterisco o un underscore.",
@@ -134,39 +134,9 @@ const D = {
   ]
  ],
  "MC": [
-  [
-   "Quali sono le estensioni di un file Markdown?",
-   [
-    ".md oppure .markdown",
-    ".mk",
-    ".txt soltanto",
-    ".mdx soltanto"
-   ],
-   ".md oppure .markdown",
-   "La più usata è .md."
-  ],
-  [
-   "Come si scrive il grassetto in Markdown?",
-   [
-    "**testo**",
-    "*testo*",
-    "__testo_",
-    "&lt;b&gt;testo"
-   ],
-   "**testo**",
-   "Due asterischi (o due underscore) per parte."
-  ],
-  [
-   "Che cosa deve contenere la seconda riga di una tabella Markdown?",
-   [
-    "Almeno un trattino per ogni colonna",
-    "I titoli delle colonne",
-    "Il numero di righe",
-    "Niente: deve essere vuota"
-   ],
-   "Almeno un trattino per ogni colonna",
-   "Con i due punti si allinea il testo: :--- a sinistra, ---: a destra."
-  ],
+  ["Su GitHub volete che la descrizione appaia formattata sotto i file. Come chiamate il documento?", ["README.md", "README.doc", "README.pdf", "LEGGIMI.exe"], "README.md", "GitHub riconosce il nome e l'estensione .md."],
+  ["Avete scritto *Attenzione* e appare in corsivo. Volevate il grassetto: che cosa cambiate?", ["Raddoppio gli asterischi", "Tolgo gli asterischi", "Uso il cancelletto", "Aggiungo uno spazio dopo l'asterisco"], "Raddoppio gli asterischi", "Uno per il corsivo, due per il grassetto."],
+  ["Avete scritto i titoli delle colonne e subito sotto i dati, separati da |, ma non appare nessuna tabella. Che cosa manca?", ["La riga con i trattini", "Il tag table", "Una riga vuota fra i dati", "Il numero delle colonne"], "La riga con i trattini", "Sta fra i titoli e i dati."],
   [
    "Come si inserisce un'immagine?",
    [
@@ -178,17 +148,7 @@ const D = {
    "![testo alternativo](foto.png)",
    "È come un link, con il punto esclamativo davanti."
   ],
-  [
-   "Quale generatore di siti statici usa file Markdown come sorgente?",
-   [
-    "Jekyll",
-    "Tomcat",
-    "Jenkins",
-    "Docker"
-   ],
-   "Jekyll",
-   "GitHub Pages lo supporta direttamente."
-  ],
+  ["Scrivete gli articoli in Markdown e volete un sito fatto solo di pagine HTML già pronte. Che tipo di strumento usate?", ["Un generatore di siti statici", "Un database", "Un server CGI", "Un compilatore Java"], "Un generatore di siti statici", "Per esempio Jekyll: legge i .md e produce le pagine."],
   [
    "Come si scrive una citazione?",
    [

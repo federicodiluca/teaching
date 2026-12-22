@@ -114,17 +114,7 @@ const D = {
    "Zero o più volte",
    "a* riconosce anche la stringa vuota."
   ],
-  [
-   "Come si indica una ripetizione esatta di quattro volte?",
-   [
-    "{4}",
-    "(4)",
-    "[4]",
-    "*4"
-   ],
-   "{4}",
-   "{2,4} vuol dire da due a quattro volte."
-  ],
+  ["Un anno scritto con quattro cifre: quale RegEx lo riconosce per intero e rifiuta 26 e 02026?", ["^\\d{4}$", "^\\d+$", "^\\d{4,}$", "^\\d?$"], "^\\d{4}$", "{4} vuol dire quattro volte, non di più e non di meno; ^ e $ fissano inizio e fine."],
   [
    "Che cosa riconosce <code>\\w<\/code>?",
    [

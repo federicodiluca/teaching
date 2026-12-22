@@ -65,9 +65,9 @@ const D = {
    "Si usano gli stessi strumenti dei documenti XML."
   ],
   [
-   "Il valore predefinito di minOccurs e maxOccurs è 0.",
+   "Se non scrivete né minOccurs né maxOccurs, l'elemento è facoltativo.",
    false,
-   "È 1: senza indicazioni l'elemento compare esattamente una volta."
+   "Valgono 1 tutti e due: l'elemento deve comparire esattamente una volta."
   ],
   [
    "Un elemento con attributi ma senza figli ha un tipo complesso.",
@@ -80,9 +80,9 @@ const D = {
    "Con xs:all l'ordine è libero; con xs:choice ne compare uno solo."
   ],
   [
-   "Le facet length, minLength e maxLength si applicano ai numeri.",
+   "Per accettare solo voti fino a 10 si usa la facet maxLength.",
    false,
-   "Si applicano alle stringhe; per i numeri si usano minInclusive, maxInclusive e simili."
+   "maxLength conta i caratteri di un testo; per un numero si usa maxInclusive."
   ],
   [
    "<code>xs:enumeration<\/code> elenca i valori ammessi.",
@@ -90,34 +90,14 @@ const D = {
    "Per esempio le taglie S, M, L."
   ],
   [
-   "XML Schema offre più di quaranta tipi predefiniti.",
-   true,
-   "Fra questi xs:string, xs:integer, xs:decimal, xs:date, xs:boolean."
+   "Per un numero con la virgola in XSD bisogna sempre definire un tipo proprio.",
+   false,
+   "Esiste già xs:decimal, uno dei molti tipi predefiniti insieme a xs:string, xs:date e xs:boolean."
   ]
  ],
  "MC": [
-  [
-   "Perché un documento ben formato non basta?",
-   [
-    "La sintassi giusta non garantisce che il contenuto abbia senso",
-    "Perché non si può aprire",
-    "Perché manca il CSS",
-    "Perché è troppo lungo"
-   ],
-   "La sintassi giusta non garantisce che il contenuto abbia senso",
-   "Lo schema stabilisce quali elementi e valori sono ammessi."
-  ],
-  [
-   "Come si vincolano i valori ammessi per un tipo semplice?",
-   [
-    "Con xs:simpleType e una xs:restriction",
-    "Con xs:sequence",
-    "Con un commento",
-    "Con xs:complexType vuoto"
-   ],
-   "Con xs:simpleType e una xs:restriction",
-   "Dentro la restriction si mettono le facet."
-  ],
+  ["Un programma riceve &lt;eta&gt;blu&lt;/eta&gt; e si blocca. Il parser non aveva segnalato errori: che cosa avrebbe aiutato?", ["Validare il file con uno schema", "Aggiungere un commento", "Accorciare il file", "Cambiare la codifica"], "Validare il file con uno schema", "Lo schema avrebbe richiesto un numero intero."],
+  ["Nello schema il voto deve stare fra 1 e 10. Che cosa usate?", ["Una restriction con minInclusive e maxInclusive", "Una sequence con dieci elementi", "maxOccurs=\"10\"", "Un attributo voto"], "Una restriction con minInclusive e maxInclusive", "Le facet limitano i valori; maxOccurs conta le ripetizioni."],
   [
    "Come si indica che un elemento può ripetersi senza limite?",
    [
@@ -129,28 +109,8 @@ const D = {
    "maxOccurs=\"unbounded\"",
    "minOccurs=\"0\" invece lo rende facoltativo."
   ],
-  [
-   "Che cos'è un elemento semplice in XSD?",
-   [
-    "Un elemento con solo testo, senza figli né attributi",
-    "Un elemento vuoto",
-    "La radice",
-    "Un commento"
-   ],
-   "Un elemento con solo testo, senza figli né attributi",
-   "Per esempio &lt;voto&gt;8&lt;/voto&gt;."
-  ],
-  [
-   "Quale tipo predefinito si usa per una data?",
-   [
-    "xs:date",
-    "xs:string",
-    "xs:time",
-    "xs:day"
-   ],
-   "xs:date",
-   "Formato AAAA-MM-GG."
-  ],
+  ["Quale di questi elementi NON è semplice?", ["&lt;voto data=\"3/10\"&gt;8&lt;/voto&gt;", "&lt;voto&gt;8&lt;/voto&gt;", "&lt;nome&gt;Ada&lt;/nome&gt;", "&lt;anno&gt;2026&lt;/anno&gt;"], "<voto data=\"3/10\">8</voto>", "Ha un attributo: serve un tipo complesso."],
+  ["Con xs:date quale valore passa la validazione?", ["2026-12-22", "22/12/2026", "22-12-2026", "2026/12/22"], "2026-12-22", "Prima l'anno, poi mese e giorno, con i trattini."],
   [
    "Quale facet limita un numero a un massimo compreso?",
    [
@@ -173,17 +133,7 @@ const D = {
    "pattern",
    "Per esempio un codice postale di cinque cifre."
   ],
-  [
-   "In che anno XML Schema è diventato raccomandazione W3C?",
-   [
-    "2001",
-    "1991",
-    "1998",
-    "2010"
-   ],
-   "2001",
-   "Ha sostituito in molti usi le DTD."
-  ]
+  ["Perché uno schema XSD si può aprire con gli stessi strumenti di un documento XML?", ["Perché è scritto in XML", "Perché è un file di testo qualsiasi", "Perché contiene una DTD", "Perché è scritto in Java"], "Perché è scritto in XML", "Le DTD invece hanno una sintassi tutta loro."]
  ],
  "ORD": [
   [

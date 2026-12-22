@@ -101,17 +101,7 @@ const D = {
   ]
  ],
  "MC": [
-  [
-   "Qual è il flusso di lavoro tipico in Git?",
-   [
-    "Si modifica, si fa git add e poi git commit",
-    "Si fa git commit e poi si modifica",
-    "Si fa git push e poi git add",
-    "Si fa git init a ogni modifica"
-   ],
-   "Si modifica, si fa git add e poi git commit",
-   "Modifica, aggiungi alla staging area, conferma."
-  ],
+  ["Avete modificato un file e fatto subito git commit: Git dice che non c'è niente da salvare. Che cosa mancava?", ["git add", "git push", "git init", "git clone"], "git add", "La modifica non era ancora nella staging area."],
   [
    "Che cosa accade con <code>git commit<\/code>?",
    [
@@ -123,39 +113,9 @@ const D = {
    "Il contenuto della staging area entra nella cronologia",
    "L'invio a GitHub si fa con git push."
   ],
-  [
-   "Quale comando crea un nuovo repository nella cartella corrente?",
-   [
-    "git init",
-    "git start",
-    "git new",
-    "git create"
-   ],
-   "git init",
-   "Crea la cartella .git."
-  ],
-  [
-   "Che cosa mostra <code>git log<\/code>?",
-   [
-    "La cronologia dei commit",
-    "I file modificati",
-    "I branch remoti",
-    "Le password salvate"
-   ],
-   "La cronologia dei commit",
-   "Con --oneline la mostra una riga per commit."
-  ],
-  [
-   "Che cos'è la staging area?",
-   [
-    "L'area delle modifiche pronte per il prossimo commit",
-    "Il server di GitHub",
-    "Il cestino di Git",
-    "Il ramo principale"
-   ],
-   "L'area delle modifiche pronte per il prossimo commit",
-   "Si chiama anche index."
-  ],
+  ["git status risponde «not a git repository». Siete nella cartella giusta di un progetto nuovo: che cosa scrivete?", ["git init", "git add .", "git commit", "git push"], "git init", "La cartella non è ancora seguita da Git."],
+  ["Volete sapere chi ha fatto l'ultimo commit e quando. Quale comando usate?", ["git log", "git add", "git diff", "git init"], "git log", "Il primo della lista è il più recente."],
+  ["Avete cambiato tre file ma volete un commit con uno solo. Come fate?", ["Fate git add solo di quello", "Cancellate gli altri due", "Fate tre repository", "Non si può"], "Fate git add solo di quello", "Nel commit entra solo ciò che è nella staging area."],
   [
    "Che cosa identifica un commit in modo univoco?",
    [
@@ -178,17 +138,7 @@ const D = {
    "git commit -m \"messaggio\"",
    "-m sta per message."
   ],
-  [
-   "Da quale sito si scarica Git?",
-   [
-    "git-scm.com",
-    "github.com",
-    "git.org",
-    "gitlab.com"
-   ],
-   "git-scm.com",
-   "GitHub e GitLab sono servizi di hosting."
-  ]
+  ["Un compagno dice «ho installato GitHub e ora ho Git». Che cosa non torna?", ["GitHub è un sito, Git è il programma", "Sono la stessa cosa", "Git funziona solo online", "GitHub è una versione di Git a pagamento"], "GitHub è un sito, Git è il programma", "Git funziona anche senza Internet e senza GitHub."]
  ],
  "ORD": [
   [

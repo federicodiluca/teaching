@@ -110,45 +110,15 @@ const D = {
    "Servono indirizzamento di gruppo e router multicast."
   ],
   [
-   "In un indirizzo di classe D i bit che identificano il gruppo sono 16.",
+   "224.0.0.5 e 225.0.0.5 indicano lo stesso gruppo multicast.",
    false,
-   "Sono 28: i primi 4 bit (1110) indicano la classe D."
+   "Il gruppo è dato da tutti i 28 bit dopo 1110, quindi anche dal primo numero."
   ]
  ],
  "MC": [
-  [
-   "Che cos'è la comunicazione multicast?",
-   [
-    "Un mittente invia a un gruppo di destinatari",
-    "Un mittente invia a un solo destinatario",
-    "Un mittente invia a tutti gli host della rete",
-    "Più mittenti inviano a un solo server"
-   ],
-   "Un mittente invia a un gruppo di destinatari",
-   "Uno a molti, ma solo a chi si è iscritto al gruppo."
-  ],
-  [
-   "Quale protocollo di trasporto si usa per il multicast?",
-   [
-    "UDP",
-    "TCP",
-    "HTTP",
-    "ARP"
-   ],
-   "UDP",
-   "TCP è una connessione fra due host, quindi non può essere multicast."
-  ],
-  [
-   "Con quali bit iniziano gli indirizzi di classe D?",
-   [
-    "1110",
-    "10",
-    "110",
-    "0"
-   ],
-   "1110",
-   "1110 seguito da 28 bit per il gruppo."
-  ],
+  ["Un professore trasmette lo schermo a 20 dei 200 PC della rete, quelli che si sono iscritti. Che comunicazione è?", ["Multicast", "Unicast", "Broadcast", "Anycast"], "Multicast", "Un solo invio, ricevuto da chi fa parte del gruppo."],
+  ["Perché in Java per il multicast non si usa ServerSocket?", ["TCP collega solo due interlocutori", "È troppo lento", "Accetta solo testo", "Funziona solo su Linux"], "TCP collega solo due interlocutori", "MulticastSocket lavora con UDP."],
+  ["Quale di questi indirizzi può essere usato per un gruppo multicast?", ["230.0.0.1", "192.168.1.1", "127.0.0.1", "10.0.0.255"], "230.0.0.1", "I gruppi vanno da 224.0.0.0 a 239.255.255.255."],
   [
    "Quale protocollo gestisce l'adesione ai gruppi multicast?",
    [

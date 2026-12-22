@@ -79,7 +79,7 @@ SIM({scenari:[
   sem:{vuoto:3,pieno:0},vars:{buf:[null,null,null],metti:0,togli:0,letti:[],n:{}},
   procs:[...['P','Q'].map(n=>({nome:n,code:[prodDato,{P:'vuoto'},{t:'tempo = metti',f:(v,L)=>{L.tempo=v.metti}},{t:'metti = (metti + 1) % 3',f:v=>{v.metti=(v.metti+1)%3}},scriviCella('tempo'),{V:'pieno'}]})),],vista:cel,fine:dueDati},
  {id:'con-mutexp',nome:'Due produttori con mutexP',
-  desc:'Lo stesso codice, con P(mutexP) e V(mutexP) attorno all\'aggiornamento dell\'indice: ognuno si riserva una cella diversa. La scrittura nella cella resta fuori dalla regione critica, come nelle slide.',
+  desc:'Lo stesso codice, con P(mutexP) e V(mutexP) attorno all\'aggiornamento dell\'indice: ognuno si riserva una cella diversa. La scrittura nella cella resta fuori dalla regione critica, così i produttori si aspettano il meno possibile. Attenzione: se chi ha preso la seconda cella finisce per primo, V(pieno) segnala un dato mentre la prima cella è ancora vuota. Con un consumatore attivo, per essere sicuri, si scrive prima di V(mutexP).',
   sem:{vuoto:3,pieno:0,mutexP:1},vars:{buf:[null,null,null],metti:0,togli:0,letti:[],n:{}},
   procs:[...['P','Q'].map(n=>({nome:n,code:[prodDato,{P:'vuoto'},{P:'mutexP'},{t:'tempo = metti',f:(v,L)=>{L.tempo=v.metti}},{t:'metti = (metti + 1) % 3',f:v=>{v.metti=(v.metti+1)%3}},{V:'mutexP'},scriviCella('tempo'),{V:'pieno'}]})),],vista:cel,fine:dueDati},
  {id:'lettori-scrittori',nome:'Lettori e scrittori',

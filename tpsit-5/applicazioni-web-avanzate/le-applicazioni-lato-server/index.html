@@ -103,94 +103,14 @@ const D = {
   ]
  ],
  "MC": [
-  [
-   "Che cos'è la programmazione server-side?",
-   [
-    "La generazione delle pagine tramite elaborazione sul server",
-    "La grafica del sito",
-    "Il codice JavaScript nel browser",
-    "La configurazione del router"
-   ],
-   "La generazione delle pagine tramite elaborazione sul server",
-   "Il server elabora e invia il risultato."
-  ],
-  [
-   "Con il metodo POST, dove viaggiano i parametri?",
-   [
-    "Nel corpo della richiesta",
-    "Nell'URL",
-    "Nei cookie",
-    "Nell'indirizzo IP"
-   ],
-   "Nel corpo della richiesta",
-   "Per questo POST si usa per form con molti dati o dati riservati."
-  ],
-  [
-   "Che cosa indica il codice di stato 500?",
-   [
-    "Errore interno del server",
-    "Pagina non trovata",
-    "Tutto a posto",
-    "Pagina spostata"
-   ],
-   "Errore interno del server",
-   "Spesso è un errore nello script."
-  ],
-  [
-   "Che cosa fa il web server quando riceve la richiesta di un file .php?",
-   [
-    "Lo passa all'interprete PHP, che lo esegue",
-    "Lo invia al browser così com'è",
-    "Lo cancella",
-    "Lo compila in Java"
-   ],
-   "Lo passa all'interprete PHP, che lo esegue",
-   "Il browser riceve solo il risultato."
-  ],
-  [
-   "Quale fra questi è un linguaggio tipicamente server-side?",
-   [
-    "PHP",
-    "CSS",
-    "HTML",
-    "SVG"
-   ],
-   "PHP",
-   "Anche Java (servlet), Python, Node.js."
-  ],
-  [
-   "Che cosa significa che HTTP è stateless?",
-   [
-    "Il server non ricorda le richieste precedenti",
-    "Non usa lo stato 200",
-    "Funziona senza server",
-    "Non ha intestazioni"
-   ],
-   "Il server non ricorda le richieste precedenti",
-   "Ogni richiesta è indipendente."
-  ],
-  [
-   "In quale cartella si trovano tradizionalmente i programmi CGI?",
-   [
-    "cgi-bin",
-    "htdocs",
-    "WEB-INF",
-    "public"
-   ],
-   "cgi-bin",
-   "htdocs è la cartella dei documenti di Apache (e di XAMPP)."
-  ],
-  [
-   "Quale codice di stato indica una richiesta andata a buon fine?",
-   [
-    "200",
-    "404",
-    "302",
-    "503"
-   ],
-   "200",
-   "2xx successo, 3xx redirezione, 4xx errore del client, 5xx errore del server."
-  ]
+  ["Due utenti aprono lo stesso indirizzo e ognuno vede il proprio nome. Dove è stata preparata la pagina?", ["Sul server, a ogni richiesta", "Nel cavo di rete", "Nel file HTML uguale per tutti", "Nel DNS"], "Sul server, a ogni richiesta", "Una pagina statica sarebbe identica per i due."],
+  ["Dopo il login la password compare nella barra degli indirizzi. Che cosa ha sbagliato chi ha scritto il form?", ["Ha usato GET invece di POST", "Ha usato POST invece di GET", "Ha dimenticato il CSS", "Ha usato HTTPS"], "Ha usato GET invece di POST", "Con GET i dati finiscono nell'URL e nella cronologia."],
+  ["Una pagina PHP con un errore nel codice mostra al visitatore solo «500». Dove guardate per capire?", ["Nel log degli errori del server", "Nell'indirizzo digitato", "Nel codice HTML ricevuto", "Nelle impostazioni del browser"], "Nel log degli errori del server", "I codici che iniziano con 5 indicano un problema del server."],
+  ["Aprite «visualizza sorgente» su una pagina .php. Perché non vedete il codice PHP?", ["È già stato eseguito sul server", "Il browser lo nasconde", "È cifrato", "Sta in un file CSS"], "È già stato eseguito sul server", "Arriva soltanto quello che lo script ha stampato."],
+  ["Quale lavoro deve per forza farlo il codice sul server?", ["Controllare la password nel database", "Cambiare colore a un pulsante", "Aprire un menu", "Contare i caratteri mentre si scrive"], "Controllare la password nel database", "Il database non va mai raggiunto dal browser."],
+  ["Aggiungete un libro al carrello, cambiate pagina e il carrello è vuoto. Che cosa ha dimenticato il programmatore?", ["Di usare una sessione", "Di usare HTTPS", "Di chiudere i tag", "Di comprimere le immagini"], "Di usare una sessione", "Per HTTP ogni richiesta è nuova: bisogna conservare i dati a parte."],
+  ["Su un vecchio sito l'indirizzo finisce con /cgi-bin/conta.pl. Che cosa succede quando lo aprite?", ["Il server esegue un programma e ne invia l'output", "Si scarica il file conta.pl", "Il browser esegue il programma", "Compare l'elenco dei file"], "Il server esegue un programma e ne invia l'output", "CGI avvia un processo a ogni richiesta."],
+  ["Aprite una pagina che non esiste più. In quale gruppo sta il codice della risposta?", ["4xx", "2xx", "3xx", "5xx"], "4xx", "È un 404: per il server la richiesta è sbagliata."]
  ],
  "ORD": [
   [

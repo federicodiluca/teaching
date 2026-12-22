@@ -18,7 +18,7 @@
 <section id="k3" data-g="Classificazioni" data-t="3 Codice ATECO"><h2>I livelli del codice ATECO</h2><p class="lead">Mettete in ordine i sei livelli, dal più generico al più specifico. Trascinate le righe (oppure usate le frecce) per metterle in ordine, poi premete «Verifica».</p><div id="ate"></div></section>
 
 <section id="c1" data-g="Costi" data-t="1 Efficacia o efficienza"><h2>Efficacia ed efficienza</h2><p class="lead">Fate clic su una carta e poi sulla categoria giusta.</p><div id="eff"></div></section>
-<section id="c2" data-g="Costi" data-t="2 Fissi o variabili"><h2>Costi fissi, variabili e semivariabili</h2><p class="lead">Fate clic su una carta e poi sulla categoria giusta.</p><div id="fv"></div></section>
+<section id="c2" data-g="Costi" data-t="2 Fissi o variabili"><h2>Costi fissi, variabili e semifissi</h2><p class="lead">Fate clic su una carta e poi sulla categoria giusta.</p><div id="fv"></div></section>
 <section id="c3" data-g="Costi" data-t="3 Evitabili o no"><h2>Costi evitabili e non evitabili</h2><p class="lead">L'azienda deve decidere se produrre o no un lotto in più. Fate clic su una carta e poi sulla categoria giusta.</p><div id="evi"></div></section>
 <section id="c4" data-g="Costi" data-t="4 Direct o full costing"><h2>Direct costing e full costing</h2><p class="lead">Fate clic su una carta e poi sul metodo giusto.</p><div id="dfc"></div></section>
 <section id="c5" data-g="Costi" data-t="5 Storici o standard"><h2>Costi storici, standard e normalizzati</h2><p class="lead">Fate clic su una carta e poi sul sistema giusto.</p><div id="sts"></div></section>
@@ -142,10 +142,10 @@ const D = {
     ["Le materie prime", "v"], ["L'energia per far girare le macchine", "v"], ["Gli imballaggi", "v"],
     ["Crescono se si produce di più", "v"],
     ["Restano uguali fino a una certa quantità, poi fanno un salto", "s"],
-    ["Sul grafico sono una spezzata", "s"],
+    ["Sul grafico sono una linea a gradini", "s"],
     ["Un secondo magazzino da affittare quando il primo è pieno", "s"]
   ],
-  FV_BK: [{ id: "f", t: "Costi fissi", s: "" }, { id: "v", t: "Costi variabili", s: "" }, { id: "s", t: "Costi semivariabili", s: "" }],
+  FV_BK: [{ id: "f", t: "Costi fissi", s: "" }, { id: "v", t: "Costi variabili", s: "" }, { id: "s", t: "Costi semifissi", s: "a gradini" }],
   EVI: [
     ["I materiali diretti del lotto", "e"],
     ["Le ore di lavoro diretto per produrlo", "e"],

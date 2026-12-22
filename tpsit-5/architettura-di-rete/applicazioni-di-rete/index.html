@@ -95,86 +95,14 @@ const D = {
   ]
  ],
  "MC": [
-  [
-   "Che cos'è una server farm?",
-   [
-    "Più server con un unico nome dietro un load balancer",
-    "Un server molto vecchio",
-    "Un PC domestico",
-    "Una rete P2P"
-   ],
-   "Più server con un unico nome dietro un load balancer",
-   "Il carico viene distribuito fra le macchine."
-  ],
-  [
-   "Che cosa fa il directory server nel P2P centralizzato?",
-   [
-    "Mantiene l'indice delle risorse e dei peer che le possiedono",
-    "Trasferisce i file",
-    "Cifra i dati",
-    "Assegna gli indirizzi IP"
-   ],
-   "Mantiene l'indice delle risorse e dei peer che le possiedono",
-   "È il punto debole: se cade, il sistema si ferma."
-  ],
-  [
-   "Che cosa sono i supernodi nel P2P ibrido?",
-   [
-    "Peer eletti che indicizzano i peer foglia vicini",
-    "Server centrali fissi",
-    "Router della rete",
-    "Peer senza file"
-   ],
-   "Peer eletti che indicizzano i peer foglia vicini",
-   "Riducono il carico senza un unico server centrale."
-  ],
-  [
-   "Che cosa caratterizza un'app web mobile?",
-   [
-    "È un sito ottimizzato per schermi piccoli, senza installazione",
-    "Si scarica solo dallo store",
-    "Funziona solo offline",
-    "È scritta in Kotlin"
-   ],
-   "È un sito ottimizzato per schermi piccoli, senza installazione",
-   "Si apre nel browser."
-  ],
-  [
-   "Perché la posta elettronica usa TCP?",
-   [
-    "Perché i dati devono arrivare tutti e corretti",
-    "Perché è più veloce",
-    "Perché usa il multicast",
-    "Perché non ha server"
-   ],
-   "Perché i dati devono arrivare tutti e corretti",
-   "Una mail a metà non serve."
-  ],
-  [
-   "Quale vantaggio offrono i microservizi?",
-   [
-    "Si scala e si aggiorna ogni servizio separatamente",
-    "Hanno un unico database",
-    "Non usano la rete",
-    "Sono un solo programma"
-   ],
-   "Si scala e si aggiorna ogni servizio separatamente",
-   "Squadre diverse possono lavorare in parallelo."
-  ],
-  [
-   "Quale livello del modello ISO/OSI fa da interfaccia con i programmi utente?",
-   [
-    "Il livello 7, Applicazione",
-    "Il livello 4, Trasporto",
-    "Il livello 3, Rete",
-    "Il livello 1, Fisico"
-   ],
-   "Il livello 7, Applicazione",
-   "È quello di HTTP, SMTP, DNS."
-  ],
-  [
-   "Che cosa fa il server con l'operazione di bind?",
-   [ "Si registra su una porta", "Chiude la connessione", "Invia i dati", "Cerca un indirizzo IP" ], "Si registra su una porta", "Poi, con TCP, si mette in ascolto su quella porta con listen." ]
+  ["Il giorno dei saldi un sito aggiunge otto macchine uguali e un dispositivo che smista le visite. Che cosa ha costruito?", ["Una server farm", "Una rete P2P", "Un supernodo", "Un cluster di client"], "Una server farm", "Chi visita vede un solo nome, dietro ci sono molti server."],
+  ["In una rete tipo Napster il server si spegne mentre state scaricando da un altro utente. Che cosa succede?", ["Lo scaricamento può finire, le nuove ricerche no", "Si cancellano i file", "Tutto continua come prima", "Il file arriva cifrato"], "Lo scaricamento può finire, le nuove ricerche no", "Il server tiene solo l'indice: il file passa fra i due peer."],
+  ["In una rete ibrida il vostro PC, acceso sempre e con buona connessione, comincia a rispondere alle ricerche dei vicini. Che cosa è diventato?", ["Un supernodo", "Un router", "Il server centrale", "Un client web"], "Un supernodo", "I nodi più capaci fanno da indice per gli altri."],
+  ["Volete un servizio che si usi da telefono senza passare dallo store e con un solo codice per tutti. Che cosa sviluppate?", ["Un'app web mobile", "Un'app nativa Android", "Un'app nativa iOS", "Un programma desktop"], "Un'app web mobile", "Basta un browser: niente installazione."],
+  ["In quale di questi servizi un pacchetto perso va per forza rispedito?", ["L'invio di un contratto per email", "Una videochiamata", "Una diretta radio", "Un gioco d'azione in rete"], "L'invio di un contratto per email", "Nel documento non può mancare niente; negli altri un pezzo in ritardo non serve più."],
+  ["Solo la ricerca di un sito è lenta, il resto va bene. Con i microservizi che cosa potete fare?", ["Aggiungere copie del solo servizio di ricerca", "Riscrivere tutto il sito", "Spegnere gli altri servizi", "Unire tutto in un programma"], "Aggiungere copie del solo servizio di ricerca", "Si scala il pezzo che ne ha bisogno."],
+  ["Due programmatori devono decidere il formato dei messaggi del loro gioco in rete. A quale livello lavorano?", ["Applicazione", "Trasporto", "Rete", "Fisico"], "Applicazione", "Il significato dei messaggi lo stabiliscono i programmi."],
+  ["Avviate due volte lo stesso server e il secondo dà «Address already in use». Quale operazione è fallita?", ["bind", "accept", "send", "close"], "bind", "La porta è già occupata dal primo."]
  ],
  "ORD": [
   [

@@ -106,39 +106,9 @@ const D = {
   ]
  ],
  "MC": [
-  [
-   "Quali due classi si usano per le RegEx in Java?",
-   [
-    "Pattern e Matcher",
-    "Regex e Finder",
-    "String e Scanner",
-    "Match e Search"
-   ],
-   "Pattern e Matcher",
-   "Pattern compila, Matcher cerca nel testo."
-  ],
-  [
-   "Che cosa fa il metodo <code>find()<\/code> di Matcher?",
-   [
-    "Cerca l'occorrenza successiva del pattern nel testo",
-    "Controlla tutta la stringa",
-    "Sostituisce il testo",
-    "Compila il pattern"
-   ],
-   "Cerca l'occorrenza successiva del pattern nel testo",
-   "Restituisce true se ne trova una."
-  ],
-  [
-   "Come si trovano tutte le occorrenze di un pattern?",
-   [
-    "Con find() dentro un ciclo while",
-    "Con un solo matches()",
-    "Con compile() ripetuto",
-    "Con split()"
-   ],
-   "Con find() dentro un ciclo while",
-   "Dopo ogni find(), group() dà il testo trovato."
-  ],
+  ["In Java avete la stringa \"\\\\d+\". Quale istruzione la trasforma in un'espressione pronta da usare?", ["Pattern.compile(\"\\\\d+\")", "new Matcher(\"\\\\d+\")", "String.compile(\"\\\\d+\")", "Regex.new(\"\\\\d+\")"], "Pattern.compile(\"\\\\d+\")", "Dal Pattern si ottiene poi il Matcher con matcher(testo)."],
+  ["Nel testo «a1b22» con \\d+ chiamate find() tre volte. Che cosa restituisce la terza?", ["false", "true", "22", "null"], "false", "Le prime due trovano 1 e 22, poi non c'è altro."],
+  ["Volete stampare tutti gli hashtag di un messaggio. Quale struttura usate?", ["while (m.find()) stampa m.group()", "if (m.matches()) stampa m.group()", "for con split(\"#\") soltanto", "Una sola chiamata a find()"], "while (m.find()) stampa m.group()", "Ogni find() riparte da dove si era fermato il precedente."],
   [
    "In quale pacchetto si trovano Pattern e Matcher?",
    [
@@ -150,39 +120,9 @@ const D = {
    "java.util.regex",
    "Va importato."
   ],
-  [
-   "Con quale cifra iniziano i numeri di cellulare italiani?",
-   [
-    "3",
-    "0",
-    "1",
-    "9"
-   ],
-   "3",
-   "Per questo il pattern inizia con ^3."
-  ],
-  [
-   "Che limite ha la RegEx per la data gg/mm/aaaa?",
-   [
-    "Verifica il formato ma non la validità nel calendario",
-    "Non accetta le barre",
-    "Accetta solo il 2026",
-    "Non funziona in Java"
-   ],
-   "Verifica il formato ma non la validità nel calendario",
-   "Per la validità serve un controllo con le classi delle date."
-  ],
-  [
-   "Quale attributo HTML5 permette di validare un campo con una RegEx?",
-   [
-    "pattern",
-    "regex",
-    "validate",
-    "match"
-   ],
-   "pattern",
-   "Esempio: &lt;input pattern=\"\\d{5}\"&gt;."
-  ],
+  ["La RegEx ^3\\d{8,9}$ rifiuta 0541123456. Perché?", ["Non comincia con 3", "Ha troppe cifre", "Ha poche cifre", "Contiene lo zero"], "Non comincia con 3", "È un numero fisso: i cellulari cominciano con 3."],
+  ["Un controllo con \\d{2}/\\d{2}/\\d{4} accetta 45/13/2026. Che cosa serve in più?", ["Un controllo sul calendario", "Un altro \\d", "Togliere le barre", "Il flag per le maiuscole"], "Un controllo sul calendario", "La RegEx guarda la forma, non se la data esiste."],
+  ["Volete che il browser rifiuti un CAP con meno di 5 cifre, senza JavaScript. Che cosa scrivete nell'input?", ["pattern=\"\\d{5}\"", "type=\"cap\"", "maxlength=\"5\"", "name=\"\\d{5}\""], "pattern=\"\\d{5}\"", "maxlength limita solo il massimo, quattro cifre passerebbero."],
   [
    "Quale metodo di String sostituisce tutte le parti che corrispondono a una RegEx?",
    [

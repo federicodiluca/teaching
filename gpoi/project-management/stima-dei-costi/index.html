@@ -560,10 +560,10 @@ const GEN = {
       sol: P(`CV = BCWP − ACWP = ${sep(bcwp)} − ${sep(acwp)} = ${sep(cv)} €\nSV = BCWP − BCWS = ${sep(bcwp)} − ${sep(bcws)} = ${sep(sv)} €`) + `<p>CV ${cv < 0 ? 'negativa: si è speso più del valore del lavoro fatto (sforo)' : 'positiva: si è speso meno del valore del lavoro fatto (risparmio)'}; SV ${sv < 0 ? 'negativa: si è fatto meno lavoro del previsto (ritardo)' : 'positiva: si è fatto più lavoro del previsto (anticipo)'}.</p>` }; },
   perc: () => { let bcws, bcwp, acwp;
     do { bcws = rnd(10, 50) * 10000; bcwp = Math.round(bcws * rnd(70, 110) / 100 / 1000) * 1000; acwp = Math.round(bcwp * rnd(90, 120) / 100 / 1000) * 1000 } while (bcwp === bcws || acwp === bcwp);
-    const cv = bcwp - acwp, pc = cv / bcws * 100;
-    return { q: `<b>BCWS = ${eur(bcws)}</b>, <b>BCWP = ${eur(bcwp)}</b>, <b>ACWP = ${eur(acwp)}</b>. Calcolate la Cost Variance in percentuale (%CV = CV / BCWS · 100), con un decimale.`,
+    const cv = bcwp - acwp, pc = cv / bcwp * 100;
+    return { q: `<b>BCWS = ${eur(bcws)}</b>, <b>BCWP = ${eur(bcwp)}</b>, <b>ACWP = ${eur(acwp)}</b>. Calcolate la Cost Variance in percentuale (%CV = CV / BCWP · 100), con un decimale.`,
       fields: [{ label: '%CV', kind: 'num', exp: pc, tol: 0.02 }],
-      sol: P(`CV = ${sep(bcwp)} − ${sep(acwp)} = ${sep(cv)} €\n%CV = ${sep(cv)} / ${sep(bcws)} · 100 = ${fmt(pc.toFixed(1))}%`) }; },
+      sol: P(`CV = ${sep(bcwp)} − ${sep(acwp)} = ${sep(cv)} €\n%CV = ${sep(cv)} / ${sep(bcwp)} · 100 = ${fmt(pc.toFixed(1))}%`) }; },
   rischio: () => { const RI = ['Rottura del disco del server di sviluppo', 'Il cliente trascura il progetto per altre priorità', 'Non si trovano i programmatori richiesti', 'Un fornitore consegna in ritardo l\'hardware', 'Cambia una legge che riguarda il software'];
     const ns = shuffle(RI).slice(0, 3); let v;
     do { v = ns.map(n => { const p = rnd(1, 9) / 10, d = rnd(1, 10); return { n, p, d, r: Math.round(p * d * 10) / 10 } }) } while (new Set(v.map(x => x.r)).size < 3);

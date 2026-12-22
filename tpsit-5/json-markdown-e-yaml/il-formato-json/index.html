@@ -135,39 +135,9 @@ const D = {
   ]
  ],
  "MC": [
-  [
-   "Quanti tipi di valore supporta JSON?",
-   [
-    "Sei: string, number, boolean, array, object, null",
-    "Quattro: testo, numero, data, lista",
-    "Due: oggetto e array",
-    "Otto, come Java"
-   ],
-   "Sei: string, number, boolean, array, object, null",
-   "Due strutture e quattro tipi semplici."
-  ],
-  [
-   "Come si converte una stringa JSON in un oggetto JavaScript?",
-   [
-    "JSON.parse(testo)",
-    "JSON.stringify(testo)",
-    "JSON.read(testo)",
-    "eval.json(testo)"
-   ],
-   "JSON.parse(testo)",
-   "parse legge, stringify scrive."
-  ],
-  [
-   "Quale di queste funzionalità di XML manca in JSON?",
-   [
-    "I commenti",
-    "Gli array",
-    "I numeri",
-    "Gli oggetti annidati"
-   ],
-   "I commenti",
-   "Per i commenti in un file di configurazione si usa spesso YAML."
-  ],
+  ["Dovete mettere una data in un file JSON. Di che tipo sarà?", ["Stringa", "Data", "Numero con le barre", "Oggetto Date"], "Stringa", "JSON non ha un tipo per le date: si scrive un testo, per esempio \"2026-12-22\"."],
+  ["Il server risponde con il testo {\"voto\": 8}. Che cosa scrivete per ottenere 8?", ["JSON.parse(testo).voto", "testo.voto", "JSON.stringify(testo).voto", "testo[\"voto\"]"], "JSON.parse(testo).voto", "Prima il testo va trasformato in un oggetto."],
+  ["Volete lasciare una nota per i colleghi dentro un file JSON e il parser dà errore. Perché?", ["JSON non prevede commenti", "La nota è troppo lunga", "Serve il cancelletto", "I commenti vanno solo in fondo"], "JSON non prevede commenti", "Si usa un campo apposta, oppure un formato come YAML."],
   [
    "Qual è il tipo MIME di un documento JSON?",
    [
@@ -179,28 +149,8 @@ const D = {
    "application/json",
    "Si indica nell'intestazione Content-Type delle risposte HTTP."
   ],
-  [
-   "Quale libreria è la più diffusa per leggere e scrivere JSON in Java?",
-   [
-    "Jackson",
-    "JUnit",
-    "Swing",
-    "Tomcat"
-   ],
-   "Jackson",
-   "Anche Gson (di Google) è molto usata."
-  ],
-  [
-   "Che cosa rappresenta <code>null<\/code> in JSON?",
-   [
-    "Un valore assente",
-    "Lo zero",
-    "La stringa vuota",
-    "Il valore falso"
-   ],
-   "Un valore assente",
-   "null, 0, \"\" e false sono valori diversi."
-  ],
+  ["In Java volete trasformare un oggetto Studente in JSON senza costruire il testo a mano. Che cosa aggiungete al progetto?", ["Una libreria come Jackson o Gson", "Un driver JDBC", "JavaFX", "Un foglio XSLT"], "Una libreria come Jackson o Gson", "Si occupa lei di virgolette, virgole e annidamenti."],
+  ["Lo studente non ha ancora un voto. Come lo scrivete, per distinguerlo da chi ha preso 0?", ["\"voto\": null", "\"voto\": 0", "\"voto\": \"\"", "\"voto\": false"], "\"voto\": null", "null dice che il valore non c'è."],
   [
    "Come si scrive un array vuoto in JSON?",
    [

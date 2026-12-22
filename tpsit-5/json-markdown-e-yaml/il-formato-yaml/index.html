@@ -126,17 +126,7 @@ const D = {
   ]
  ],
  "MC": [
-  [
-   "Su che cosa si basa la sintassi di YAML?",
-   [
-    "Sull'indentazione con spazi, come Python",
-    "Sulle parentesi graffe, come JSON",
-    "Sui tag, come XML",
-    "Sui punti e virgola, come Java"
-   ],
-   "Sull'indentazione con spazi, come Python",
-   "Il livello di indentazione indica la struttura."
-  ],
+  ["In un file YAML spostate «citta: Rimini» di due spazi a destra, sotto «indirizzo:». Che cosa è cambiato?", ["citta ora appartiene a indirizzo", "Niente: gli spazi non contano", "citta è diventata un commento", "Il file non è più leggibile"], "citta ora appartiene a indirizzo", "Il rientro dice chi sta dentro chi."],
   [
    "Per che cosa si usa soprattutto YAML?",
    [
@@ -148,28 +138,8 @@ const D = {
    "File di configurazione, per esempio pipeline CI/CD e Docker Compose",
    "GitHub Actions, Docker Compose, Kubernetes usano YAML."
   ],
-  [
-   "Come si scrive un elemento di una sequenza in stile block?",
-   [
-    "Con un trattino e uno spazio: - elemento",
-    "Fra parentesi graffe",
-    "Con il cancelletto",
-    "Con un asterisco senza spazio"
-   ],
-   "Con un trattino e uno spazio: - elemento",
-   "Lo stile flow invece usa le quadre: [a, b]."
-  ],
-  [
-   "Quale rischio tipico di YAML non esiste in JSON?",
-   [
-    "Gli errori di indentazione",
-    "Le virgole finali",
-    "Le stringhe senza apici",
-    "I numeri decimali"
-   ],
-   "Gli errori di indentazione",
-   "Uno spazio in più o in meno cambia la struttura."
-  ],
+  ["Quale di questi è un elenco YAML di due elementi?", ["- pane e, a capo, - latte", "pane, latte", "{pane; latte}", "* pane * latte"], "- pane e, a capo, - latte", "Ogni elemento ha un trattino seguito da uno spazio."],
+  ["Copiate un file YAML da una chat che ha tolto gli spazi iniziali. Che cosa succede?", ["La struttura si rovina", "Cambia solo l'aspetto", "Si perdono i commenti", "Diventa JSON"], "La struttura si rovina", "In JSON le parentesi l'avrebbero conservata."],
   [
    "Quale vantaggio ha JSON su YAML?",
    [
@@ -203,17 +173,7 @@ const D = {
    "Il blocco folded con >",
    "| invece mantiene gli a capo."
   ],
-  [
-   "Che cosa descrive un file di configurazione nell'Infrastructure as Code?",
-   [
-    "Lo stato desiderato dell'infrastruttura",
-    "Il codice sorgente del programma",
-    "Le password degli utenti",
-    "Il diario delle modifiche"
-   ],
-   "Lo stato desiderato dell'infrastruttura",
-   "Gli strumenti di automazione poi lo realizzano."
-  ]
+  ["Nel file c'è scritto «repliche: 3» e un server si spegne. Che cosa fa lo strumento di automazione?", ["Ne avvia un altro per tornare a tre", "Cambia il file in 2", "Avvisa e si ferma", "Cancella gli altri due"], "Ne avvia un altro per tornare a tre", "Il file dice come deve essere il sistema, non i passi da fare."]
  ],
  "ORD": [
   [

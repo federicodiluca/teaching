@@ -103,39 +103,9 @@ const D = {
   ]
  ],
  "MC": [
-  [
-   "Quali verbi HTTP usa REST per le operazioni CRUD?",
-   [
-    "GET, POST, PUT, DELETE",
-    "OPEN, READ, WRITE, CLOSE",
-    "SELECT, INSERT, UPDATE, DELETE",
-    "SEND, RECEIVE"
-   ],
-   "GET, POST, PUT, DELETE",
-   "Leggere, creare, modificare, cancellare."
-  ],
-  [
-   "Che cosa significa SOAP?",
-   [
-    "Simple Object Access Protocol",
-    "Service Oriented Application Program",
-    "Secure Online API Protocol",
-    "Server Object Answer Page"
-   ],
-   "Simple Object Access Protocol",
-   "È un protocollo basato su XML."
-  ],
-  [
-   "A che cosa serve il documento WSDL?",
-   [
-    "A descrivere metodi, parametri e tipi del servizio",
-    "A cifrare i messaggi",
-    "A salvare i dati",
-    "A disegnare l'interfaccia"
-   ],
-   "A descrivere metodi, parametri e tipi del servizio",
-   "Da lì gli strumenti generano lo stub del client."
-  ],
+  ["Un'app deve cambiare solo l'indirizzo dell'utente 12. Quale richiesta è nello stile REST?", ["PATCH /utenti/12", "GET /cambiaIndirizzo?id=12", "POST /utenti/12/cancella", "DELETE /utenti/12"], "PATCH /utenti/12", "L'URL indica la risorsa, il verbo l'azione."],
+  ["Ricevete un messaggio XML con Envelope e, dentro, Body. Che tipo di servizio lo ha inviato?", ["SOAP", "REST con JSON", "FTP", "Una pagina statica"], "SOAP", "L'«envelope» è la busta del messaggio SOAP."],
+  ["Dovete usare un servizio SOAP mai visto. Quale documento chiedete per sapere quali operazioni offre?", ["Il WSDL", "Il CSS", "Il README del browser", "Il certificato HTTPS"], "Il WSDL", "Da lì gli strumenti generano anche il codice del client."],
   [
    "Quale verbo si usa per creare una nuova risorsa?",
    [
@@ -158,17 +128,7 @@ const D = {
    "JSON",
    "Possono usare anche XML, ma JSON è il più diffuso."
   ],
-  [
-   "Che illusione danno stub e skeleton nei web service SOAP?",
-   [
-    "Di chiamare un metodo locale",
-    "Di lavorare offline",
-    "Di avere un database locale",
-    "Di non usare la rete"
-   ],
-   "Di chiamare un metodo locale",
-   "In realtà la chiamata viaggia in rete."
-  ],
+  ["Nel client scrivete servizio.somma(2, 3) come un metodo qualsiasi, ma il calcolo avviene altrove. Chi si occupa della rete?", ["Lo stub", "Il compilatore", "Il browser", "Il database"], "Lo stub", "Prepara il messaggio, lo spedisce e restituisce la risposta."],
   [
    "Quale codice di stato restituisce un'API dopo aver creato una risorsa?",
    [

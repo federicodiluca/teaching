@@ -92,7 +92,7 @@ const D = {
    "Dipende dal software in esecuzione in quel momento."
   ],
   [
-   "Il recovery automatico dopo un guasto è un esempio di trasparenza ai guasti.",
+   "Un server si rompe, un altro prende il suo posto e l'utente non se ne accorge: è trasparenza ai guasti.",
    true,
    "L'utente non si accorge del problema."
   ],
@@ -101,17 +101,7 @@ const D = {
   ]
  ],
  "MC": [
-  [
-   "Qual è il principale vantaggio dei sistemi distribuiti?",
-   [
-    "L'affidabilità grazie alla ridondanza",
-    "La semplicità del software",
-    "L'assenza di rete",
-    "La sicurezza automatica"
-   ],
-   "L'affidabilità grazie alla ridondanza",
-   "Se un nodo si guasta gli altri continuano."
-  ],
+  ["Un negozio online gira su tre macchine in città diverse e una si rompe. I clienti continuano a comprare: grazie a che cosa?", ["Alla ridondanza", "Alla crittografia", "Al middleware", "Alla scalabilità verticale"], "Alla ridondanza", "Le altre macchine hanno le stesse funzioni e prendono il suo lavoro."],
   [
    "Che cosa garantisce la trasparenza di accesso?",
    [
@@ -123,17 +113,7 @@ const D = {
    "Le stesse operazioni per risorse locali e remote",
    "Per esempio aprire un file locale o di rete allo stesso modo."
   ],
-  [
-   "Che cosa garantisce la trasparenza di locazione?",
-   [
-    "Che non serva sapere dove si trova fisicamente la risorsa",
-    "Che la risorsa non si sposti mai",
-    "Che i dati siano in Italia",
-    "Che ogni nodo abbia un IP pubblico"
-   ],
-   "Che non serva sapere dove si trova fisicamente la risorsa",
-   "Si usa un nome, non un indirizzo fisico."
-  ],
+  ["Aprite un documento condiviso senza sapere in quale data center sia salvato. Quale trasparenza state usando?", ["Di locazione", "Ai guasti", "Di concorrenza", "Di scalabilità"], "Di locazione", "Basta il nome: il posto fisico resta nascosto."],
   [
    "Come si scala un sistema distribuito quando il carico cresce?",
    [
@@ -145,50 +125,10 @@ const D = {
    "Aggiungendo nuovi nodi",
    "Scalabilità orizzontale."
   ],
-  [
-   "Perché la sicurezza è un problema nei sistemi distribuiti?",
-   [
-    "Più host collegati significano più punti di attacco",
-    "Perché non usano password",
-    "Perché i dati sono sempre pubblici",
-    "Perché non hanno server"
-   ],
-   "Più host collegati significano più punti di attacco",
-   "I dati viaggiano in rete e possono essere intercettati."
-  ],
-  [
-   "Nei sistemi centralizzati la sicurezza si otteneva soprattutto:",
-   [
-    "Proteggendo fisicamente i locali",
-    "Con la crittografia a chiave pubblica",
-    "Con i firewall cloud",
-    "Con l'autenticazione a due fattori"
-   ],
-   "Proteggendo fisicamente i locali",
-   "Bastava chiudere a chiave la sala macchine."
-  ],
-  [
-   "Che cosa determina se un nodo fa da client o da server?",
-   [
-    "Il software in esecuzione su quel nodo",
-    "La marca del computer",
-    "La velocità della CPU",
-    "Il sistema operativo"
-   ],
-   "Il software in esecuzione su quel nodo",
-   "Lo stesso PC può fare entrambe le cose."
-  ],
-  [
-   "Qual è stata la prima tappa dello sviluppo di software distribuito?",
-   [
-    "TCP/IP e programmazione con i socket",
-    "I microservizi",
-    "I web service REST",
-    "Il cloud"
-   ],
-   "TCP/IP e programmazione con i socket",
-   "Poi RPC, oggetti distribuiti, web service, microservizi."
-  ]
+  ["Un'azienda passa da un solo mainframe a venti server collegati. Che cosa deve curare di più di prima?", ["La protezione dei dati che viaggiano e di ogni nodo", "Il colore dei cavi", "La scelta del monitor", "Il numero di stampanti"], "La protezione dei dati che viaggiano e di ogni nodo", "Ogni collegamento e ogni macchina è un possibile punto d'ingresso."],
+  ["Negli anni Settanta chi voleva rubare dati dal mainframe doveva soprattutto:", ["Entrare nella sala macchine", "Trovare la password del Wi-Fi", "Inviare una email di phishing", "Infettare un sito web"], "Entrare nella sala macchine", "I terminali erano pochi e interni: contava la porta chiusa."],
+  ["Sul vostro PC avviate un piccolo sito di prova e lo aprite con il browser dello stesso PC. Quel PC è:", ["Client e server insieme", "Solo client", "Solo server", "Un router"], "Client e server insieme", "Dipende dai programmi in esecuzione, non dalla macchina."],
+  ["Mettete in fila dal più vecchio: microservizi, socket, web service. Quale ordine è giusto?", ["Socket, web service, microservizi", "Microservizi, socket, web service", "Web service, socket, microservizi", "Socket, microservizi, web service"], "Socket, web service, microservizi", "Dai socket degli anni Ottanta ai microservizi degli anni Dieci."]
  ],
  "ORD": [
   [

@@ -116,50 +116,10 @@ const D = {
   ]
  ],
  "MC": [
-  [
-   "Che cosa identifica la porta all'interno di un socket?",
-   [
-    "Il processo all'interno dell'host",
-    "La scheda di rete",
-    "La rete di appartenenza",
-    "Il router"
-   ],
-   "Il processo all'interno dell'host",
-   "IP per l'host, porta per il processo."
-  ],
-  [
-   "Che cosa fa la funzione <code>listen()<\/code>?",
-   [
-    "Mette il socket in attesa di richieste di connessione",
-    "Invia un messaggio",
-    "Chiude la connessione",
-    "Sceglie l'indirizzo IP"
-   ],
-   "Mette il socket in attesa di richieste di connessione",
-   "Si usa sul server TCP dopo bind()."
-  ],
-  [
-   "Quale coppia di funzioni si usa con UDP per inviare e ricevere?",
-   [
-    "sendto() e recvfrom()",
-    "connect() e accept()",
-    "listen() e bind()",
-    "open() e close()"
-   ],
-   "sendto() e recvfrom()",
-   "Senza connessione ogni invio deve indicare il destinatario: per questo si usa sendto()."
-  ],
-  [
-   "Quanti elementi formano l'association?",
-   [
-    "5",
-    "2",
-    "3",
-    "4"
-   ],
-   "5",
-   "Protocollo, IP locale, porta locale, IP remoto, porta remota."
-  ],
+  ["Sullo stesso PC girano un gioco e un browser. Come fa il sistema a dare a ciascuno i suoi pacchetti?", ["Guarda il numero di porta", "Guarda l'indirizzo IP", "Guarda il MAC address", "Li dà a entrambi"], "Guarda il numero di porta", "L'IP è lo stesso per tutti e due i programmi."],
+  ["Un server TCP fa socket, bind e poi subito accept: errore. Quale passo ha saltato?", ["listen", "connect", "send", "close"], "listen", "Il socket va prima messo in ascolto."],
+  ["Con un socket UDP non avete fatto connect. Quale informazione dovete dare a ogni invio?", ["Indirizzo e porta del destinatario", "Il numero del segmento", "La dimensione della finestra", "Il nome del processo"], "Indirizzo e porta del destinatario", "Per questo si usa sendto invece di send."],
+  ["Conoscete protocollo, IP e porta del server. Che cosa manca per individuare una singola connessione?", ["IP e porta del client", "Solo il nome del sito", "Il MAC del router", "Niente"], "IP e porta del client", "Gli elementi dell'association sono cinque."],
   [
    "Quale famiglia di indirizzi si usa per IPv4?",
    [
@@ -193,17 +153,7 @@ const D = {
    "SOCK_STREAM",
    "Stream: flusso di byte affidabile e ordinato."
   ],
-  [
-   "Che cosa distingue due connessioni dello stesso client verso lo stesso server web?",
-   [
-    "La porta locale del client",
-    "L'indirizzo IP del server",
-    "La porta del server",
-    "Il protocollo"
-   ],
-   "La porta locale del client",
-   "Gli altri quattro elementi dell'association sono uguali."
-  ]
+  ["Aprite due schede sullo stesso sito. Perché le risposte non si mescolano?", ["Ogni connessione ha una porta diversa sul vostro PC", "Il server usa due indirizzi IP", "Le schede si danno il turno", "Il sito riconosce il mouse"], "Ogni connessione ha una porta diversa sul vostro PC", "Tutto il resto è uguale: cambia solo la porta locale."]
  ],
  "ORD": [
   [

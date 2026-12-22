@@ -101,9 +101,9 @@ const D = {
    "=== confronta anche il tipo: intero e stringa sono diversi."
   ],
   [
-   "In PHP i nomi delle variabili sono case sensitive.",
+   "In PHP <code>$Nome</code> e <code>$nome</code> sono due variabili diverse.",
    true,
-   "$Nome e $nome sono due variabili diverse; le parole chiave come echo e if invece no."
+   "Nei nomi delle variabili contano maiuscole e minuscole; nelle parole chiave come echo e if invece no."
   ],
   [
    "<code>var_dump()<\/code> mostra tipo e valore di una variabile.",
@@ -122,28 +122,8 @@ const D = {
   ]
  ],
  "MC": [
-  [
-   "Quale operatore concatena due stringhe in PHP?",
-   [
-    ". (punto)",
-    "+",
-    "&amp;",
-    ","
-   ],
-   ". (punto)",
-   "Esiste anche .= per aggiungere in fondo a una stringa."
-  ],
-  [
-   "Dopo <code>$i = 5; $j = $i++;<\/code> quanto valgono <code>$j<\/code> e <code>$i<\/code>?",
-   [
-    "$j = 5 e $i = 6",
-    "$j = 6 e $i = 6",
-    "$j = 5 e $i = 5",
-    "$j = 6 e $i = 5"
-   ],
-   "$j = 5 e $i = 6",
-   "Il post-incremento restituisce prima il valore, poi incrementa."
-  ],
+  ["In PHP scrivete \"3\" + \"4\" e poi \"3\" . \"4\". Che cosa ottenete?", ["7 e 34", "34 e 7", "7 e 7", "34 e 34"], "7 e 34", "Il + somma, il punto attacca i testi."],
+  ["Con $a = 3; $b = ++$a; quanto valgono $a e $b?", ["4 e 4", "4 e 3", "3 e 4", "3 e 3"], "4 e 4", "Con ++ davanti prima si incrementa, poi si usa il valore."],
   [
    "Quale funzione restituisce il numero di elementi di un array?",
    [
@@ -166,39 +146,9 @@ const D = {
    "foreach ($a as $chiave => $valore)",
    "foreach dà chiave e valore a ogni giro."
   ],
-  [
-   "Che cosa fa <code>$nome = $_GET['nome'] ?? 'ospite';<\/code>?",
-   [
-    "Usa il parametro se esiste, altrimenti 'ospite'",
-    "Stampa 'ospite'",
-    "Dà errore se manca il parametro",
-    "Confronta due valori"
-   ],
-   "Usa il parametro se esiste, altrimenti 'ospite'",
-   "?? è l'operatore di coalescenza null."
-  ],
-  [
-   "Quale di questi valori è considerato falso in un contesto booleano?",
-   [
-    "\"0\"",
-    "\"false\"",
-    "\"no\"",
-    "[0]"
-   ],
-   "\"0\"",
-   "La stringa \"0\" è falsa; \"false\" è una stringa non vuota, quindi vera."
-  ],
-  [
-   "Quale funzione converte un array in testo JSON?",
-   [
-    "json_encode()",
-    "json_decode()",
-    "to_json()",
-    "serialize_json()"
-   ],
-   "json_encode()",
-   "json_decode fa il contrario."
-  ],
+  ["La pagina si apre con ?pagina=2 oppure senza niente. Come evitate l'avviso quando il parametro manca?", ["$p = $_GET['pagina'] ?? 1;", "$p = $_GET['pagina'];", "$p = $_GET['pagina'] . 1;", "$p == $_GET['pagina'];"], "$p = $_GET['pagina'] ?? 1;", "Se il parametro non c'è si usa il valore dopo ??."],
+  ["Un utente scrive 0 nel campo quantità e if ($q) non viene eseguito. Perché?", ["La stringa \"0\" vale falso", "$q non esiste", "0 non è un numero", "Manca il punto e virgola"], "La stringa \"0\" vale falso", "Meglio un confronto esplicito, per esempio $q !== ''."],
+  ["Una pagina JavaScript deve ricevere l'elenco $libri. Che cosa scrive lo script PHP?", ["echo json_encode($libri);", "echo $libri;", "echo json_decode($libri);", "return $libri;"], "echo json_encode($libri);", "echo su un array stampa solo la parola Array."],
   [
    "Come si definisce una funzione in PHP?",
    [

@@ -121,39 +121,9 @@ const D = {
   ]
  ],
  "MC": [
-  [
-   "Quale classe Java crea il socket di ascolto del server TCP?",
-   [
-    "ServerSocket",
-    "Socket",
-    "DatagramSocket",
-    "ListenSocket"
-   ],
-   "ServerSocket",
-   "ServerSocket si mette in ascolto su una porta."
-  ],
-  [
-   "Come si legge comodamente una riga di testo da un Socket?",
-   [
-    "Con un BufferedReader su getInputStream()",
-    "Con System.in",
-    "Con un PrintWriter su getOutputStream()",
-    "Con DatagramPacket"
-   ],
-   "Con un BufferedReader su getInputStream()",
-   "BufferedReader offre readLine()."
-  ],
-  [
-   "Quale sequenza di segmenti forma il 3-way handshake?",
-   [
-    "SYN, SYN-ACK, ACK",
-    "ACK, SYN, FIN",
-    "SYN, ACK, FIN",
-    "HELLO, OK, START"
-   ],
-   "SYN, SYN-ACK, ACK",
-   "Il client chiede, il server conferma e chiede a sua volta, il client conferma."
-  ],
+  ["Nel codice del server c'è accept(). Su quale oggetto viene chiamato?", ["Un ServerSocket", "Un Socket", "Un DatagramPacket", "Uno Scanner"], "Un ServerSocket", "Restituisce poi un Socket per parlare con quel client."],
+  ["Il client invia con print invece di println e il server resta fermo su readLine(). Perché?", ["Aspetta il carattere di fine riga", "La porta è sbagliata", "Il server usa UDP", "Il client è troppo veloce"], "Aspetta il carattere di fine riga", "readLine finisce solo quando la riga è completa."],
+  ["Il client ha ricevuto SYN-ACK. Che cosa deve inviare perché la connessione sia aperta?", ["ACK", "SYN", "FIN", "RST"], "ACK", "È il terzo e ultimo passo dell'handshake."],
   [
    "Quale metodo usa il server UDP per aspettare un datagramma?",
    [
@@ -165,17 +135,7 @@ const D = {
    "receive()",
    "DatagramSocket.receive(pacchetto) blocca finché arriva un datagramma."
   ],
-  [
-   "Che cosa fa <code>new ServerSocket(5000)<\/code>?",
-   [
-    "Crea un socket in ascolto sulla porta 5000",
-    "Si collega a un server sulla porta 5000",
-    "Invia 5000 byte",
-    "Apre 5000 connessioni"
-   ],
-   "Crea un socket in ascolto sulla porta 5000",
-   "Insieme fa socket, bind e listen."
-  ],
+  ["Il server fa new ServerSocket(6000), il client new Socket(\"localhost\", 5000). Che cosa succede?", ["Il client riceve «Connection refused»", "Si collegano lo stesso", "Il server passa alla porta 5000", "Il client aspetta per sempre"], "Il client riceve «Connection refused»", "Sulla 5000 non c'è nessuno in ascolto."],
   [
    "Quale eccezione può lanciare il client se nessun server è in ascolto su quella porta?",
    [

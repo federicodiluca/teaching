@@ -78,9 +78,9 @@ const D = {
    "Più strati possono stare sullo stesso livello fisico."
   ],
   [
-   "Nell'architettura 3-tier il database è direttamente esposto ai client.",
+   "In un sistema 3-tier la password del database va scritta nel codice del client.",
    false,
-   "Il database parla solo con l'application server."
+   "Al database si collega solo l'application server: il client non deve conoscerla."
   ],
   [
    "Il thick client esegue anche parte della logica applicativa.",
@@ -120,72 +120,12 @@ const D = {
    "Presentation layer",
    "Acquisizione e presentazione dei dati."
   ],
-  [
-   "Nell'architettura 2-tier thin-client, come sono divisi i compiti?",
-   [
-    "Il server fa logica e dati, il client solo la presentazione",
-    "Il client fa tutto",
-    "Il server fa solo la presentazione",
-    "Non c'è server"
-   ],
-   "Il server fa logica e dati, il client solo la presentazione",
-   "Thin = leggero."
-  ],
-  [
-   "Quale vantaggio di sicurezza offre l'architettura 3-tier?",
-   [
-    "Il database non è mai esposto direttamente ai client",
-    "Non servono password",
-    "I dati non viaggiano in rete",
-    "Il client è più veloce"
-   ],
-   "Il database non è mai esposto direttamente ai client",
-   "C'è un livello intermedio di controllo."
-  ],
-  [
-   "Che cos'è un tier?",
-   [
-    "Un nodo fisico o gruppo di nodi su cui è distribuito il sistema",
-    "Una tabella del database",
-    "Un tag HTML",
-    "Un protocollo di rete"
-   ],
-   "Un nodo fisico o gruppo di nodi su cui è distribuito il sistema",
-   "Il layer invece è logico."
-  ],
-  [
-   "Che cosa ha reso possibile il thick client alla fine degli anni Ottanta?",
-   [
-    "L'aumento di potenza dei personal computer",
-    "L'arrivo degli smartphone",
-    "Il cloud",
-    "La fibra ottica"
-   ],
-   "L'aumento di potenza dei personal computer",
-   "I PC potevano eseguire anche la logica."
-  ],
-  [
-   "Su quale porta standard ascolta un server HTTP?",
-   [
-    "80",
-    "21",
-    "25",
-    "443 sempre"
-   ],
-   "80",
-   "443 è la porta di HTTPS."
-  ],
-  [
-   "Quale protocollo si usa per inviare la posta elettronica?",
-   [
-    "SMTP",
-    "POP3",
-    "IMAP",
-    "HTTP"
-   ],
-   "SMTP",
-   "POP3 e IMAP servono a leggerla."
-  ],
+  ["Un totem mostra solo le schermate; calcoli e dati stanno su un unico server. Che architettura è?", ["2-tier con thin client", "2-tier con thick client", "3-tier", "Peer-to-peer"], "2-tier con thin client", "Due nodi, e il client ha soltanto la presentazione."],
+  ["Un attaccante controlla un browser. In un sistema a tre livelli che cosa NON può fare direttamente?", ["Collegarsi al database", "Inviare richieste HTTP", "Modificare la pagina che vede", "Leggere il codice JavaScript"], "Collegarsi al database", "Deve passare dal livello intermedio, che controlla le richieste."],
+  ["Presentazione, logica e dati sono tre parti del codice, ma girano tutte sullo stesso PC. Quanti tier ci sono?", ["Uno", "Tre", "Due", "Nessuno"], "Uno", "I tre sono layer, cioè divisioni logiche; il tier è la macchina."],
+  ["Un gestionale installato sui PC fa i calcoli da solo e usa il server solo per i dati. Quale requisito hanno quei PC?", ["Abbastanza potenza per la logica applicativa", "Nessun disco", "Un browser recente", "Un indirizzo IP pubblico"], "Abbastanza potenza per la logica applicativa", "È un thick client: il lavoro pesante è sul PC."],
+  ["Digitate http://sito.it:8080. Perché il numero va scritto?", ["Il server non usa la porta predefinita di HTTP", "Perché il sito è in costruzione", "Perché 8080 è la versione", "Perché senza numero non si usa il DNS"], "Il server non usa la porta predefinita di HTTP", "Se fosse la 80 il browser la metterebbe da solo."],
+  ["Leggete la posta dal telefono ma non riuscite a spedire. Quale server controllate per primo?", ["Quello SMTP", "Quello IMAP", "Quello POP3", "Quello FTP"], "Quello SMTP", "La lettura passa da IMAP o POP3, l'invio da SMTP."],
   [
    "Nel modello client-server, chi inizia la comunicazione?",
    [

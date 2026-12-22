@@ -133,39 +133,9 @@ const D = {
   ]
  ],
  "MC": [
-  [
-   "Qual è l'ordine corretto per unire feature-login in main?",
-   [
-    "Prima git checkout main, poi git merge feature-login",
-    "Prima git merge main, poi git checkout feature-login",
-    "Solo git push feature-login",
-    "git branch -d feature-login"
-   ],
-   "Prima git checkout main, poi git merge feature-login",
-   "Si sta sul ramo che riceve le modifiche."
-  ],
-  [
-   "Quale comando elimina un branch già unito a main?",
-   [
-    "git branch -d nome-branch",
-    "git delete nome-branch",
-    "git remove nome-branch",
-    "git merge -d nome-branch"
-   ],
-   "git branch -d nome-branch",
-   "Con -D si forza l'eliminazione anche se non è unito."
-  ],
-  [
-   "Quale comando crea un branch e ci si sposta in un colpo solo?",
-   [
-    "git switch -c nuova",
-    "git branch nuova",
-    "git merge nuova",
-    "git add nuova"
-   ],
-   "git switch -c nuova",
-   "Equivale a git checkout -b nuova."
-  ],
+  ["Siete su feature-login e scrivete git merge main. Che cosa avete fatto?", ["Avete portato main dentro feature-login", "Avete portato feature-login dentro main", "Avete cancellato feature-login", "Avete pubblicato main"], "Avete portato main dentro feature-login", "Il merge modifica sempre il ramo su cui vi trovate."],
+  ["git branch -d prova si rifiuta di cancellare il ramo. Qual è il motivo più probabile?", ["Contiene commit non ancora uniti", "Il nome è troppo corto", "Siete su main", "Il ramo è vuoto"], "Contiene commit non ancora uniti", "Git vi protegge dal perdere lavoro; -D forza."],
+  ["Dovete provare un'idea senza toccare main. Quale comando vi mette subito su un ramo nuovo di nome idea?", ["git switch -c idea", "git branch idea", "git switch idea", "git commit idea"], "git switch -c idea", "git branch crea il ramo ma vi lascia dove siete."],
   [
    "Che cosa indicano i simboli <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;<\/code> e <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;<\/code> in un file?",
    [

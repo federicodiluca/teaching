@@ -124,17 +124,7 @@ const D = {
   ]
  ],
  "MC": [
-  [
-   "Su quale porta lavora di norma HTTPS?",
-   [
-    "443",
-    "80",
-    "8443",
-    "21"
-   ],
-   "443",
-   "HTTP usa la 80, HTTPS la 443."
-  ],
+  ["Un firewall lascia passare solo la porta 80. Che cosa smette di funzionare per primo?", ["I siti in https", "I siti in http", "L'orologio del PC", "La stampa di un file locale"], "I siti in https", "HTTPS usa di norma la 443."],
   [
    "Che cosa identifica la porta di destinazione in un segmento?",
    [
@@ -146,28 +136,8 @@ const D = {
    "Il processo che deve ricevere i dati",
    "L'host lo identifica l'indirizzo IP; la porta indica il processo dentro l'host."
   ],
-  [
-   "Quale caratteristica distingue TCP da UDP?",
-   [
-    "Stabilisce una connessione prima di trasmettere",
-    "Usa gli indirizzi IP",
-    "Usa i numeri di porta",
-    "Funziona solo in rete locale"
-   ],
-   "Stabilisce una connessione prima di trasmettere",
-   "Sia TCP sia UDP usano porte e IP; solo TCP apre una connessione con l'handshake."
-  ],
-  [
-   "Come si chiama il meccanismo per cui ogni livello aggiunge le sue informazioni ai dati del livello superiore?",
-   [
-    "Incapsulamento",
-    "Multiplexing",
-    "Instradamento",
-    "Frammentazione"
-   ],
-   "Incapsulamento",
-   "Ogni livello aggiunge la propria intestazione; il destinatario le toglie in ordine inverso."
-  ],
+  ["Inviate un messaggio a un computer spento. Con quale protocollo ve ne accorgete prima ancora di mandare i dati?", ["TCP", "UDP", "Con entrambi", "Con nessuno dei due"], "TCP", "L'handshake non riesce; UDP spedisce senza chiedere."],
+  ["Una lettera va in una busta, la busta in un pacco, il pacco nel camion. A quale idea delle reti somiglia?", ["All'incapsulamento", "Al multicast", "Al routing", "Al multiplexing"], "All'incapsulamento", "Ogni livello avvolge i dati di quello sopra con la sua intestazione."],
   [
    "Quante porte esistono per ciascun protocollo di trasporto?",
    [
@@ -190,17 +160,7 @@ const D = {
    "UDP",
    "Meglio perdere qualche pacchetto che aspettare le ritrasmissioni: conta il tempo reale."
   ],
-  [
-   "Su quale porta lavora di norma il DNS?",
-   [
-    "53",
-    "25",
-    "110",
-    "22"
-   ],
-   "53",
-   "DNS: porta 53, di solito con UDP."
-  ],
+  ["In una cattura di rete vedete un pacchetto UDP verso la porta 53 subito prima dell'apertura di un sito. Che cos'è?", ["La richiesta dell'indirizzo del sito", "La pagina web", "Una email", "L'invio della password"], "La richiesta dell'indirizzo del sito", "Prima di collegarsi il PC chiede al DNS."],
   [
    "In quale intervallo il sistema operativo sceglie di solito la porta del client?",
    [

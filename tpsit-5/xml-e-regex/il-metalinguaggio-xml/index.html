@@ -71,7 +71,7 @@ const D = {
    "I tag non sono predefiniti: li sceglie chi progetta il documento."
   ],
   [
-   "XML è un linguaggio di programmazione.",
+   "Con XML si può scrivere un ciclo che ripete un'operazione.",
    false,
    "Descrive dati: non esegue calcoli né contiene logica."
   ],
@@ -107,61 +107,11 @@ const D = {
   ]
  ],
  "MC": [
-  [
-   "Chi definisce le specifiche ufficiali di XML?",
-   [
-    "Il W3C",
-    "L'ISO",
-    "Microsoft",
-    "La IANA"
-   ],
-   "Il W3C",
-   "Il World Wide Web Consortium."
-  ],
-  [
-   "Che cosa significa che un documento XML è ben formato?",
-   [
-    "Che rispetta le regole sintattiche di XML",
-    "Che è valido rispetto a uno schema",
-    "Che è corto",
-    "Che ha un foglio di stile"
-   ],
-   "Che rispetta le regole sintattiche di XML",
-   "La validità è un controllo in più, con DTD o XSD."
-  ],
-  [
-   "Come si scrive in forma abbreviata un elemento vuoto in XML?",
-   [
-    "Con la barra subito prima del maggiore: nome/ fra minore e maggiore",
-    "Senza il tag di chiusura, come certi tag HTML",
-    "Con due barre dopo il nome",
-    "Non si può abbreviare"
-   ],
-   "Con la barra subito prima del maggiore: nome/ fra minore e maggiore",
-   "<code>&lt;nome/&gt;<\/code> equivale a <code>&lt;nome&gt;&lt;/nome&gt;<\/code>."
-  ],
-  [
-   "Che struttura ha un documento XML?",
-   [
-    "Un albero, con una radice",
-    "Una tabella",
-    "Un grafo con cicli",
-    "Una lista senza gerarchia"
-   ],
-   "Un albero, con una radice",
-   "Ogni elemento ha un solo padre."
-  ],
-  [
-   "Con quale sintassi si dichiara un namespace con prefisso?",
-   [
-    "xmlns:prefisso=\"URI\"",
-    "namespace prefisso URI",
-    "&lt;ns prefisso=\"URI\"&gt;",
-    "xml:ns=\"prefisso\""
-   ],
-   "xmlns:prefisso=\"URI\"",
-   "Poi i tag si scrivono prefisso:nome."
-  ],
+  ["Dovete citare la fonte ufficiale delle regole di XML. Quale sito aprite?", ["w3.org", "iso-xml.com", "microsoft.com", "java.com"], "w3.org", "È il sito del consorzio che pubblica gli standard del Web."],
+  ["In un file ogni tag è chiuso bene, ma il prezzo contiene «ciao». Il file è:", ["Ben formato, ma forse non valido", "Valido, ma non ben formato", "Né ben formato né valido", "Sicuramente valido"], "Ben formato, ma forse non valido", "La sintassi è rispettata; per il contenuto serve uno schema."],
+  ["Quale riga equivale a &lt;foto&gt;&lt;/foto&gt;?", ["&lt;foto/&gt;", "&lt;/foto&gt;", "&lt;foto&gt;", "&lt;foto//&gt;"], "<foto/>", "Un elemento senza contenuto si può chiudere da solo."],
+  ["In un file ci sono due elementi &lt;libro&gt; uno dopo l'altro, senza niente attorno. Che cosa manca?", ["Un elemento radice che li contenga", "Un attributo", "Un commento", "Un foglio di stile"], "Un elemento radice che li contenga", "In cima all'albero ci deve essere un solo elemento."],
+  ["Nel documento compare &lt;m:titolo&gt; e il parser dice che il prefisso m non è dichiarato. Che cosa aggiungete alla radice?", ["xmlns:m=\"http://esempio.it/musica\"", "m=\"titolo\"", "prefix:m", "xml:m=\"musica\""], "xmlns:m=\"http://esempio.it/musica\"", "xmlns lega il prefisso a un URI."],
   [
    "Come si scrive il carattere <code>&lt;<\/code> dentro il testo di un elemento?",
    [
@@ -173,17 +123,7 @@ const D = {
    "Con un'entità: e commerciale, lt, punto e virgola",
    "Si scrive <code>&amp;lt;<\/code>. Le altre entità: <code>&amp;gt;<\/code> <code>&amp;amp;<\/code> <code>&amp;quot;<\/code> <code>&amp;apos;<\/code>."
   ],
-  [
-   "A che cosa serve la processing instruction <code>xml-stylesheet<\/code>?",
-   [
-    "A collegare un foglio di stile CSS o XSLT",
-    "A validare il documento",
-    "A dichiarare la versione",
-    "A inserire un commento"
-   ],
-   "A collegare un foglio di stile CSS o XSLT",
-   "Indica al programma come mostrare il documento."
-  ],
+  ["Un file XML aperto nel browser mostra l'albero dei tag; volete invece una tabella colorata. Che cosa collegate?", ["Un foglio di stile, con una riga in cima al file", "Uno schema XSD", "Un namespace", "Un file JSON"], "Un foglio di stile, con una riga in cima al file", "Si usa l'istruzione xml-stylesheet, con CSS o XSLT."],
   [
    "Perché XML facilita lo scambio di dati fra sistemi diversi?",
    [

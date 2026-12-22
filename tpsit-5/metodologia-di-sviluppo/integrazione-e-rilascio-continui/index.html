@@ -108,28 +108,8 @@ const D = {
   ]
  ],
  "MC": [
-  [
-   "Che cosa distingue la Continuous Delivery dal Continuous Deployment?",
-   [
-    "Nella Delivery serve un intervento umano per andare in produzione",
-    "Nella Delivery non ci sono test",
-    "Il Deployment non usa la CI",
-    "Nessuna differenza"
-   ],
-   "Nella Delivery serve un intervento umano per andare in produzione",
-   "Delivery: pronto, ma si decide quando. Deployment: va da solo."
-  ],
-  [
-   "Per quali contesti è più adatta la Continuous Delivery?",
-   [
-    "Settori regolamentati, dove i rilasci vanno approvati",
-    "Siti personali",
-    "Videogiochi offline",
-    "Programmi senza test"
-   ],
-   "Settori regolamentati, dove i rilasci vanno approvati",
-   "Banche, sanità, pubblica amministrazione."
-  ],
+  ["I test passano e la nuova versione resta pronta finché il responsabile non preme «Pubblica». Che cosa state usando?", ["Continuous Delivery", "Continuous Deployment", "Solo la Continuous Integration", "Nessuna automazione"], "Continuous Delivery", "Se andasse online da sola sarebbe Deployment."],
+  ["In quale di questi casi NON fareste andare in produzione ogni modifica da sola?", ["Il software di un apparecchio medico", "Il blog della classe", "Un sito di ricette", "La pagina di un evento"], "Il software di un apparecchio medico", "Serve l'approvazione di qualcuno prima del rilascio."],
   [
    "Che cosa fa partire di solito una pipeline CI?",
    [
@@ -152,17 +132,7 @@ const D = {
    "La pipeline si ferma e la modifica non viene rilasciata",
    "Chi ha rotto la build la ripara subito."
   ],
-  [
-   "Quale di questi è uno strumento per i feature flag?",
-   [
-    "LaunchDarkly",
-    "Grafana",
-    "Selenium",
-    "Maven"
-   ],
-   "LaunchDarkly",
-   "Permette di attivare funzioni per gruppi di utenti."
-  ],
+  ["Una funzione nuova è già online, ma la vede solo il 5% degli utenti. Come si fa?", ["Con un feature flag", "Con un secondo repository", "Cancellando il codice per gli altri", "Con un backup"], "Con un feature flag", "Il codice c'è per tutti, un interruttore decide chi lo usa."],
   [
    "In quale cartella si mettono i file delle GitHub Actions?",
    [
@@ -174,17 +144,7 @@ const D = {
    ".github/workflows",
    "Ogni file YAML in quella cartella descrive un workflow."
   ],
-  [
-   "Che cos'è l'ambiente di staging?",
-   [
-    "Un ambiente di prova uguale alla produzione",
-    "Il PC dello sviluppatore",
-    "Il backup notturno",
-    "Il ramo main"
-   ],
-   "Un ambiente di prova uguale alla produzione",
-   "Si prova lì prima di rilasciare agli utenti veri."
-  ],
+  ["Prima di pubblicare provate il sito su un server configurato come quello vero, con dati di prova. Dove siete?", ["In staging", "In produzione", "Nel repository", "In locale"], "In staging", "Serve a trovare i problemi che sul proprio PC non si vedono."],
   [
    "Che cosa vuol dire «integrare» nella CI?",
    [
