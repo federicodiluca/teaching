@@ -53,7 +53,7 @@ function scheduling(el, label = 'Il diagramma di Gantt') {
    <div class="sch-att" hidden><p class="q"><b>3. Calcolate</b> il tempo medio di attesa (attesa = fine − arrivo − durata).</p><div class="f"><label>Attesa media</label><input type="text" autocomplete="off"></div><div class="row"><button class="btn" data-a="m">Controlla</button><span class="msg"></span></div><div class="sol" hidden></div></div>
    <div class="stat"></div></div>`;
   const c = el.querySelector('.sch'), $q = s => c.querySelector(s), up = () => $q('.stat').textContent = `Diagrammi giusti al primo colpo: ${st.ok} su ${st.tot}`;
-  const chip = i => i < 0 ? '<span class="sch-chip libera">—</span>' : `<span class="sch-chip" style="--pc:${COLORI_SO[i]}">${PR[i].n}</span>`;
+  const chip = i => i < 0 ? '<span class="sch-chip libera">-</span>' : `<span class="sch-chip" style="--pc:${COLORI_SO[i]}">${PR[i].n}</span>`;
   function gantt(box, linea, segna) {
     box.innerHTML = `<div class="sch-celle">${linea.map((x, t) => `<div class="sch-cella${x >= 0 ? ' piena' : ''}${segna ? ' ' + segna(t) : ''}" data-t="${t}" style="${x >= 0 ? '--pc:' + COLORI_SO[x] : ''}">${x >= 0 ? PR[x].n : ''}</div>`).join('')}</div>` +
       `<div class="sch-tempi">${linea.map((_, t) => `<span>${t}</span>`).join('')}<span>${linea.length}</span></div>`;
@@ -162,7 +162,9 @@ function memoriaFit(el, label = 'Allocazione della memoria') {
   }
   function rispondi(i) {
     if (!attesa) return;
-    const ok = i === attesa.giusta, m = $q('.msg');
+    // con best-fit e worst-fit due zone della stessa dimensione vanno bene tutte e due
+    const pari = (alg === 'best' || alg === 'worst') && i >= 0 && attesa.giusta >= 0 && seg[i].kb === seg[attesa.giusta].kb;
+    const ok = i === attesa.giusta || pari, m = $q('.msg');
     if (attesa.primo) { st.tot++; if (ok) st.ok++; attesa.primo = false; up(); }
     if (!ok) {
       m.textContent = attesa.giusta < 0 ? 'No: nessuna zona è abbastanza grande, il processo deve aspettare.' : 'No: guardate la zona evidenziata e la regola.'; m.style.color = 'var(--ko)';

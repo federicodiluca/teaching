@@ -87,7 +87,7 @@ SIM({scenari:[
   sem:{mutexBV:1,mutexBP:0},vars:{buffer:null,prodotti:0,letti:[]},
   procs:[{nome:'Produttore',rip:3,code:[{t:'produce un dato',f:(v,L)=>{L.dato='D'+(++v.prodotti)}},{P:'mutexBV'},{t:'inserisci(dato)',f:(v,L)=>{const r=v.buffer?['ko',`Il produttore ha sovrascritto ${v.buffer}, che nessuno aveva letto.`]:null;v.buffer=L.dato;return r}},{V:'mutexBP'}]},
          {nome:'Consumatore',rip:3,code:[{P:'mutexBP'},{t:'estrai(dato)',f:(v,L)=>{if(!v.buffer)return['ko','Il consumatore ha letto un buffer vuoto.'];L.dato=v.buffer;v.letti.push(v.buffer);v.buffer=null}},{V:'mutexBV'},{t:'consuma il dato'}]}],
-  vista:v=>`<div class="pp-cells"><div class="pp-cell ${v.buffer?'piena':''}"><small>buffer</small>${v.buffer||'—'}</div></div><div class="pp-var"><span>letti</span><b>${v.letti.join(', ')||'nessuno'}</b></div>`,
+  vista:v=>`<div class="pp-cells"><div class="pp-cell ${v.buffer?'piena':''}"><small>buffer</small>${v.buffer||'-'}</div></div><div class="pp-var"><span>letti</span><b>${v.letti.join(', ')||'nessuno'}</b></div>`,
   fine:v=>v.letti.join()==='D1,D2,D3'?['ok','Il consumatore ha letto D1, D2, D3: nessun dato perso o letto due volte.']:['ko','Qualcosa non torna nei dati letti.']},
  {id:'v-dimenticata',nome:'Errore: V dimenticata',
   desc:'A esce dalla sezione critica senza eseguire V(mutex). Fate entrare prima A e poi provate con B.',
