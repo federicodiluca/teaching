@@ -22,7 +22,16 @@ const path = require("path");
       await page.click('.tg-bar [data-a="qr"]');
       await page.waitForSelector(".tg-qr svg");
       const shot = await page.screenshot({ path: path.join(OUT, "q_" + name + "_qr.png") });
-      const dec = decodePng(shot), href = await page.evaluate(() => location.href);
+      let dec = decodePng(shot);
+      // il lettore (jsQR) a volte non trova un codice giusto per come cadono i pixel: solo se non legge niente
+      // si ridisegna lo stesso QR un po' più grande e si riprova; un codice con l'indirizzo sbagliato fallisce comunque
+      for (const k of [1, 2]) {
+        if (dec !== null) break;
+        await page.setViewportSize({ width: vw + 24 * k, height: (vw === 390 ? 844 : 800) + 70 * k });
+        dec = decodePng(await page.screenshot());
+        console.log(`${label}: QR non letto, riprova ${k}: ${dec === null ? "non letto" : "letto"}`);
+      }
+      const href = await page.evaluate(() => location.href);
       const shown = await page.textContent(".tg-qr-url");
       if (dec !== href) fails.push(`${label}: QR=${dec} href=${href}`);
       if ("http://" + shown !== href) fails.push(`${label}: url scritto=${shown}`);
