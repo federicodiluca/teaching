@@ -61,11 +61,7 @@ const D = {
   }
  ],
  "VF": [
-  [
-   "Il server di un'architettura client-server deve avere un indirizzo IP statico.",
-   true,
-   "Deve essere sempre raggiungibile dai client."
-  ],
+  [ "In un'architettura client-server il server ha di solito un indirizzo IP statico.", true, "I client devono poterlo raggiungere sempre allo stesso indirizzo." ],
   [
    "Nel peer-to-peer ogni nodo fornisce risorse e ne ottiene altre in cambio.",
    true,
@@ -76,11 +72,7 @@ const D = {
    false,
    "Il server tiene solo l'indice; i file passano direttamente fra i peer."
   ],
-  [
-   "Le applicazioni mobile sono una sottocategoria delle applicazioni web.",
-   true,
-   "Usano la rete e spesso gli stessi servizi lato server."
-  ],
+  [ "Un'app mobile può usare gli stessi servizi lato server di un'applicazione web.", true, "Cambia il client: l'app al posto del browser." ],
   [
    "Le app native Android si sviluppano tipicamente in Java o Kotlin.",
    true,
@@ -182,15 +174,7 @@ const D = {
   ],
   [
    "Che cosa fa il server con l'operazione di bind?",
-   [
-    "Si registra su una porta e resta in ascolto",
-    "Chiude la connessione",
-    "Invia i dati",
-    "Cerca un indirizzo IP"
-   ],
-   "Si registra su una porta e resta in ascolto",
-   "Dopo bind il servizio è raggiungibile su quella porta."
-  ]
+   [ "Si registra su una porta", "Chiude la connessione", "Invia i dati", "Cerca un indirizzo IP" ], "Si registra su una porta", "Poi, con TCP, si mette in ascolto su quella porta con listen." ]
  ],
  "ORD": [
   [

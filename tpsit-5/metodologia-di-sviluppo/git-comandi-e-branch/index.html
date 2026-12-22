@@ -208,10 +208,10 @@ const D = {
     "Crea un backup"
    ],
    "Annulla le modifiche non aggiunte del file",
-   "Il file torna com'era all'ultimo commit."
+   "Il file torna com'era nella staging area: se non avevate fatto git add, com'era all'ultimo commit."
   ],
   [
-   "Su quale branch nasce di solito un repository nuovo?",
+   "Come si chiama il branch principale di un repository appena creato su GitHub?",
    [
     "main",
     "dev",
@@ -219,7 +219,7 @@ const D = {
     "origin"
    ],
    "main",
-   "In passato si chiamava master. origin è il nome del remoto."
+   "In passato si chiamava master, e con git init può essere ancora così: dipende dalla configurazione. origin è il nome del remoto."
   ]
  ],
  "ORD": [
@@ -251,13 +251,7 @@ const D = {
  "HUNT": [
   {
    "t": "Unire feature-login in main: una riga è sbagliata.",
-   "lines": [
-    "git checkout feature-login",
-    "git merge main",
-    "# ora main contiene il login"
-   ],
-   "bad": 1,
-   "why": "Così si porta main dentro feature-login. Bisogna stare su main (git checkout main) e poi git merge feature-login."
+   "lines": [ "git checkout main", "git merge main", "# ora main contiene il login" ], "bad": 1, "why": "Si è già su main: va indicato il branch da unire, git merge feature-login."
   },
   {
    "t": "Il conflitto sembra risolto, ma nel file è rimasto qualcosa: trovatelo.",

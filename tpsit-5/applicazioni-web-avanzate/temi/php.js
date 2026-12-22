@@ -57,7 +57,7 @@ const pzSet = (a, k, v) => a.some(x => x[0] === k) ? a.map(x => x[0] === k ? [k,
 const PZ_PROGRAMMI = [
   { nome: 'La frutta', v: '$a', passi: [
     { c: "$a = ['mela', 'pera', 'kiwi'];", f: () => [[0, 'mela'], [1, 'pera'], [2, 'kiwi']] },
-    { c: "$a[] = 'uva';", q: 'Con quale chiave entra \'uva\'?', ops: ['3', '4', "'uva'", '0'], ok: '3', f: a => pzPush(a, 'uva'), y: 'Con $a[] = la chiave è la più grande chiave intera più uno.' },
+    { c: "$a[] = 'uva';", q: 'Con quale chiave entra \'uva\'?', ops: ['3', '4', "'uva'", '0'], ok: '3', f: a => pzPush(a, 'uva'), y: 'Con $a[] = la chiave è la più grande chiave intera usata finora più uno.' },
     { c: 'unset($a[1]);', q: 'Dopo unset, quanto vale count($a)?', ops: ['3', '4', '2'], ok: '3', f: a => a.filter(x => x[0] !== 1), y: 'unset toglie l\'elemento e la sua chiave: le altre chiavi non cambiano.' },
     { c: "$a[] = 'fico';", q: 'Con quale chiave entra \'fico\'?', ops: ['1', '4', '3'], ok: '4', f: a => pzPush(a, 'fico'), y: 'Il «buco» lasciato da unset non viene riempito: si parte sempre dalla chiave intera più grande.' },
     { c: "echo isset($a[1]) ? 'sì' : 'no';", q: 'Che cosa stampa?', ops: ['sì', 'no'], ok: 'no', f: a => a, y: 'La chiave 1 non esiste più.' },

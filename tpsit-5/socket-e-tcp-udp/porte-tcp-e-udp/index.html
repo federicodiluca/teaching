@@ -35,10 +35,7 @@ const D = {
    "Posta elettronica (SMTP)",
    "tcp"
   ],
-  [
-   "Pagine web (HTTP)",
-   "tcp"
-  ],
+  [ "Pagine web (HTTP/1.1 e HTTP/2)", "tcp" ],
   [
    "Trasferimento di file (FTP)",
    "tcp"
@@ -213,7 +210,7 @@ const D = {
     "Sempre la stessa porta del server"
    ],
    "Fra le porte dinamiche, sopra 49151",
-   "La porta del client è temporanea (effimera) e viene assegnata in automatico."
+   "La porta del client è temporanea (effimera) e viene assegnata in automatico; alcuni sistemi, come Linux, partono anche da numeri più bassi."
   ]
  ],
  "ORD": [

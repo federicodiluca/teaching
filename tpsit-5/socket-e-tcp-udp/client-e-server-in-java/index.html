@@ -272,15 +272,9 @@ const D = {
    "why": "UDP non ha connessioni: si riceve con ds.receive(p)."
   },
   {
-   "t": "Il client invia una riga che il server legge con readLine().",
-   "lines": [
-    "PrintWriter out = new PrintWriter(s.getOutputStream());",
-    "out.print(\"Ciao\");",
-    "out.flush();",
-    "s.close();"
-   ],
+   "t": "Il client invia una riga che il server legge con readLine(), poi aspetta la risposta.", "lines": [ "PrintWriter out = new PrintWriter(s.getOutputStream());", "out.print(\"Ciao\");", "out.flush();", "String risposta = in.readLine();" ],
    "bad": 1,
-   "why": "readLine() aspetta il fine riga: serve out.println(\"Ciao\"), altrimenti il server resta in attesa."
+   "why": "readLine() aspetta il fine riga: serve out.println(\"Ciao\"), altrimenti il server continua ad aspettare e il client pure."
   }
  ]
 };
