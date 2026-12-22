@@ -135,7 +135,7 @@ function piramide(el, carteDati, label = 'La piramide di Anthony') {
 function corsie(el, label = 'Il processo a corsie') {
   const st = stat(label);
   const LANE = ['Cliente', 'Vendite', 'Magazzino', 'Contabilità'];
-  const ATT = [['Invia l\'ordine dal sito', 0], ['Controlla l\'ordine e la disponibilità', 1], ['Prepara e imballa la merce', 2], ['Spedisce il pacco', 2], ['Emette la fattura', 3], ['Riceve il pacco e paga', 0]];
+  const ATT = [['Invia l\'ordine dal sito', 0], ['Controlla l\'ordine e la disponibilità', 1], ['Prepara e imballa la merce', 2], ['Spedisce il pacco', 2], ['Emette la fattura a merce spedita', 3], ['Riceve il pacco e paga', 0]];
   let carte, griglia, presa, primo, sbagli;
   el.innerHTML = `<div class="card cor">${turn()}<div class="row"><button class="btn sec" data-a="n">Ricomincia</button></div>
    <p class="q">L'ordine online come <b>processo a corsie</b>: ogni corsia è un ufficio, le colonne sono le fasi in ordine. Scegliete un'attività e mettetela nella corsia giusta, nella colonna del suo turno.</p>
@@ -210,7 +210,7 @@ function isoleErp(el, label = 'Isole o ERP') {
   });
   function fine() {
     risultati[modo] = conti;
-    $q('.erp-cfr').innerHTML = `<tr><th></th><th>A isole</th><th>ERP</th></tr>` + [['Volte che si sono scritti i dati', 'ricopiature'], ['Ricopiature con errori', 'errori'], ['Correzioni per un cambio di quantità', 'modifiche']].map(([n, k]) => `<tr><td>${n}</td><td>${risultati.isole ? risultati.isole[k] : '—'}</td><td>${risultati.erp ? risultati.erp[k] : '—'}</td></tr>`).join('');
+    $q('.erp-cfr').innerHTML = `<tr><th></th><th>A isole</th><th>ERP</th></tr>` + [['Volte che si sono scritti i dati', 'ricopiature'], ['Ricopiature con errori', 'errori'], ['Correzioni per un cambio di quantità', 'modifiche']].map(([n, k]) => `<tr><td>${n}</td><td>${risultati.isole ? risultati.isole[k] : '-'}</td><td>${risultati.erp ? risultati.erp[k] : '-'}</td></tr>`).join('');
     if (!risultati.erp || !risultati.isole) $q('.msg').textContent += ` Ora provate con ${modo === 'isole' ? 'il sistema ERP' : 'i programmi a isole'} e confrontate.`;
   }
   c.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { modo = b.dataset.m; c.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b)); nuovo(); });

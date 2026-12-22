@@ -73,7 +73,7 @@ function ganttLab(el, progetti, label = 'Il diagramma di Gantt') {
     const T = piano.fine + 3;
     $q('.gnt-gr').innerHTML = `<table class="gnt-tab"><tr><th>Attività</th><th>Durata</th><th>Dopo</th>${Array.from({ length: T }, (_, w) => `<th class="w">${w + 1}</th>`).join('')}</tr>` +
       Pr.att.map((a, i) => { const s = inizio[i], crit = verificato && piano.margine[i] === 0;
-        return `<tr class="${crit ? 'crit' : ''}"><td class="nm">${i + 1}. ${escH(a[0])}</td><td>${a[1]} sett.</td><td>${a[2].map(p => p + 1).join(', ') || '—'}</td>` +
+        return `<tr class="${crit ? 'crit' : ''}"><td class="nm">${i + 1}. ${escH(a[0])}</td><td>${a[1]} sett.</td><td>${a[2].map(p => p + 1).join(', ') || '-'}</td>` +
           Array.from({ length: T }, (_, w) => { const dentro = s !== null && w >= s && w < s + a[1], marg = verificato && piano.margine[i] > 0 && w >= piano.EF[i] && w < piano.EF[i] + piano.margine[i];
             return `<td class="c${dentro ? ' bar' : ''}${marg ? ' marg' : ''}" data-i="${i}" data-w="${w}"></td>`; }).join('') + '</tr>'; }).join('') +
       (verificato ? `<tr><td class="nm">Fine progetto</td><td></td><td></td>${Array.from({ length: T }, (_, w) => `<td class="${w === piano.fine - 1 ? 'mile' : ''}">${w === piano.fine - 1 ? '◆' : ''}</td>`).join('')}</tr>` : '') + '</table>' +

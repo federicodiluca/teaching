@@ -320,7 +320,7 @@ const S = {p:BASE.p, cf:BASE.cf, cv:BASE.cv, q:1500};
 const $ = id => document.getElementById(id);
 
 const missions = [
-  {t:'Porta il BEP sotto le 800 candele senza toccare il prezzo (15 €).', ok:(s,r)=> s.p===15 && r.bep!==null && r.bep<=800},
+  {t:'Porta il BEP a 800 candele o meno senza toccare il prezzo (15 €).', ok:(s,r)=> s.p===15 && r.bep!==null && r.bep<=800},
   {t:'Il mercato non accetta più di 13 € a candela: riporta il BEP a 1.000 candele o meno agendo sui costi.', ok:(s,r)=> s.p<=13 && r.bep!==null && r.bep<=1000},
   {t:'Con 1.200 candele vendute ottieni almeno 3.000 € di utile, senza superare i 16 € di prezzo.', ok:(s,r)=> s.q===1200 && s.p<=16 && risultato({...s,cap:BASE.cap},s.q)>=3000},
   {t:'Fai in modo che il pareggio sia irraggiungibile (BEP oltre la capacità o margine zero/negativo). Poi spiega perché.', ok:(s,r)=> r.bep===null || r.bep>BASE.cap},
@@ -341,13 +341,13 @@ function renderP1(){
   $('kpis').innerHTML = [
     ['Margine di contribuzione unitario', r.mc>0?eur2(r.mc):'≤ 0 €', ''],
     ['BEP (candele)', r.bep!=null?fmt(r.bep):'non esiste', 'big'],
-    ['Ricavo di BEP', r.rbep!=null?eur(r.rbep):'—', ''],
-    ['% della capacità', r.pct!=null?fmt(r.pct*100,1)+' %':'—', ''],
+    ['Ricavo di BEP', r.rbep!=null?eur(r.rbep):'-', ''],
+    ['% della capacità', r.pct!=null?fmt(r.pct*100,1)+' %':'-', ''],
     ['Risultato a '+fmt(S.q)+' candele', (res>0?'+':'')+eur(res), cls],
   ].map(k=>`<div class="kpi ${k[2]}"><div class="k">${k[0]}</div><div class="n">${k[1]}</div></div>`).join('');
 
   let w='';
-  if(r.bep===null) w='<div class="msg bad">Il margine unitario è zero o negativo: ogni candela venduta peggiora il bilancio, il pareggio non esiste.</div>';
+  if(r.bep===null) w='<div class="msg bad">Il margine unitario è zero o negativo: nessuna candela venduta aiuta a coprire i costi fissi, il pareggio non esiste.</div>';
   else if(r.bep>BASE.cap) w='<div class="msg warn">Il BEP supera la capacità produttiva ('+fmt(BASE.cap)+' candele): con questi dati non si arriva mai al pareggio.</div>';
   $('warn').innerHTML = w;
 
