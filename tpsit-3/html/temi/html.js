@@ -107,7 +107,7 @@ function tagLab(el, label = 'Il testo come il modello') {
   function nuovo() {
     const [tit, sez] = pick(TL_TITOLI), righe = shuffle(TL_RIGHE); let k = 0;
     doc = [{ t: tit, b: 'h1' }]; ob = [{ b: 'h1', x: 'nessuno' }];
-    shuffle(sez).slice(0, 2).forEach(s => { const sotto = Math.random() < 0.3; doc.push({ t: s }); ob.push({ b: sotto ? 'h3' : 'h2', x: 'nessuno' });
+    shuffle(sez).slice(0, 2).forEach((s, n) => { const sotto = n > 0 && Math.random() < 0.5; doc.push({ t: s }); ob.push({ b: sotto ? 'h3' : 'h2', x: 'nessuno' });
       for (let j = 0; j < rnd(1, 2); j++) { const r = righe[k++]; doc.push({ p: r }); ob.push({ b: 'p', x: r[3] }); } });
     mio = doc.map(() => ({ b: 'p', x: 'nessuno' }));
     diff = ob.reduce((n, o, i) => n + (o.b !== mio[i].b) + (o.x !== mio[i].x), 0); clic = 0; primo = true; fatto = false;
@@ -203,7 +203,7 @@ function tabLab(el, label = 'La tabella con le celle unite') {
     $q('.tb-mio').innerHTML = tab(righe, sel);
     $q('.tb-html').innerHTML = `<ol class="cod">${['<table>', ...righe.flatMap(r => ['  <tr>', ...r.map(x => `    <td${x.rs > 1 ? ` rowspan="${x.rs}"` : ''}${x.cs > 1 ? ` colspan="${x.cs}"` : ''}>${x.t}</td>`), '  </tr>']), '</table>'].map(l => `<li><code>${escH(l)}</code></li>`).join('')}</ol>`;
     if (chiave(sp) === chiave(M.sp) && !fatto) { fatto = true; const pulito = clic <= diff; if (primo) { st.tot++; if (pulito) st.ok++; primo = false; up(); }
-      const m = $q('.msg'); m.textContent = `Uguale al modello${pulito ? ', senza clic a vuoto' : ` (con ${clic} clic, ne bastavano ${diff})`}! Nel codice: ogni riga ha meno td, perché le celle coperte non si scrivono.`; m.style.color = 'var(--ok)'; }
+      const m = $q('.msg'); m.textContent = `Uguale al modello${pulito ? ', senza clic a vuoto' : ` (con ${clic} clic, ne bastavano ${diff})`}! Nel codice alcune righe hanno meno td: le celle coperte da una cella unita non si scrivono.`; m.style.color = 'var(--ok)'; }
   }
   function nuovo() {
     M = pick(TB_MODELLI); sp = {}; sel = null; clic = 0; primo = true; fatto = false;
@@ -254,7 +254,7 @@ function formLab(el, label = 'Il form dal vivo') {
   const testo = q => metodo === 'get' ? `GET /iscrizione.php${q ? '?' + q : ''}` : `POST /iscrizione.php\n\n${q || '(corpo vuoto)'}`;
   function nuovo() {
     metodo = pick(['get', 'post']); const scelti = shuffle(FM_CAMPI).slice(0, rnd(3, 4)).map(f => f());
-    if (!scelti.some(x => x.trap)) scelti[0] = FM_CAMPI[pick([2, 4, 6])]();
+    if (!scelti.some(x => x.trap)) scelti[0] = FM_CAMPI[pick([2, 6])]();
     campi = scelti; primo = true; fatto = false;
     const corpo = campi.map(x => '  ' + x.h).join('\n');
     const codice = `<form action="iscrizione.php" method="${metodo}">\n${corpo}\n  <button>Invia</button>\n</form>`;

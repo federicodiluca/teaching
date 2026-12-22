@@ -383,7 +383,7 @@ function cicloLab(el, label = 'Il ciclo su misura') {
       retta(val, inf);
       const ok = !inf && val.length === bersaglio.length && val.every((v, j) => v === bersaglio[j]);
       if (!risolto) { st.tot++; if (ok) { st.ok++; risolto = true; } up(); }
-      if (ok) { m.textContent = `Giusto! ${val.length} giri; all'uscita i vale ${i} e la condizione ${a} ... ${op} ${b} è falsa.`; m.style.color = 'var(--ok)'; }
+      if (ok) { m.textContent = `Giusto! ${val.length} giri; all'uscita i vale ${i} e la condizione ${i} ${op} ${b} è falsa.`; m.style.color = 'var(--ok)'; }
       else if (inf) { m.textContent = 'La condizione resta sempre vera: controllate la direzione dell\'aggiornamento rispetto al confronto.'; m.style.color = 'var(--ko)'; }
       else if (!val.length) { m.textContent = `Zero giri: la condizione ${a} ${op} ${b} è falsa già all'inizio.`; m.style.color = 'var(--ko)'; }
       else if (val.length === bersaglio.length) { m.textContent = `Il numero di giri è giusto (${val.length}), ma i valori no: controllate da dove parte i e di quanto cambia. I cerchi grandi sono i numeri da ottenere.`; m.style.color = 'var(--ko)'; }

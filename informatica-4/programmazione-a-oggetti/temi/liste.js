@@ -208,6 +208,6 @@ const HUNT_LISTE = [
   { lines: ['for (Studente s : studenti) {', '    if (s.getNome() == nome) {', '        return s;', '    }', '}'], bad: 1, why: 'Le stringhe si confrontano con equals: == confronta i riferimenti.' },
   { lines: ['try {', '    int r = 100 / n;', '} catch (Exception e) {', '    System.out.println("Errore");', '} catch (ArithmeticException e) {', '    System.out.println("Divisione per zero");', '}'], bad: 4, why: 'Exception prende già tutte le eccezioni: un catch più specifico dopo non verrebbe mai raggiunto e non compila. I catch vanno dal più specifico al più generale.' },
   { lines: ['ArrayList<String> nomi = new ArrayList<>();', 'nomi.add("Anna");', 'nomi.add("Luca");', 'System.out.println(nomi.get(nomi.size()));'], bad: 3, why: 'L\'ultimo elemento è in posizione size() - 1: get(size()) lancia IndexOutOfBoundsException.' },
-  { lines: ['try {', '    int n = Integer.parseInt(s);', '    System.out.println(n);', '}', 'System.out.println("Fine");'], bad: 3, why: 'Un try deve avere almeno un catch o un finally.' }
+  { t: 'Non compila: manca un pezzo. Subito dopo quale riga va aggiunto?', lines: ['try {', '    int n = Integer.parseInt(s);', '    System.out.println(n);', '}', 'System.out.println("Fine");'], bad: 3, why: 'Dopo la graffa che chiude il try manca il catch: un try deve avere almeno un catch o un finally.' }
 ];
-const huntListe = () => { const h = pick(HUNT_LISTE); return { t: 'Fate clic sulla riga sbagliata.', lines: h.lines, bad: h.bad, why: h.why }; };
+const huntListe = () => { const h = pick(HUNT_LISTE); return { t: h.t || 'Fate clic sulla riga sbagliata.', lines: h.lines, bad: h.bad, why: h.why }; };
