@@ -18,7 +18,7 @@ const D = {
   QUA: [
     ["Stampare i numeri da 1 a 100", "for"], ["Ripetere un'operazione per ogni elemento di un array", "for"], ["Fare la tabellina del 7", "for"],
     ["Chiedere un voto finché non è tra 1 e 10", "do"], ["Mostrare un menu almeno una volta e ripeterlo finché non si sceglie Esci", "do"],
-    ["Leggere numeri finché l'utente non scrive 0", "while"], ["Raddoppiare una cifra finché non supera 1000", "while"], ["Aspettare che un file sia pronto, se non lo è già", "while"]
+    ["Leggere le righe di un file, che potrebbe essere vuoto, finché ce ne sono", "while"], ["Raddoppiare una cifra finché non supera 1000, se non lo supera già", "while"], ["Aspettare che un file sia pronto, se non lo è già", "while"]
   ],
   QUA_BK: [{ id: "for", t: "for", s: "numero di ripetizioni noto" }, { id: "while", t: "while", s: "controllo in testa" }, { id: "do", t: "do ... while", s: "almeno una volta" }],
   VF: [
@@ -32,7 +32,7 @@ const D = {
     ["while (true) senza break non finisce mai.", true, "È un ciclo infinito."]
   ],
   MC: [
-    ["Come si controlla se la String s contiene il testo \"ok\"?", ["s.equals(\"ok\")", "s == \"ok\"", "s = \"ok\"", "equals(s, \"ok\")"], "s.equals(\"ok\")", "equals confronta il contenuto."],
+    ["Come si controlla se la String s è uguale al testo \"ok\"?", ["s.equals(\"ok\")", "s == \"ok\"", "s = \"ok\"", "equals(s, \"ok\")"], "s.equals(\"ok\")", "equals confronta il contenuto."],
     ["Quante volte stampa for (int i = 0; i < 5; i++)?", ["5", "4", "6", "Infinite"], "5", "i vale 0, 1, 2, 3, 4."],
     ["Quale ciclo esegue il corpo almeno una volta?", ["do ... while", "while", "for", "Nessuno"], "do ... while", "Il controllo è in coda."],
     ["Che cosa fa break in un ciclo?", ["Esce dal ciclo", "Passa al giro successivo", "Ferma il programma", "Ricomincia il ciclo"], "Esce dal ciclo", "continue invece salta al giro successivo."],

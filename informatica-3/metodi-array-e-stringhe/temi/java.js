@@ -120,16 +120,16 @@ function ppArrayCopia() {
 const PAROLE_J = ['informatica', 'programma', 'variabile', 'computer', 'tastiera', 'algoritmo', 'compilatore'];
 function stringGen() {
   const s = pick(PAROLE_J), n = s.length, i = rnd(0, n - 3), j = rnd(i + 1, Math.min(n, i + 5)), c = s[rnd(0, n - 1)];
-  const [expr, val, perche] = pick([
+  const [expr, val, perche, opts] = pick([
     [`s.length()`, String(n), 'length() conta i caratteri.'],
     [`s.charAt(${i})`, s[i], `Gli indici partono da 0: il carattere in posizione ${i} è '${s[i]}'.`],
     [`s.substring(${i}, ${j})`, s.slice(i, j), `Da ${i} compreso a ${j} escluso.`],
     [`s.indexOf('${c}')`, String(s.indexOf(c)), `Posizione della prima '${c}', contando da 0.`],
-    [`s.toUpperCase()`, s.toUpperCase(), 'Restituisce una stringa nuova in maiuscolo; s resta com\'è.'],
+    [`s.toUpperCase()`, s.toUpperCase(), 'Restituisce una stringa nuova in maiuscolo; s resta com\'è.', [s.toUpperCase(), s[0].toUpperCase() + s.slice(1), s]],
     [`s.charAt(s.length() - 1)`, s[n - 1], 'L\'ultimo carattere è in posizione length() - 1.'],
     [`s.substring(${i})`, s.slice(i), `Da ${i} fino alla fine.`]
   ]);
-  return { q: `Con <code>String s = "${s}";</code> quanto vale <code>${J(expr)}</code>?`, fields: [{ label: 'Risultato', kind: 'str', exp: val }], sl: 'Spiegazione', sol: `<p>${J(val)}. ${J(perche)}</p>` };
+  return { q: `Con <code>String s = "${s}";</code> quanto vale <code>${J(expr)}</code>?`, fields: [opts ? { label: 'Risultato', kind: 'choice', opts: ['', ...shuffle(opts)], exp: val } : { label: 'Risultato', kind: 'str', exp: val }], sl: 'Spiegazione', sol: `<p>${J(val)}. ${J(perche)}</p>` };
 }
 function arrayGen() {
   const v = Array.from({ length: rnd(4, 6) }, () => rnd(0, 20)), i = rnd(0, v.length - 1);
@@ -185,11 +185,11 @@ function ppVocali() {
 }
 function huntMetodi() {
   return pick([
-    { t: 'Il metodo deve restituire il doppio. Quale riga è sbagliata?', lines: ['static int doppio(int x) {', '    int d = x * 2;', '    System.out.println(d);', '}'], bad: 2, why: 'Un metodo int deve restituire un valore: return d; (stamparlo non basta).' },
+    { t: 'Il metodo deve restituire il doppio, senza stampare niente. Quale riga va sostituita?', lines: ['static int doppio(int x) {', '    int d = x * 2;', '    System.out.println(d);', '}'], bad: 2, why: 'Un metodo int deve restituire un valore: return d; (stamparlo non basta).' },
     { t: 'Quale riga non compila?', lines: ['static void stampa(int n) {', '    System.out.println(n);', '    return n;', '}'], bad: 2, why: 'Un metodo void non restituisce niente: return n; non è ammesso.' },
     { t: 'Quale riga non compila?', lines: ['static int quadrato(int n) {', '    return n * n;', '}', 'int q = quadrato("3");'], bad: 3, why: 'Il parametro è int: "3" è una String.' },
-    { t: 'Deve sommare a e b. Quale riga è sbagliata?', lines: ['static int somma(int a, int b) {', '    int s = a + b;', '}', 'System.out.println(somma(2, 3));'], bad: 2, why: 'Manca return s; prima della graffa: il metodo non restituisce niente.' },
-    { t: 'La ricorsione non finisce mai. Quale riga è sbagliata?', lines: ['static int fatt(int n) {', '    return n * fatt(n - 1);', '}'], bad: 1, why: 'Manca il caso base: if (n <= 1) return 1; prima della chiamata ricorsiva.' }
+    { t: 'Deve sommare a e b, ma manca un\'istruzione. Prima di quale riga va aggiunta?', lines: ['static int somma(int a, int b) {', '    int s = a + b;', '}', 'System.out.println(somma(2, 3));'], bad: 2, why: 'Manca return s; prima della graffa: il metodo non restituisce niente.' },
+    { t: 'La ricorsione non finisce mai: manca un\'istruzione. Prima di quale riga va aggiunta?', lines: ['static int fatt(int n) {', '    return n * fatt(n - 1);', '}'], bad: 1, why: 'Manca il caso base: if (n <= 1) return 1; prima della chiamata ricorsiva.' }
   ]);
 }
 function huntStringhe() {
