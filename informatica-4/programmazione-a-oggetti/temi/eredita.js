@@ -97,7 +97,7 @@ function completaDocente() {
 }
 const HUNT_EREDITA = [
   { lines: ['Persona p = new Persona("Anna");', 'System.out.println(p.getNome());'], bad: 0, why: 'Persona è astratta: non si può fare new Persona.' },
-  { lines: ['public Docente(String nome, String materia) {', '    this.materia = materia;', '    super(nome);', '}'], bad: 2, why: 'super(nome) deve essere la prima istruzione del costruttore.' },
+  { lines: ['public Docente(String nome, String materia) {', '    this.materia = materia;', '    super(nome);', '}'], bad: 2, why: 'super(nome) deve essere la prima istruzione del costruttore (solo da Java 25 la regola è meno rigida).' },
   { lines: ['public class Studente extends Persona {', '    public String presentati() {', '        return "Sono " + nome;', '    }', '}'], bad: 2, why: 'nome è private in Persona: anche la sottoclasse deve usare getNome().' },
   { lines: ['Persona p = new Studente("Mario", 8.1);', 'System.out.println(p.getMedia());'], bad: 1, why: 'Il tipo della variabile è Persona, che non ha getMedia(): il compilatore guarda il tipo statico.' },
   { lines: ['Studente s = new Docente("Rossi", "Informatica");', 'System.out.println(s.ruolo());'], bad: 0, why: 'Un Docente non è uno Studente: sono classi sorelle.' },

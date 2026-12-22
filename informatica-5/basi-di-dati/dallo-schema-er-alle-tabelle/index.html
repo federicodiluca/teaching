@@ -32,12 +32,12 @@ const D = {
     ["Ogni entità diventa una tabella", "Gli attributi diventano colonne."],
     ["La chiave primaria dell'entità diventa la chiave primaria della tabella", "Si sottolinea nello schema logico."],
     ["Le associazioni uno a molti diventano una chiave esterna", "Dalla parte della cardinalità massima 1."],
-    ["Le associazioni molti a molti diventano una tabella in più", "Con le due chiavi esterne e gli attributi dell'associazione."],
+    ["Per ultime, le associazioni molti a molti diventano una tabella in più", "Con le due chiavi esterne e gli attributi dell'associazione."],
     ["Si controllano i vincoli", "Ogni chiave esterna deve puntare a una chiave primaria che esiste."]
   ],
   VF: [
     ["Nel modello logico ogni entità diventa una tabella.", true, "E ogni attributo diventa una colonna."],
-    ["In un'associazione uno a molti la chiave esterna va dalla parte del «molti».", false, "Va dalla parte della cardinalità massima 1: ogni studente punta alla sua unica classe."],
+    ["In Studente (0,1) Frequenta (0,N) Classe la chiave esterna va nella tabella classi.", false, "Va in studenti, dalla parte della cardinalità massima 1: ogni studente punta alla sua unica classe."],
     ["Un'associazione molti a molti diventa una tabella in più.", true, "Con le chiavi esterne verso le due tabelle."],
     ["Una chiave esterna può valere NULL, se la cardinalità minima è 0.", true, "Per esempio lo studente appena iscritto, che non ha ancora la classe."],
     ["Il vincolo di chiave esterna impedisce di cancellare una classe che ha ancora studenti.", true, "Altrimenti gli studenti punterebbero a una classe che non c'è più."],

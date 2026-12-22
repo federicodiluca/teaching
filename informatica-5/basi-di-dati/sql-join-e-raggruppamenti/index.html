@@ -22,7 +22,7 @@ const D = {
   SORT_BK: [{ id: "i", t: "JOIN", s: "solo le righe che hanno una corrispondenza" }, { id: "l", t: "LEFT JOIN", s: "anche le righe senza corrispondenza" }],
   HUNT: [
     ["Gli ordini con il cognome del cliente.", ["SELECT o.id, c.cognome", "FROM ordini o", "JOIN clienti c ON o.id = c.id"], 2, "La JOIN collega la chiave esterna alla chiave primaria: ON o.cliente_id = c.id."],
-    ["Quanti ordini ha fatto ogni cliente.", ["SELECT c.cognome, COUNT(*)", "FROM clienti c JOIN ordini o ON o.cliente_id = c.id", "ORDER BY c.cognome"], 2, "Manca il raggruppamento: serve GROUP BY c.id, c.cognome prima di ORDER BY."],
+    ["Quanti ordini ha fatto ogni cliente: manca una clausola. Prima di quale riga va aggiunta?", ["SELECT c.cognome, COUNT(*)", "FROM clienti c JOIN ordini o ON o.cliente_id = c.id", "ORDER BY c.cognome"], 2, "Manca il raggruppamento: serve GROUP BY c.id, c.cognome prima di ORDER BY."],
     ["I clienti con più di un ordine.", ["SELECT c.cognome, COUNT(*)", "FROM clienti c JOIN ordini o ON o.cliente_id = c.id", "WHERE COUNT(*) > 1 GROUP BY c.cognome"], 2, "Una condizione su COUNT va in HAVING, dopo GROUP BY: GROUP BY c.cognome HAVING COUNT(*) > 1."],
     ["I clienti che non hanno mai ordinato.", ["SELECT c.cognome", "FROM clienti c JOIN ordini o ON o.cliente_id = c.id", "WHERE o.id IS NULL"], 1, "Con la JOIN normale i clienti senza ordini spariscono: serve LEFT JOIN."],
     ["Il totale di ogni ordine.", ["SELECT r.ordine_id, SUM(r.quantita * p.prezzo)", "FROM righe r JOIN prodotti p ON r.prodotto_id = p.id", "GROUP BY p.nome"], 2, "Il totale è per ordine: GROUP BY r.ordine_id."]

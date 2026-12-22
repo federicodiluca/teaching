@@ -111,12 +111,12 @@ function appLab(el, label = "L'app dal vivo") {
 
 /* ---------- caccia all'errore e completa ---------- */
 const HUNT_FXML = [
-  { lines: ['<!-- students-view.fxml -->', '<TextField fx:id="nomeField"/>', '// StudentsController.java', '@FXML', 'private TextField nome;'], bad: 4, why: 'Il nome del campo deve essere uguale al fx:id: qui nome resta null e al primo nome.getText() parte una NullPointerException.' },
+  { lines: ['<!-- students-view.fxml -->', '<TextField fx:id="nomeField"/>', '// StudentsController.java', '@FXML', 'private TextField nome;', 'String testo = nomeField.getText();'], bad: 4, why: 'Il nome del campo deve essere uguale al fx:id, nomeField, che è anche quello usato nel codice: private TextField nomeField;' },
   { lines: ['<!-- students-view.fxml -->', '<Button text="Aggiungi" onAction="onAddButtonClick"/>', '// StudentsController.java', '@FXML', 'protected void onAddButtonClick() { ... }'], bad: 1, why: 'Nel FXML il metodo si indica con il cancelletto: onAction="#onAddButtonClick".' },
-  { lines: ['<!-- students-view.fxml -->', '<Button text="Aggiungi" onAction="#onAggiungi"/>', '// StudentsController.java', '@FXML', 'protected void onAddButtonClick() { ... }'], bad: 1, why: 'Il controller non ha un metodo onAggiungi: il caricamento del FXML fallisce con una LoadException.' },
+  { lines: ['<!-- students-view.fxml -->', '<Button text="Aggiungi" onAction="#onAggiungi"/>', '// StudentsController.java (questo file è giusto)', '@FXML', 'protected void onAddButtonClick() { ... }'], bad: 1, why: 'Il controller non ha un metodo onAggiungi: il caricamento del FXML fallisce con una LoadException.' },
   { lines: ['<!-- students-view.fxml -->', '<Label fx:id="label"/>', '// HelloController.java', 'private Label label;', '// manca qualcosa sopra il campo'], bad: 3, why: 'Un campo private viene collegato al fx:id solo se ha l\'annotazione @FXML: senza resta null.' },
   { lines: ['/* styles.css */', '.button {', '    background-color: #2b6cb0;', '    -fx-text-fill: white;', '}'], bad: 2, why: 'Nel CSS di JavaFX le proprietà cominciano con -fx-: -fx-background-color.' },
-  { lines: ['<VBox xmlns:fx="http://javafx.com/fxml/1"', '      fx:controller="HelloController">', '    <TextField fx:id="textField"/>', '    <TextField fx:id="textField"/>', '</VBox>'], bad: 3, why: 'Due nodi con lo stesso fx:id: ogni fx:id deve essere unico, come il nome di una variabile.' }
+  { lines: ['<VBox xmlns:fx="http://javafx.com/fxml/1"', '      fx:controller="HelloController">', '    <TextField fx:id="textField"/>', '    <PasswordField fx:id="textField"/>', '</VBox>'], bad: 3, why: 'Due nodi con lo stesso fx:id: ogni fx:id deve essere unico, come il nome di una variabile.' }
 ];
 const huntFxml = () => { const h = pick(HUNT_FXML); return { t: 'Fate clic sulla riga sbagliata.', lines: h.lines, bad: h.bad, why: h.why }; };
 function completaFxml() {

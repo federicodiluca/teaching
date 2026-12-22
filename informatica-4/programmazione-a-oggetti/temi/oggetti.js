@@ -206,7 +206,7 @@ function completaClasse() {
 }
 function riordinaClasse() {
   return pick([
-    { t: 'Rimettete in ordine la classe Studente con il costruttore.', lang: 'java', code: ['public class Studente {', '    private String nome;', '    public Studente(String nome) {', '        this.nome = nome;', '    }', '    public String getNome() {', '        return nome;', '    }', '}'], extra: ['    public void Studente(String nome) {'], liberi: [], why: 'Prima i campi, poi il costruttore (senza void), poi i metodi; le graffe si chiudono in ordine.' },
+    { t: 'Rimettete in ordine la classe Studente: prima il campo, poi il costruttore, poi il getter.', lang: 'java', code: ['public class Studente {', '    private String nome;', '    public Studente(String nome) {', '        this.nome = nome;', '    }', '    public String getNome() {', '        return nome;', '    }', '}'], extra: ['    public void Studente(String nome) {'], liberi: [], why: 'Prima i campi, poi il costruttore (senza void), poi i metodi; le graffe si chiudono in ordine.' },
     { t: 'Rimettete in ordine il main: create Anna, fate puntare b allo stesso oggetto e cambiate la media.', lang: 'java', code: ['public static void main(String[] args) {', '    Studente a = new Studente("Anna", 7.5);', '    Studente b = a;', '    b.setMedia(9);', '    System.out.println(a.getMedia());', '}'], extra: ['    b.media = 9;'], why: 'Prima si crea l\'oggetto, poi si copia il riferimento; la media si cambia con il setter perché il campo è private.' }
   ]);
 }
@@ -223,10 +223,10 @@ const HUNT_CLASSE = [
 ];
 const huntClasse = () => { const h = pick(HUNT_CLASSE); return { t: 'Fate clic sulla riga sbagliata.', lines: h.lines, bad: h.bad, why: h.why }; };
 const COMPILA = [
-  ['s.getNome();', true, 'getNome è public: si può chiamare da fuori.'], ['s.nome = "Anna";', false, 'nome è private.'], ['Studente s = new Studente("Anna", 7.5);', true, 'Il costruttore vuole un String e un double.'],
-  ['Studente s = new Studente();', false, 'Esiste solo il costruttore con due parametri: senza parametri non compila.'], ['Studente s = new Studente(7.5, "Anna");', false, 'L\'ordine dei parametri conta: prima il nome, poi la media.'],
+  ['s.getNome();', true, 'getNome è public: si può chiamare da fuori.'], ['s.nome = "Anna";', false, 'nome è private.'], ['Studente t = new Studente("Anna", 7.5);', true, 'Il costruttore vuole un String e un double.'],
+  ['Studente t = new Studente();', false, 'Esiste solo il costruttore con due parametri: senza parametri non compila.'], ['Studente t = new Studente(7.5, "Anna");', false, 'L\'ordine dei parametri conta: prima il nome, poi la media.'],
   ['s.setMedia(9);', true, 'setMedia vuole un double e 9 va bene.'], ['double m = s.getMedia();', true, 'getMedia restituisce un double.'], ['String n = s.getMedia();', false, 'getMedia restituisce un double, non un String.'],
-  ['studente s = new studente("Anna", 7.5);', false, 'Le maiuscole contano: la classe è Studente.'], ['Studente t = null;', true, 'Una variabile oggetto può valere null.'], ['s.setNome("Sara");', true, 'setNome vuole un String.'], ['int x = s.media;', false, 'media è private, e comunque è un double.']
+  ['studente t = new studente("Anna", 7.5);', false, 'Le maiuscole contano: la classe è Studente.'], ['Studente t = null;', true, 'Una variabile oggetto può valere null.'], ['s.setNome("Sara");', true, 'setNome vuole un String.'], ['int x = s.media;', false, 'media è private, e comunque è un double.']
 ];
 function compilaGen() {
   const [r, ok, why] = pick(COMPILA);

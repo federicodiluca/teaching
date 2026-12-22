@@ -22,7 +22,7 @@ const D = {
   SORT_BK: [{ id: "ok", t: "Funziona", s: "nessun vincolo violato" }, { id: "pk", t: "Errore di chiave primaria", s: "il valore della chiave c'è già" }, { id: "fk", t: "Errore di chiave esterna", s: "si punterebbe a una riga che non esiste" }],
   HUNT: [
     ["Aumentare del 10% solo i monitor.", ["UPDATE prodotti", "SET prezzo = prezzo * 1.1", "WHERE categoria = Monitor"], 2, "Monitor è un testo: va tra apici, 'Monitor'. Senza apici il database lo cerca come colonna."],
-    ["Inserire la cliente Giulia Rinaldi di Bologna.", ["INSERT INTO clienti (nome, cognome, citta)", "VALUE ('Giulia', 'Rinaldi', 'Bologna')"], 1, "La parola è VALUES, al plurale."],
+    ["Inserire la cliente Giulia Rinaldi di Bologna.", ["INSERT INTO clienti (nome, cognome, citta)", "VALUES ('Giulia Rinaldi', 'Bologna')"], 1, "Le colonne sono tre e i valori due: servono 'Giulia', 'Rinaldi', 'Bologna', nello stesso ordine delle colonne."],
     ["Cancellare il prodotto 6.", ["DELETE prodotti", "WHERE id = 6"], 0, "Si scrive DELETE FROM prodotti."],
     ["Spostare il cliente 4 a Firenze.", ["UPDATE clienti", "SET citta = 'Firenze'", "WHERE citta = 'Roma'"], 2, "Così si spostano tutti i clienti di Roma: la condizione giusta è WHERE id = 4."],
     ["Inserire il prodotto Tappetino a 7,90 euro.", ["INSERT INTO prodotti (nome, prezzo)", "VALUES ('Tappetino', 7,90)"], 1, "Nei numeri decimali si usa il punto: 7.90. Con la virgola sembrano due valori."]
